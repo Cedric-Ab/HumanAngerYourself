@@ -1,7 +1,6 @@
 package integration;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -26,25 +25,34 @@ public class PropertyIntegrationTest extends BaseIntegrationTest {
                 .orElseThrow();
     }
 
-    // TODO: enable this test once the property rent is implemented
-    @Disabled
     @Test
     @DisplayName("Paying Rent")
     void payingRent() {
-        setPieceOntoTile(getPieces().getFirst(), 6);
+        int tileId = 6;
+
+        setPieceOntoTile(getFirstPiece(), tileId);
+        PlayerColor owner = decider();
+
         rushThroughPrimaryAction();
         submitChecked(getABuyProperty());
         submitChecked(new EndTurn());
 
-        PlayerColor payingPlayer = decider();
+        setPieceOntoTile(getFirstPiece(), tileId);
+        PlayerColor debtor = decider();
 
-        long moneyBefore = getPlayerInfo(payingPlayer).money();
+        long moneyOwnerBefore = getPlayerInfo(owner).money();
+        long moneyDebtorBefore = getPlayerInfo(debtor).money();
 
         rushThroughTurn();
 
-        long moneyAfter = getPlayerInfo(payingPlayer).money();
+        long moneyOwnerAfter = getPlayerInfo(owner).money();
+        long moneyDebtorAfter = getPlayerInfo(debtor).money();
 
-        assertTrue(moneyAfter < moneyBefore);
+        long rentAmount = moneyDebtorBefore - moneyDebtorAfter;
+
+        assertTrue(rentAmount > 0, "Debtor should have paid rent, but no money was deducted.");
+        assertTrue(moneyOwnerAfter - moneyOwnerBefore == rentAmount,
+                "Owner should have received the same amount of money that the debtor paid.");
     }
 
     @Nested
