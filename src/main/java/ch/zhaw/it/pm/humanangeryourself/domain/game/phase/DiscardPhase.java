@@ -4,6 +4,7 @@ import ch.zhaw.it.pm.humanangeryourself.api.CardType;
 import ch.zhaw.it.pm.humanangeryourself.api.action.Action;
 import ch.zhaw.it.pm.humanangeryourself.api.action.DiscardCard;
 import ch.zhaw.it.pm.humanangeryourself.api.action.InvalidActionException;
+import ch.zhaw.it.pm.humanangeryourself.config.GameConfig;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.Card;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
@@ -13,20 +14,26 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 /**
- * Game phase in which a player who holds more cards than allowed has to discard cards.
- * Once the hand limit is met, the game continues with the next phase.
+ * Represents a game phase where a player may be required to discard a card.
+ * <p>
+ * This phase is responsible for handling the discarding action of the specified player.
+ * The phase can optionally restrict a certain card from being discarded.
  */
 public class DiscardPhase extends NonFlowGamePhase {
+
+    private final @NotNull Player discardingPlayer;
+
     /**
-     * Creates a new instance of a game phase associated with the specified game.
+     * Creates a new instance of the discard phase associated with the specified game.
      *
      * @param game      the game instance this phase belongs to
      * @param nextPhase the next game phase to transition to after this phase is completed
+     * @param player    the  player who is currently discarding a card
      */
-    public DiscardPhase(@NotNull Game game, @NotNull GamePhase nextPhase) {
+    public DiscardPhase(@NotNull Game game, @NotNull GamePhase nextPhase, @NotNull Player player) {
         super(game, nextPhase);
+        this.discardingPlayer = player;
     }
-
 
     /**
      * Checks whether the current player has to discard cards and offers one {@link DiscardCard}
@@ -36,20 +43,22 @@ public class DiscardPhase extends NonFlowGamePhase {
      */
     @Override
     public @NotNull GamePhase process() {
-        Player player = getCurrentPlayer();
-        if (player.getCards().size() <= getGame().getConfig().maxHandSize()) {
+        GameConfig gameConfig = getGame().getConfig();
+
+        List<Card> cards = discardingPlayer.getCards();
+
+        if (cards.size() <= gameConfig.maxHandSize()) {
             return getNextPhase();
+        } else {
+            List<DiscardCard> options = cards.stream()
+                    .map(Card::type)
+                    .distinct()
+                    .map(DiscardCard::new)
+                    .toList();
+            setDecisionInfo(discardingPlayer, options);
+            return this;
         }
-
-        List<DiscardCard> options = player.getCards().stream()
-                .map(Card::type)
-                .distinct()
-                .map(DiscardCard::new)
-                .toList();
-        setDecisionInfo(player, options);
-        return this;
     }
-
 
     /**
      * Removes the chosen card from the player's hand.
@@ -67,8 +76,9 @@ public class DiscardPhase extends NonFlowGamePhase {
         if (!(action instanceof DiscardCard(CardType cardType))) {
             throw new InvalidActionException(action, "Action is not allowed");
         }
+
         player.removeCard(player.getCard(cardType));
 
-        return new DiscardPhase(getGame(), getNextPhase());
+        return process();
     }
 }
