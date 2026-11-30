@@ -47,14 +47,14 @@ class SwitchCardTest {
     private TargetPiece redTarget;
     private TargetPiece blueTarget;
 
+    // ---------- helpers ----------
+
     private static Tile tile(int id, boolean safe) {
         Tile tile = mock(Tile.class);
         when(tile.getId()).thenReturn(id);
         when(tile.isSafe()).thenReturn(safe);
         return tile;
     }
-
-    // ---------- helpers ----------
 
     private static Piece pieceOn(Tile tile) {
         Piece piece = mock(Piece.class);
