@@ -36,6 +36,35 @@ public class Player {
     }
 
     /**
+     * Returns the name of the player.
+     *
+     * @return the player's name, never {@code null}
+     */
+    public String getName() {
+        return name;
+    }
+
+    /**
+     * Returns the color of the player.
+     *
+     * @return the player's color, never {@code null}
+     */
+    public PlayerColor getColor() {
+        return color;
+    }
+
+    // region Money
+
+    /**
+     * Returns the player's current money. The value is negative if the player is in debt.
+     *
+     * @return the current balance
+     */
+    public long getMoney() {
+        return money;
+    }
+
+    /**
      * Returns whether the player has a negative balance.
      *
      * @return {@code true} if the player's money is below zero
@@ -54,8 +83,25 @@ public class Player {
         money = Math.addExact(money, amount);
     }
 
+    /**
+     * Resets the player's money to zero.
+     */
     public void resetBalanceToZero() {
         money = 0;
+    }
+
+    // endregion
+
+    // region Cards
+
+    /**
+     * Returns whether the player has the given card in their hand.
+     *
+     * @param card card to look for
+     * @return {@code true} if the player has the card
+     */
+    public boolean hasCard(Card card) {
+        return cards.contains(card);
     }
 
     /**
@@ -70,6 +116,15 @@ public class Player {
                 .filter(card -> card.type() == cardType)
                 .findFirst()
                 .orElseThrow(() -> new IllegalStateException(name + " does not have a " + cardType + " card"));
+    }
+
+    /**
+     * Returns the action cards the player currently holds. A card type appears once per held card.
+     *
+     * @return an unmodifiable copy of the player's cards
+     */
+    public List<Card> getCards() {
+        return List.copyOf(cards);
     }
 
     /**
@@ -94,15 +149,9 @@ public class Player {
         }
     }
 
-    /**
-     * Returns whether the player has the given card in their hand.
-     *
-     * @param card card to look for
-     * @return {@code true} if the player has the card
-     */
-    public boolean hasCard(Card card) {
-        return cards.contains(card);
-    }
+    // endregion
+
+    // region Pieces
 
     /**
      * Returns the player's piece that stands on the given tile.
@@ -129,42 +178,6 @@ public class Player {
     }
 
     /**
-     * Returns the name of the player.
-     *
-     * @return the player's name, never {@code null}
-     */
-    public String getName() {
-        return name;
-    }
-
-    /**
-     * Returns the color of the player.
-     *
-     * @return the player's color, never {@code null}
-     */
-    public PlayerColor getColor() {
-        return color;
-    }
-
-    /**
-     * Returns the player's current money. The value is negative if the player is in debt.
-     *
-     * @return the current balance
-     */
-    public long getMoney() {
-        return money;
-    }
-
-    /**
-     * Returns the action cards the player currently holds. A card type appears once per held card.
-     *
-     * @return an unmodifiable copy of the player's cards
-     */
-    public List<Card> getCards() {
-        return List.copyOf(cards);
-    }
-
-    /**
      * Returns all pieces of the player.
      *
      * @return an unmodifiable copy of the player's pieces
@@ -172,4 +185,6 @@ public class Player {
     public List<Piece> getPieces() {
         return List.copyOf(pieces);
     }
+
+    // endregion
 }
