@@ -4,7 +4,6 @@ import ch.zhaw.it.pm.humanangeryourself.api.action.Action;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.ActionModifier;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.ApplicableCard;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.Counter;
-import ch.zhaw.it.pm.humanangeryourself.domain.card.CounterChain;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.Targeted;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
@@ -16,16 +15,15 @@ import java.util.Optional;
 /**
  * Phase in which a player plays an action card.
  *
- * <p>The phase first collects all targets the card needs. If the card can be countered, counters
- * are played automatically: the attacked player (the defender) blocks if they hold a counter card,
- * then the original player blocks that block if they hold one, and so on. As soon as one side has
- * no counter card left, the {@link CounterChain} decides whether the card takes effect or is blocked.</p>
+ * <p>The phase first collects all targets the card needs. If the card can be countered, the
+ * attacked player (the defender) automatically blocks it once if they hold a counter card.
+ * A block cannot be countered again. A blocked card has no effect, otherwise it is applied.</p>
  */
 public class ActionCardPhase extends NonFlowGamePhase {
     private final Player player;
     private final ApplicableCard actionCard;
-    private final CounterChain counterChain;
     private boolean countersResolved = false;
+    private boolean blocked = false;
 
     /**
      * Creates a new instance of a game phase associated with the specified game.
@@ -39,15 +37,14 @@ public class ActionCardPhase extends NonFlowGamePhase {
         super(game, nextPhase);
         this.player = player;
         this.actionCard = actionCard;
-        this.counterChain = new CounterChain(actionCard);
     }
 
     /**
      * Processes the phase up to the point where a decision of the player is required.
      *
      * <p>If the card still needs a target, the possible targets are offered to the player and this
-     * phase is returned. Otherwise the counters are resolved and the card that remains in effect
-     * is applied.</p>
+     * phase is returned. Otherwise the defender gets the chance to block and, unless the card was
+     * blocked, the card is applied.</p>
      *
      * @return this phase if the player still has to select a target, otherwise the next phase
      */
@@ -63,21 +60,18 @@ public class ActionCardPhase extends NonFlowGamePhase {
     }
 
     /**
-     * Applies the card that remains in effect after all counters, if any.
+     * Applies the card unless it was blocked.
      *
      * @return the next phase
      */
     private GamePhase applyCard() {
-        Optional<ApplicableCard> effectiveCard = counterChain.resolve();
-        if (effectiveCard.isEmpty()) {
+        if (blocked) {
             return getNextPhase();
         }
 
-        ApplicableCard card = effectiveCard.get();
-        card.apply(getGame(), player);
+        actionCard.apply(getGame(), player);
 
-
-        if (card instanceof ActionModifier modifier) {
+        if (actionCard instanceof ActionModifier modifier) {
             GamePhase gamePhase = getNextPhase().process();
             if (gamePhase != getNextPhase()) {
                 throw new IllegalStateException("Next phase should not be skipped before forced action is applied.");
@@ -111,9 +105,9 @@ public class ActionCardPhase extends NonFlowGamePhase {
     }
 
     /**
-     * Plays counter cards automatically, alternating between the defender and the original player,
-     * until one of them has no counter card left. Does nothing if the card cannot be countered
-     * or has no defender. Runs only once per phase.
+     * Lets the defender block the card once, if they hold a counter card. The counter card is
+     * removed from the defender's hand and the card is marked as blocked. Does nothing if the card
+     * cannot be countered or has no defender. Runs only once per phase.
      */
     private void resolveCounters() {
         if (countersResolved) {
@@ -129,16 +123,7 @@ public class ActionCardPhase extends NonFlowGamePhase {
             return;
         }
 
-        Player reacting = defender.get();
-        Player other = player;
-        Optional<Counter> counter = takeCounter(reacting);
-        while (counter.isPresent()) {
-            counterChain.add(counter.get());
-            Player previouslyReacting = reacting;
-            reacting = other;
-            other = previouslyReacting;
-            counter = takeCounter(reacting);
-        }
+        blocked = takeCounter(defender.get()).isPresent();
     }
 
     /**

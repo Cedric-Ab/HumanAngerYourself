@@ -60,6 +60,7 @@ class ActionCardPhaseTest {
         giveBlocks(defender, 1);
 
         assertCardApplied();
+        assertEquals(1, defender.getCards().size());
     }
 
     @Test
@@ -85,42 +86,40 @@ class ActionCardPhaseTest {
     }
 
     @Test
-    void attackerBlocksTheBlockAutomatically() {
+    void attackerCannotCounterTheBlock() {
         giveBlocks(defender, 1);
-        giveBlocks(attacker, 1);
-
-        assertCardApplied();
-        assertTrue(defender.getCards().isEmpty());
-        assertTrue(attacker.getCards().isEmpty());
-    }
-
-    @Test
-    void defenderBlocksAgainIfHeHasASecondBlock() {
-        giveBlocks(defender, 2);
         giveBlocks(attacker, 1);
 
         assertCardBlocked();
         assertTrue(defender.getCards().isEmpty());
-        assertTrue(attacker.getCards().isEmpty());
-    }
-
-    @Test
-    void remainingBlocksAreKeptWhenChainEnds() {
-        giveBlocks(defender, 1);
-        giveBlocks(attacker, 2);
-
-        assertCardApplied();
         assertEquals(1, attacker.getCards().size());
     }
 
     @Test
-    void countersAreResolvedOnlyOnce() {
+    void defenderBlocksOnlyOnceEvenWithSeveralBlocks() {
+        giveBlocks(defender, 2);
+
+        assertCardBlocked();
+        assertEquals(1, defender.getCards().size());
+    }
+
+    @Test
+    void attackerBlocksAreKeptWhenDefenderBlocks() {
         giveBlocks(defender, 1);
+        giveBlocks(attacker, 2);
+
+        assertCardBlocked();
+        assertEquals(2, attacker.getCards().size());
+    }
+
+    @Test
+    void countersAreResolvedOnlyOnce() {
+        giveBlocks(defender, 2);
 
         phase.process();
         phase.process();
 
         verify(attack, never()).apply(any(), any());
-        assertTrue(defender.getCards().isEmpty());
+        assertEquals(1, defender.getCards().size());
     }
 }
