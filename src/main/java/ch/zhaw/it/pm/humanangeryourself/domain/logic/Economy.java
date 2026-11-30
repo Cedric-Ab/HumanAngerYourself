@@ -130,6 +130,7 @@ public class Economy {
      *     <li>sending all the player's pieces home</li>
      *     <li>resetting the players balance to the starting balance</li>
      *     <li>removing all the player's properties from the board</li>
+     *     <li>removing all the player's cards</li>
      * </ul>
      * </p>
      *
@@ -141,6 +142,8 @@ public class Economy {
 
         player.resetBalanceToZero();
         player.changeBalanceBy(config.startMoney());
+
+        player.clearCards();
 
         removePlayersProperties(player, board);
     }
