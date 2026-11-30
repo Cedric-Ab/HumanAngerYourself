@@ -49,7 +49,7 @@ class EconomyTest {
     @BeforeEach
     void setUp() {
         GameConfig defaults = GameConfig.defaults();
-        config = new GameConfig(1_000, 100, 10, 2, defaults.gambling(), defaults.cards(), Map.of(
+        config = new GameConfig(1_000, 10, 2, defaults.gambling(), defaults.cards(), Map.of(
                 PropertySize.SMALL, new PropertyPrice(100, 10),
                 PropertySize.MEDIUM, new PropertyPrice(200, 20),
                 PropertySize.LARGE, new PropertyPrice(500, 50)), List.of());
@@ -152,94 +152,6 @@ class EconomyTest {
         economy.collectRent(player, tile);
 
         assertEquals(1_000, player.getMoney());
-    }
-
-    @ParameterizedTest
-    @CsvSource({
-            "-101, true", "-100, false", "-99, false", "-1, false",
-            "0, false", "1, false", "99, false", "100, false", "101, false"
-    })
-    void debtLimitUsesThreshold(long balance, boolean expected) {
-        player = newPlayer(PlayerColor.RED, balance);
-
-        assertEquals(expected, economy.isOverDebtLimit(player));
-    }
-
-    @ParameterizedTest
-    @CsvSource({"-1, true", "0, false", "1, false"})
-    void zeroDebtLimitUsesThreshold(long balance, boolean expected) {
-        GameConfig noDebt = new GameConfig(config.startMoney(), 0, config.maxHandSize(),
-                config.maxPropertiesPerQuarter(), config.gambling(), config.cards(), config.propertyPrices(), config.npcs());
-        economy = new Economy(noDebt);
-        player = newPlayer(PlayerColor.RED, balance);
-
-        assertEquals(expected, economy.isOverDebtLimit(player));
-    }
-
-    @ParameterizedTest
-    @ValueSource(longs = {-300, 0, 500})
-    void bankruptSendsPiecesHome(long balance) {
-        prepareBankruptcy(balance);
-
-        economy.bankrupt(board, player);
-
-        player.getPieces().forEach(piece -> assertSame(piece.getHomeTile(), piece.getCurrentTile()));
-    }
-
-    @ParameterizedTest
-    @ValueSource(longs = {-300, 0, 500})
-    void bankruptResetsBalance(long balance) {
-        prepareBankruptcy(balance);
-
-        economy.bankrupt(board, player);
-
-        assertEquals(1_000, player.getMoney());
-    }
-
-    @ParameterizedTest
-    @ValueSource(longs = {-300, 0, 500})
-    void bankruptRemovesProperties(long balance) {
-        prepareBankruptcy(balance);
-
-        economy.bankrupt(board, player);
-
-        assertTrue(board.getTileById(1).getProperty().isEmpty());
-        assertTrue(board.getTileById(16).getProperty().isEmpty());
-        assertTrue(board.getPropertiesOfPlayer(player).isEmpty());
-    }
-
-    @ParameterizedTest
-    @ValueSource(longs = {-300, 0, 500})
-    void bankruptKeepsOtherPiece(long balance) {
-        prepareBankruptcy(balance);
-        Piece otherPiece = otherPlayer.getPieces().get(0);
-        Tile otherPosition = board.getTileById(21);
-
-        economy.bankrupt(board, player);
-
-        assertSame(otherPosition, otherPiece.getCurrentTile());
-    }
-
-    @ParameterizedTest
-    @ValueSource(longs = {-300, 0, 500})
-    void bankruptKeepsOtherBalance(long balance) {
-        prepareBankruptcy(balance);
-
-        economy.bankrupt(board, player);
-
-        assertEquals(750, otherPlayer.getMoney());
-    }
-
-    @ParameterizedTest
-    @ValueSource(longs = {-300, 0, 500})
-    void bankruptKeepsOtherProperty(long balance) {
-        prepareBankruptcy(balance);
-        Tile otherPropertyTile = board.getTileById(2);
-        Property otherProperty = otherPropertyTile.getProperty().orElseThrow();
-
-        economy.bankrupt(board, player);
-
-        assertSame(otherProperty, otherPropertyTile.getProperty().orElseThrow());
     }
 
     @Test
@@ -459,7 +371,7 @@ class EconomyTest {
                 new CardOffer(CardType.SPEED_BOOST, 100),
                 new CardOffer(CardType.SWITCH, 101))));
         visitSameTileTwice(npcTile);
-        
+
         assertEquals(1, economy.getBuyableCards(player).size());
     }
 
@@ -506,17 +418,6 @@ class EconomyTest {
         player.getPieces().get(0).moveTo(firstNpcTile);
         player.getPieces().get(1).moveTo(secondNpcTile);
         player.getPieces().get(2).moveTo(board.getTileById(2));
-    }
-
-    private void prepareBankruptcy(long balance) {
-        player = newPlayer(PlayerColor.RED, balance);
-        board.getTileById(1).setProperty(new Property(player, PropertySize.SMALL));
-        board.getTileById(16).setProperty(new Property(player, PropertySize.LARGE));
-        board.getTileById(2).setProperty(new Property(otherPlayer, PropertySize.MEDIUM));
-        player.getPieces().get(0).moveTo(board.getTileById(1));
-        player.getPieces().get(1).moveTo(board.getTileById(16));
-        player.getPieces().get(2).moveTo(board.getTileById(31));
-        otherPlayer.getPieces().get(0).moveTo(board.getTileById(21));
     }
 
     private Player newPlayer(PlayerColor color, long money) {
