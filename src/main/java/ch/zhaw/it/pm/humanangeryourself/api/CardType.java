@@ -22,9 +22,9 @@ public enum CardType {
      */
     MONEY_TIGER(false, false, false),
     /**
-     * Counters Double It, Switch or another Anger Reverse. Can be countered.
+     * Blocks a counterable card played by a player.
      */
-    ANGER_REVERSE(false, false, true),
+    BLOCK(false, false, false),
     /**
      * Doubles the number rolled for the next movement.
      */
@@ -40,7 +40,7 @@ public enum CardType {
     /**
      * The player pays money. Takes effect instantly when drawn.
      */
-    CHARITY(false, false, false);
+    CHARITY(true, false, false);
 
     private final boolean instant;
     private final boolean targeting;
@@ -59,6 +59,15 @@ public enum CardType {
         instant = isInstant;
         targeting = needsTarget;
         counterable = isCounterable;
+    }
+
+    /**
+     * Returns a list of the CardTypes.
+     *
+     * @return List of CardType
+     */
+    public static List<CardType> all() {
+        return VALUES;
     }
 
     /**
@@ -86,15 +95,6 @@ public enum CardType {
      */
     public boolean isCounterable() {
         return counterable;
-    }
-
-    /**
-     * Returns a list of the CardTypes.
-     *
-     * @return List of CardType
-     */
-    public static List<CardType> all() {
-        return VALUES;
     }
 
 }
