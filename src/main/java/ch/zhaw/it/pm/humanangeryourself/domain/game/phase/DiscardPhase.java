@@ -9,9 +9,7 @@ import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
 
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -23,7 +21,6 @@ import java.util.List;
 public class DiscardPhase extends NonFlowGamePhase {
 
     private final @NotNull Player discardingPlayer;
-    private final @Nullable Card notDiscardableCard;
 
     /**
      * Creates a new instance of the discard phase associated with the specified game.
@@ -33,57 +30,44 @@ public class DiscardPhase extends NonFlowGamePhase {
      * @param player    the  player who is currently discarding a card
      */
     public DiscardPhase(@NotNull Game game, @NotNull GamePhase nextPhase, @NotNull Player player) {
-        this(game, nextPhase, player, null);
-    }
-
-    /**
-     * Creates a new instance of the discard phase associated with the specified game.
-     *
-     * @param game               the game instance this phase belongs to
-     * @param nextPhase          the next game phase to transition to after this phase is completed
-     * @param player             the  player who is currently discarding a card
-     * @param notDiscardableCard an optional card type that cannot be discarded during this phase;
-     *                           can be null if all cards are discardable
-     */
-    public DiscardPhase(@NotNull Game game, @NotNull GamePhase nextPhase,
-                        @NotNull Player player, @Nullable Card notDiscardableCard) {
         super(game, nextPhase);
         this.discardingPlayer = player;
-        this.notDiscardableCard = notDiscardableCard;
-    }
-
-    @Override
-    public @NotNull GamePhase process() {
-        GameConfig gameConfig = getGame().getConfig();
-
-        List<Card> cards = discardingPlayer.getCards();
-
-        if (cards.size() <= gameConfig.maxHandSize()) {
-            return getNextPhase();
-        } else {
-            createDecisionInfo();
-            return this;
-        }
-    }
-
-    private void createDecisionInfo() {
-        List<Card> cards = new ArrayList<>(discardingPlayer.getCards());
-
-        if (notDiscardableCard != null) {
-            cards.remove(notDiscardableCard);
-        }
-
-        List<DiscardCard> possibleCardDiscards = cards.stream()
-                .map(Card::type)
-                .map(DiscardCard::new)
-                .toList();
-
-        setDecisionInfo(discardingPlayer, possibleCardDiscards);
     }
 
     /**
-     * {@inheritDoc}
+     * /**
+     * Checks whether the current player has to discard cards and offers one {@link DiscardCard}
+     * per card type in the player's hand if so.
      *
+     * @return this phase if a card has to be discarded, otherwise the next phase
+     */
+    @Override
+    public @NotNull GamePhase process() {
+        {
+            GameConfig gameConfig = getGame().getConfig();
+
+            List<Card> cards = discardingPlayer.getCards();
+
+            if (cards.size() <= gameConfig.maxHandSize()) {
+                return getNextPhase();
+            } else {
+                List<DiscardCard> possibleCardDiscards = discardingPlayer.getCards().stream()
+                        .map(Card::type)
+                        .map(DiscardCard::new)
+                        .toList();
+
+                setDecisionInfo(discardingPlayer, possibleCardDiscards);
+                return this;
+            }
+        }
+    }
+
+    /**
+     * Removes the chosen card from the player's hand.
+     *
+     * @param player the player who made the decision
+     * @param action the chosen action, must be a {@link DiscardCard}
+     * @return a new discard phase, which checks the hand limit again
      * @throws IllegalArgumentException if the action is not available in this phase
      * @throws IllegalArgumentException if the player attempting the action is not the discarding player
      */
@@ -92,11 +76,11 @@ public class DiscardPhase extends NonFlowGamePhase {
         validatePlayer(player);
         validateAction(action);
 
-        if (!(action instanceof DiscardCard(CardType card))) {
+        if (!(action instanceof DiscardCard(CardType cardType))) {
             throw new IllegalArgumentException("Action is not available in this phase.");
         }
 
-        player.removeCard(card);
+        player.removeCard(player.getCard(cardType));
 
         return process();
     }

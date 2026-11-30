@@ -2,6 +2,9 @@ package ch.zhaw.it.pm.humanangeryourself.domain.game.phase;
 
 import ch.zhaw.it.pm.humanangeryourself.api.action.Action;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.GambleResult;
+import ch.zhaw.it.pm.humanangeryourself.domain.card.ApplicableCard;
+import ch.zhaw.it.pm.humanangeryourself.domain.card.Card;
+import ch.zhaw.it.pm.humanangeryourself.domain.card.Card;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
 
@@ -47,10 +50,13 @@ public class GamblingPhase extends GamePhaseBase {
 
     private GamePhase applyCardResult(GambleResult.CardResult cardResult) {
         if (cardResult.cardType().isInstant()) {
-            // TODO: activate card effect
-            return createEndOfTurnPhase();
+            Card card = Card.fromType(cardResult.cardType());
+            if (!(card instanceof ApplicableCard))
+                throw new IllegalStateException("Card type " + card.type() + " is not an applicable card.");
+            return new ActionCardPhase(getGame(), createEndOfTurnPhase(),
+                    getCurrentPlayer(), (ApplicableCard) card);
         } else {
-            getCurrentPlayer().addCard(Game.cardFromType(cardResult.cardType()));
+            getCurrentPlayer().addCard(Card.fromType(cardResult.cardType()));
             return new DiscardPhase(getGame(), createEndOfTurnPhase(), getCurrentPlayer());
         }
     }
