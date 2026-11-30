@@ -70,7 +70,7 @@ public class Economy {
     public void buyCard(Player player, Tile npcTile, CardType cardType) {
         CardOffer offer = findBuyableOffer(player, npcTile, cardType)
                 .orElseThrow(() -> new InvalidActionException(player, new BuyCard(npcTile.getId(), cardType),
-                        player.getName() + " cannot buy " + cardType + " from the NPC on tile " + npcTile.getId()));
+                        player + " cannot buy " + cardType + " from the NPC on tile " + npcTile.getId()));
         player.changeBalanceBy(-offer.price());
         player.addCard(Card.fromType(cardType));
     }
