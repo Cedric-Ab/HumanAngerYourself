@@ -22,7 +22,8 @@ import java.util.Optional;
 import java.util.stream.Stream;
 
 /**
- * Game logic for everything related to money: buying properties and cards and collecting rent
+ * Game logic for everything related to money: buying properties and cards,
+ * collecting rent, checking debt limits and handling bankruptcy.
  */
 public class Economy {
 
@@ -110,6 +111,53 @@ public class Economy {
         debtor.changeBalanceBy(-rent);
         owner.changeBalanceBy(rent);
     }
+
+    /**
+     * Returns whether the player's debt exceeds the allowed limit.
+     *
+     * @param player the player to check
+     * @return {@code true} if the player is over the debt limit and has to go bankrupt
+     */
+    public boolean isOverDebtLimit(Player player) {
+        return player.getMoney() < -config.debtLimit();
+    }
+
+    /**
+     * Declares the given player bankrupt and updates the board accordingly.
+     * <p>
+     * This includes:
+     * <ul>
+     *     <li>sending all the player's pieces home</li>
+     *     <li>resetting the players balance to the starting balance</li>
+     *     <li>removing all the player's properties from the board</li>
+     * </ul>
+     * </p>
+     *
+     * @param board  the board the player is playing on
+     * @param player the player who goes bankrupt
+     */
+    public void bankrupt(Board board, Player player) {
+        player.getPieces().forEach(Piece::sendHome);
+
+        player.resetBalanceToZero();
+        player.changeBalanceBy(config.startMoney());
+
+        removePlayersProperties(player, board);
+    }
+
+    /**
+     * Removes all properties owned by the given player from the board.
+     *
+     * @param player the player whose properties should be removed
+     * @param board  the board the player is playing on
+     */
+    private void removePlayersProperties(Player player, Board board) {
+        board.getTiles().stream()
+                .filter(tile -> tile.getProperty().isPresent())
+                .filter(tile -> tile.getProperty().get().getOwner().equals(player))
+                .forEach(Tile::removeProperty);
+    }
+
 
     /**
      * Returns all cards the given player can buy from NPCs right now.
