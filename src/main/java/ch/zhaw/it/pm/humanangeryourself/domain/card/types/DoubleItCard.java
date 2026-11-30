@@ -3,6 +3,7 @@ package ch.zhaw.it.pm.humanangeryourself.domain.card.types;
 import ch.zhaw.it.pm.humanangeryourself.api.CardType;
 import ch.zhaw.it.pm.humanangeryourself.api.action.InvalidActionException;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.ApplicableCard;
+import ch.zhaw.it.pm.humanangeryourself.domain.card.HasPreconditions;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
 
@@ -12,7 +13,7 @@ import java.util.List;
  * Hand card that lets an indebted player pass their debt, doubled, on to the
  * next player in turn order.
  */
-public class DoubleItCard implements ApplicableCard {
+public class DoubleItCard implements ApplicableCard, HasPreconditions {
 
     /**
      * Doubles the player's debt, adds it to the balance of the next player in turn
@@ -26,10 +27,6 @@ public class DoubleItCard implements ApplicableCard {
      */
     @Override
     public void apply(Game game, Player player) {
-        if (!player.isInDebt()) {
-            throw new InvalidActionException(player, "You must be in debt to play this card");
-        }
-
         long debtDoubled = player.getMoney() * 2;
         List<Player> players = game.getPlayers();
         int currentPlayerIndex = players.indexOf(player);
@@ -41,5 +38,10 @@ public class DoubleItCard implements ApplicableCard {
     @Override
     public CardType type() {
         return CardType.DOUBLE_IT;
+    }
+
+    @Override
+    public boolean isApplicable(Game game, Player player) {
+        return player.isInDebt();
     }
 }

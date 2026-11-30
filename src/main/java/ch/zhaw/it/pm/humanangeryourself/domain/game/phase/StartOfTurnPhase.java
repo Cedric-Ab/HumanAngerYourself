@@ -56,7 +56,7 @@ public class StartOfTurnPhase extends GamePhaseBase {
 
     private boolean isCardPlayable(Card card) {
         if (card instanceof HasPreconditions withPreconditions) {
-            return withPreconditions.isApplyable(getGame(), getCurrentPlayer());
+            return withPreconditions.isApplicable(getGame(), getCurrentPlayer());
         } else {
             return !(card instanceof Counter);
         }
