@@ -12,6 +12,7 @@ import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.GameController;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Board;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
+import ch.zhaw.it.pm.humanangeryourself.domain.card.Card;
 
 import java.util.List;
 import java.util.Objects;
@@ -84,7 +85,7 @@ public final class SnapshotFactory {
                 .flatMap(tile -> tile.getProperty().stream()
                         .map(property -> new PropertyInfo(
                                 tile.getId(),
-                                property.getOwner().map(Player::getColor).orElse(null),
+                                property.getOwner().getColor(),
                                 property.getSize())))
                 .toList();
     }
@@ -92,14 +93,16 @@ public final class SnapshotFactory {
     private static List<NpcInfo> toNpcInfos(Board board) {
         return board.getTiles().stream()
                 .flatMap(tile -> tile.getNpc().stream()
-                        .map(npc -> new NpcInfo(tile.getId(), List.copyOf(npc.getOffers()))))
+                        .map(npc -> new NpcInfo(tile.getId(), npc.getName(), List.copyOf(npc.getOffers()))))
                 .toList();
     }
 
     private static List<CardType> getViewerCards(Game game, PlayerColor viewer) {
         if (viewer == null) { return List.of(); }
 
-        return List.copyOf(game.getPlayer(viewer).getCards());
+        return game.getPlayer(viewer).getCards().stream()
+                .map(Card::type)
+                .toList();
     }
 
     private static PlayerColor getWinnerColor(Game game) {
