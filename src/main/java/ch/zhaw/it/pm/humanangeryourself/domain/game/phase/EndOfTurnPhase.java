@@ -76,8 +76,7 @@ public class EndOfTurnPhase extends GamePhaseBase {
      * @return the {@link StartOfTurnPhase} of the next player
      */
     private GamePhase endTurn() {
-        // TODO: paying rent: low priority
-        // TODO: auction: lowest priority
+        getGame().getEconomy().payAllRent(getCurrentPlayer());
 
         getGame().nextTurn();
         return new StartOfTurnPhase(getGame());
@@ -109,7 +108,6 @@ public class EndOfTurnPhase extends GamePhaseBase {
      */
     private GamePhase buyProperty(Player player, BuyProperty buyProperty) {
         getGame().getEconomy().buyProperty(player, getGame().getBoard().getTileById(buyProperty.tile()), buyProperty.size());
-        // TODO: enforce that the player cannot buy another property (maybe???)
         return process();
     }
 
