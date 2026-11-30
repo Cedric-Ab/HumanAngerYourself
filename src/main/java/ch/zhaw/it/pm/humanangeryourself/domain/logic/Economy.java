@@ -76,6 +76,19 @@ public class Economy {
     }
 
     /**
+     * Pays all rent for the given player, i.e. for all pieces of the player that are currently on a property.
+     *
+     * @param debtor the player who has to pay rent
+     */
+    public void payAllRent(Player debtor) {
+        System.out.println("Paying rent for " + debtor.getName() + " (balance: " + debtor.getMoney() + ")");
+        debtor.getPieces().stream()
+                .map(Piece::getCurrentTile)
+                .forEach(tile -> collectRent(debtor, tile));
+        System.out.printf("%s's balance after paying rent: %d%n", debtor.getName(), debtor.getMoney());
+    }
+
+    /**
      * Collects rent from a player who landed on a property owned by another player.
      * <p>
      * If there is no property on the tile, this function does nothing and returns without throwing.
@@ -84,7 +97,7 @@ public class Economy {
      * @param debtor the player who moved their piece
      * @param tile   the tile the player landed on
      */
-    public void collectRent(Player debtor, Tile tile) {
+    void collectRent(Player debtor, Tile tile) {
         if (tile.getProperty().isEmpty()) {
             return;
         }

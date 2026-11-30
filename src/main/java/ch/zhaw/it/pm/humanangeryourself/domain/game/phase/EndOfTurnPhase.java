@@ -6,7 +6,6 @@ import ch.zhaw.it.pm.humanangeryourself.api.action.BuyProperty;
 import ch.zhaw.it.pm.humanangeryourself.api.action.EndTurn;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
-
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Tile;
 
 import org.jetbrains.annotations.NotNull;
@@ -77,8 +76,7 @@ public class EndOfTurnPhase extends GamePhaseBase {
      * @return the {@link StartOfTurnPhase} of the next player
      */
     private GamePhase endTurn() {
-        // TODO: paying rent: low priority
-        // TODO: auction: lowest priority
+        getGame().getEconomy().payAllRent(getCurrentPlayer());
 
         getGame().nextTurn();
         return new StartOfTurnPhase(getGame());
