@@ -33,6 +33,11 @@ public class DoubleItCard implements ApplicableCard, HasPreconditions {
         player.resetBalanceToZero();
     }
 
+    /**
+     * Returns the type of this card.
+     *
+     * @return {@link CardType#DOUBLE_IT}
+     */
     @Override
     public CardType type() {
         return CardType.DOUBLE_IT;
@@ -63,7 +68,15 @@ public class DoubleItCard implements ApplicableCard, HasPreconditions {
         return players.get(nextPlayerIndex);
     }
 
-
+    /**
+     * Returns whether the card can be played in the current game situation.
+     *
+     * <p>This is the case if the player is in debt.</p>
+     *
+     * @param game   the game in which the card is played
+     * @param player the player who wants to play the card
+     * @return {@code true} if the player is in debt
+     */
     @Override
     public boolean isApplicable(Game game, Player player) {
         return player.isInDebt();

@@ -2,15 +2,29 @@ package ch.zhaw.it.pm.humanangeryourself.domain.card;
 
 import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
+
 import java.util.Optional;
 
+/**
+ * A card whose effect is applied to the game when a player plays it.
+ *
+ * <p>Cards that need further input implement {@link Targeted}, cards that can only be played
+ * under certain conditions implement {@link HasPreconditions}. If the card attacks another
+ * player, that player (see {@link #getDefender(Game, Player)}) may block it with a
+ * {@link Block} card, in which case {@link #apply(Game, Player)} is not called.</p>
+ */
 public interface ApplicableCard extends Card {
 
     /**
      * Applies the effect of this card.
      *
-     * @param game   the game on which the card is applied
-     * @param player the player on which the card is applied
+     * <p>Called once the card was played, all required targets are selected and the card
+     * was not blocked.</p>
+     *
+     * @param game   the game in which the card is played
+     * @param player the player who plays the card
+     * @throws ch.zhaw.it.pm.humanangeryourself.api.action.InvalidActionException if the effect
+     *                                                                            cannot be applied in the current game state
      */
     void apply(Game game, Player player);
 

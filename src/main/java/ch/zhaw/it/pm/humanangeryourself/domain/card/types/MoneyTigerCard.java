@@ -26,6 +26,11 @@ public class MoneyTigerCard implements ApplicableCard {
         game.getTurn().setPrimaryActionResult(new MoneyResult(result));
     }
 
+    /**
+     * Returns the type of this card.
+     *
+     * @return {@link CardType#MONEY_TIGER}
+     */
     @Override
     public CardType type() {
         return CardType.MONEY_TIGER;

@@ -24,7 +24,7 @@ public interface HasPreconditions extends Card {
      * @throws IllegalStateException if the card cannot be applied
      * @see #isApplicable(Game, Player)
      */
-    default void assertApplyable(Game game, Player player) {
+    default void assertApplicable(Game game, Player player) {
         if (!isApplicable(game, player)) {
             throw new IllegalStateException("Card cannot be applied because preconditions are not met.");
         }

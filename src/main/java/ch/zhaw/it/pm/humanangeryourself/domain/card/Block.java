@@ -10,7 +10,7 @@ import java.util.Optional;
  *
  * <p>A block card does not take effect on its own. Instead, it is applied to
  * another card. The result of this interaction is returned to the caller, which allows block
- * cards to be chained or evaluated by the game logic.</p>
+ * cards to be evaluated by the game logic.</p>
  *
  * @see Card
  */

@@ -43,7 +43,7 @@ public class ActionCardPhase extends NonFlowGamePhase {
      * Processes the phase up to the point where a decision of the player is required.
      *
      * <p>If the card still needs a target, the possible targets are offered to the player and this
-     * phase is returned. Otherwise the defender gets the chance to block and, unless the card was
+     * phase is returned. Otherwise, the defender gets the chance to block and, unless the card was
      * blocked, the card is applied.</p>
      *
      * @return this phase if the player still has to select a target, otherwise the next phase
@@ -54,7 +54,7 @@ public class ActionCardPhase extends NonFlowGamePhase {
             setDecisionInfo(player, targeted.getPossibleTargets(getGame(), player));
             return this;
         } else {
-            resolveBlockss();
+            resolveBlocks();
             return applyCard();
         }
     }
@@ -109,7 +109,7 @@ public class ActionCardPhase extends NonFlowGamePhase {
      * removed from the defender's hand and the card is marked as blocked. Does nothing if the card
      * cannot be blocked or has no defender. Runs only once per phase.
      */
-    private void resolveBlockss() {
+    private void resolveBlocks() {
         if (blocksResolved) {
             return;
         }
