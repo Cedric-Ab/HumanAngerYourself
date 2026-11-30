@@ -56,6 +56,8 @@ public class ActionCardIntegrationTest extends BaseIntegrationTest {
         @DisplayName("Cards may only be played during step one")
         void cardsMayOnlyBePlayedDuringStepOne() {
             // Arrange
+            getCurrentPlayer().resetBalanceToZero();
+            getCurrentPlayer().changeBalanceBy(-1000);
             giveCurrentPlayerCard(CardType.DOUBLE_IT);
 
             // Assert
@@ -98,7 +100,7 @@ public class ActionCardIntegrationTest extends BaseIntegrationTest {
         @ParameterizedTest
         @DisplayName("Applicable Hand cards are consumed after use")
         @EnumSource(value = CardType.class,
-                names = {"SPEED_BOOST", "TRY_AGAIN", "MONEY_TIGER", "SWITCH"})
+                names = {"SPEED_BOOST", "TRY_AGAIN", "MONEY_TIGER"})
         void applicableHandCardsAreConsumedAfterUse(CardType card) {
             currentPlayerPlayCard(card);
 
@@ -244,6 +246,9 @@ public class ActionCardIntegrationTest extends BaseIntegrationTest {
                         "Expected own piece to be on the target piece's tile after switch");
                 assertEquals(TILE_ID_NORMAL_TILE_1, setup.ownPiece().getCurrentTile().getId(),
                         "Expected target piece to be on the own piece's tile after switch");
+
+                assertFalse(getSnapshot().viewerCards().contains(CardType.SWITCH),
+                        "Expected Switch card to be consumed after use");
             }
 
             @Test
