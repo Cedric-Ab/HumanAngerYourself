@@ -40,7 +40,7 @@ public class Game {
      */
     private final GamblingRules gamblingRules;
     /**
-     * Rules for buying and rent.
+     * Rules for buying, rent and bankruptcy.
      */
     private final Economy economy;
     /**
