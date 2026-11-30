@@ -35,7 +35,6 @@ public class DiscardPhase extends NonFlowGamePhase {
     }
 
     /**
-     * /**
      * Checks whether the current player has to discard cards and offers one {@link DiscardCard}
      * per card type in the player's hand if so.
      *
@@ -43,22 +42,20 @@ public class DiscardPhase extends NonFlowGamePhase {
      */
     @Override
     public @NotNull GamePhase process() {
-        {
-            GameConfig gameConfig = getGame().getConfig();
+        GameConfig gameConfig = getGame().getConfig();
 
-            List<Card> cards = discardingPlayer.getCards();
+        List<Card> cards = discardingPlayer.getCards();
 
-            if (cards.size() <= gameConfig.maxHandSize()) {
-                return getNextPhase();
-            } else {
-                List<DiscardCard> possibleCardDiscards = discardingPlayer.getCards().stream()
-                        .map(Card::type)
-                        .map(DiscardCard::new)
-                        .toList();
-
-                setDecisionInfo(discardingPlayer, possibleCardDiscards);
-                return this;
-            }
+        if (cards.size() <= gameConfig.maxHandSize()) {
+            return getNextPhase();
+        } else {
+            List<DiscardCard> options = cards.stream()
+                    .map(Card::type)
+                    .distinct()
+                    .map(DiscardCard::new)
+                    .toList();
+            setDecisionInfo(discardingPlayer, options);
+            return this;
         }
     }
 
