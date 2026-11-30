@@ -65,7 +65,9 @@ public record StepInput(
                         intParam("targetTile"));
                 case "PlayCard" -> new PlayCard(enumParam("card", CardType.class));
                 case "DiscardCard" -> new DiscardCard(enumParam("card", CardType.class));
-                case "BuyCard" -> new BuyCard(enumParam("card", CardType.class));
+                case "BuyCard" -> new BuyCard(
+                        intParam("tile"),
+                        enumParam("card", CardType.class));
                 case "BuyProperty" -> new BuyProperty(
                         intParam("tile"),
                         enumParam("size", PropertySize.class));
