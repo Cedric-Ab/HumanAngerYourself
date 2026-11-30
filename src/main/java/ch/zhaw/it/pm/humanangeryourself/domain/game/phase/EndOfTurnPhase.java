@@ -96,7 +96,7 @@ public class EndOfTurnPhase extends GamePhaseBase {
         getGame().getEconomy().buyCard(player, npcTile, buyCard.card());
         getGame().getTurn().markNpcCardBought();
 
-        return new DiscardPhase(getGame(), this);
+        return new DiscardPhase(getGame(), this, player);
     }
 
     /**
