@@ -110,7 +110,6 @@ public class EndOfTurnPhase extends GamePhaseBase {
      */
     private GamePhase buyProperty(Player player, BuyProperty buyProperty) {
         getGame().getEconomy().buyProperty(player, getGame().getBoard().getTileById(buyProperty.tile()), buyProperty.size());
-        // TODO: enforce that the player cannot buy another property (maybe???)
         return process();
     }
 
