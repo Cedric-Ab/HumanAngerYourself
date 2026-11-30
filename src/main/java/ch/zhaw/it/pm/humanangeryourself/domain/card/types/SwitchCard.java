@@ -130,7 +130,7 @@ public class SwitchCard implements ApplicableCard, Targeted<TargetPiece> {
      */
     private static Piece findSwitchablePiece(Game game, TargetPiece target) {
         Piece piece = game.getPlayer(target.targetPlayer())
-                .getPiece(target.targetTile())
+                .getPiece(game.getBoard().getTileById(target.targetTile()))
                 .orElseThrow(() -> new InvalidActionException(
                         "no piece of " + target.targetPlayer() + " on tile " + target.targetTile()));
 
