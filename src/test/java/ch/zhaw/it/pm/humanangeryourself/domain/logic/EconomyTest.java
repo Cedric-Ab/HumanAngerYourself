@@ -1,8 +1,5 @@
 package ch.zhaw.it.pm.humanangeryourself.domain.logic;
 
-import ch.zhaw.it.pm.humanangeryourself.api.action.BuyCard;
-import ch.zhaw.it.pm.humanangeryourself.api.action.BuyProperty;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -16,6 +13,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 import ch.zhaw.it.pm.humanangeryourself.api.CardType;
 import ch.zhaw.it.pm.humanangeryourself.api.PlayerColor;
 import ch.zhaw.it.pm.humanangeryourself.api.PropertySize;
+import ch.zhaw.it.pm.humanangeryourself.api.action.BuyCard;
+import ch.zhaw.it.pm.humanangeryourself.api.action.BuyProperty;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.CardOffer;
 import ch.zhaw.it.pm.humanangeryourself.config.GameConfig;
 import ch.zhaw.it.pm.humanangeryourself.config.PropertyPrice;
@@ -41,7 +40,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@SuppressWarnings("SameParameterValue")
+@SuppressWarnings({"unused", "UnusedReturnValue"})
 class EconomyTest {
     private GameConfig config;
     private Economy economy;
@@ -62,7 +61,13 @@ class EconomyTest {
         otherPlayer = createPlayer(PlayerColor.BLUE, 750);
     }
 
-    // low level helpers (basically fasade)
+    private Player createPlayer(PlayerColor color, long money) {
+        List<Tile> homeTiles = board.getHomeTiles(color);
+        List<Piece> pieces = IntStream.range(0, homeTiles.size())
+                .mapToObj(index -> new Piece(index, homeTiles.get(index)))
+                .toList();
+        return new Player(color.name(), color, money, pieces);
+    }
 
     private Tile getTileById(int id) {
         return board.getTileById(id);
@@ -74,6 +79,15 @@ class EconomyTest {
 
     private long getMoney() {
         return getMoney(player);
+    }
+
+    private void setMoney(long money) {
+        setMoney(player, money);
+    }
+
+    private void setMoney(Player p, long money) {
+        p.resetBalanceToZero();
+        p.changeBalanceBy(money);
     }
 
     private Piece getPiece(Player p, int index) {
@@ -109,78 +123,21 @@ class EconomyTest {
         return movePiece(player, index, tileId);
     }
 
-    // not so direct helpers
-
-    private Tile visitNpcWithOffer(CardType cardType, long price) {
-        CardOffer offer = new CardOffer(cardType, price);
-        Npc npc = new Npc("Seller", List.of(offer));
-        Tile npcTile = new Tile(5, TileType.SAFE, 0, npc);
-        return movePiece(0, npcTile);
-    }
-
-    private Tile visitPropertyTile(long balance) {
-        player = createPlayer(PlayerColor.RED, balance);
-        return movePiece(0, 1);
-    }
-
-    private void visitPropertyTiles() {
-        player = createPlayer(PlayerColor.RED, 200);
-        movePiece(0, 1);
-        movePiece(1, 16);
-        movePiece(2, 5);
-        movePiece(3, 2)
-                .setProperty(new Property(otherPlayer, PropertySize.SMALL));
-    }
-
-    private void visitSameTileTwice(Tile tile) {
-        player = createPlayer(PlayerColor.RED, 100);
-        movePiece(0, tile);
-        movePiece(1, tile);
-    }
-
-    private void visitQuarters(int propertyCount) {
-        getTileById(2).setProperty(new Property(player, PropertySize.SMALL));
-        for (int i = 1; i < propertyCount; i++) {
-            getTileById(2 + i).setProperty(new Property(otherPlayer, PropertySize.SMALL));
-        }
-        movePiece(0, 1);
-        movePiece(1, 16);
-    }
-
-    private void visitNpcs() {
-        player = createPlayer(PlayerColor.RED, 100);
-        Tile firstNpcTile = new Tile(1, TileType.SAFE, 0, new Npc("First", List.of(
-                new CardOffer(CardType.TRY_AGAIN, 40),
-                new CardOffer(CardType.SPEED_BOOST, 100),
-                new CardOffer(CardType.SWITCH, 101))));
-        Tile secondNpcTile = new Tile(16, TileType.SAFE, 1,
-                new Npc("Second", List.of(new CardOffer(CardType.MONEY_TIGER, 75))));
-        movePiece(0, firstNpcTile);
-        movePiece(1, secondNpcTile);
-        movePiece(2, 2);
-    }
-
-    private void prepareBankruptcy(long balance) {
-        player = createPlayer(PlayerColor.RED, balance);
-        getTileById(1).setProperty(new Property(player, PropertySize.SMALL));
-        getTileById(16).setProperty(new Property(player, PropertySize.LARGE));
-        getTileById(2).setProperty(new Property(otherPlayer, PropertySize.MEDIUM));
-        movePiece(0, 1);
-        movePiece(1, 16);
-        movePiece(2, 31);
-        movePiece(otherPlayer, 0, 21);
-    }
-
-    private Player createPlayer(PlayerColor color, long money) {
-        List<Tile> homeTiles = board.getHomeTiles(color);
-        List<Piece> pieces = IntStream.range(0, homeTiles.size())
-                .mapToObj(index -> new Piece(index, homeTiles.get(index)))
-                .toList();
-        return new Player(color.name(), color, money, pieces);
-    }
-
     @Nested
     class CardOffersTest {
+        private void visitNpcs() {
+            setMoney(100);
+            Tile firstNpcTile = new Tile(1, TileType.SAFE, 0, new Npc("First", List.of(
+                    new CardOffer(CardType.TRY_AGAIN, 40),
+                    new CardOffer(CardType.SPEED_BOOST, 100),
+                    new CardOffer(CardType.SWITCH, 101))));
+            Tile secondNpcTile = new Tile(16, TileType.SAFE, 1,
+                    new Npc("Second", List.of(new CardOffer(CardType.MONEY_TIGER, 75))));
+            movePiece(0, firstNpcTile);
+            movePiece(1, secondNpcTile);
+            movePiece(2, 2);
+        }
+
         @Test
         void cardOffersMatchBudget() {
             visitNpcs();
@@ -225,7 +182,7 @@ class EconomyTest {
         @ParameterizedTest
         @ValueSource(longs = {-1, 0, 99})
         void cardOffersRequireFunds(long balance) {
-            player = createPlayer(PlayerColor.RED, balance);
+            setMoney(balance);
             Tile npcTile = new Tile(1, TileType.SAFE, 0,
                     new Npc("Seller", List.of(new CardOffer(CardType.TRY_AGAIN, 100))));
             movePiece(1, npcTile);
@@ -248,9 +205,9 @@ class EconomyTest {
         @Test
         void noDuplicateCardOffers() {
             Tile npcTile = new Tile(1, TileType.SAFE, 0, new Npc("Jimmy", List.of(
-                    new CardOffer(CardType.SPEED_BOOST, 100),
-                    new CardOffer(CardType.SWITCH, 101))));
-            visitSameTileTwice(npcTile);
+                    new CardOffer(CardType.SPEED_BOOST, 100))));
+            movePiece(0, npcTile);
+            movePiece(1, npcTile);
 
             assertEquals(1, economy.getBuyableCards(player).size());
         }
@@ -299,7 +256,31 @@ class EconomyTest {
                     Arguments.of(199L, List.of(PropertySize.SMALL)),
                     Arguments.of(200L, List.of(PropertySize.SMALL, PropertySize.MEDIUM)),
                     Arguments.of(499L, List.of(PropertySize.SMALL, PropertySize.MEDIUM)),
-                    Arguments.of(500L, List.of(PropertySize.SMALL, PropertySize.MEDIUM, PropertySize.LARGE)));
+                    Arguments.of(500L, List.of(PropertySize.SMALL, PropertySize.MEDIUM, PropertySize.LARGE))
+            );
+        }
+
+        private Tile visitPropertyTile(long balance) {
+            setMoney(balance);
+            return movePiece(0, 1);
+        }
+
+        private void visitPropertyTiles() {
+            setMoney(200);
+            movePiece(0, 1);
+            movePiece(1, 16);
+            movePiece(2, 5);
+            movePiece(3, 2)
+                    .setProperty(new Property(otherPlayer, PropertySize.SMALL));
+        }
+
+        private void visitQuarters(int propertyCount) {
+            getTileById(2).setProperty(new Property(player, PropertySize.SMALL));
+            for (int i = 1; i < propertyCount; i++) {
+                getTileById(2 + i).setProperty(new Property(otherPlayer, PropertySize.SMALL));
+            }
+            movePiece(0, 1);
+            movePiece(1, 16);
         }
 
         @ParameterizedTest
@@ -434,17 +415,28 @@ class EconomyTest {
 
         @Test
         void noDuplicatePropertyOffers() {
-            visitSameTileTwice(getTileById(1));
+            setMoney(100);
+            movePiece(0, 1);
+            movePiece(1, 1);
             assertEquals(1, economy.getBuyableProperties(player, board).size());
         }
     }
 
     @Nested
     class BuyCardTest {
+        private Tile npcTile;
+
+        @BeforeEach
+        public void setUp() {
+            CardOffer offer = new CardOffer(CardType.TRY_AGAIN, 125);
+            Npc npc = new Npc("Seller", List.of(offer));
+            npcTile = new Tile(5, TileType.SAFE, 0, npc);
+
+            movePiece(0, npcTile);
+        }
+
         @Test
         void buyCardChargesPrice() {
-            Tile npcTile = visitNpcWithOffer(CardType.TRY_AGAIN, 125);
-
             economy.buyCard(player, npcTile, CardType.TRY_AGAIN);
 
             assertEquals(875, getMoney());
@@ -453,7 +445,6 @@ class EconomyTest {
         @Test
         void buyCardAddsToHand() {
             player.addCard(Card.fromType(CardType.SWITCH));
-            Tile npcTile = visitNpcWithOffer(CardType.TRY_AGAIN, 125);
 
             economy.buyCard(player, npcTile, CardType.TRY_AGAIN);
 
@@ -512,7 +503,7 @@ class EconomyTest {
                 "0, false", "1, false", "99, false", "100, false", "101, false"
         })
         void debtLimitUsesThreshold(long balance, boolean expected) {
-            player = createPlayer(PlayerColor.RED, balance);
+            setMoney(balance);
 
             assertEquals(expected, economy.isOverDebtLimit(player));
         }
@@ -523,7 +514,7 @@ class EconomyTest {
             GameConfig noDebt = new GameConfig(config.startMoney(), 0, config.maxHandSize(),
                     config.maxPropertiesPerQuarter(), config.gambling(), config.cards(), config.propertyPrices(), config.npcs());
             economy = new Economy(noDebt);
-            player = createPlayer(PlayerColor.RED, balance);
+            setMoney(balance);
 
             assertEquals(expected, economy.isOverDebtLimit(player));
         }
@@ -531,10 +522,21 @@ class EconomyTest {
 
     @Nested
     class Bankrupt {
+        @BeforeEach
+        void setUp() {
+            getTileById(1).setProperty(new Property(player, PropertySize.SMALL));
+            getTileById(16).setProperty(new Property(player, PropertySize.LARGE));
+            getTileById(2).setProperty(new Property(otherPlayer, PropertySize.MEDIUM));
+            movePiece(0, 1);
+            movePiece(1, 16);
+            movePiece(2, 31);
+            movePiece(otherPlayer, 0, 21);
+        }
+
         @ParameterizedTest
         @ValueSource(longs = {-300, 0, 500})
         void bankruptSendsPiecesHome(long balance) {
-            prepareBankruptcy(balance);
+            setMoney(balance);
 
             economy.bankrupt(board, player);
 
@@ -544,7 +546,7 @@ class EconomyTest {
         @ParameterizedTest
         @ValueSource(longs = {-300, 0, 500})
         void bankruptResetsBalance(long balance) {
-            prepareBankruptcy(balance);
+            setMoney(balance);
 
             economy.bankrupt(board, player);
 
@@ -554,7 +556,7 @@ class EconomyTest {
         @ParameterizedTest
         @ValueSource(longs = {-300, 0, 500})
         void bankruptRemovesProperties(long balance) {
-            prepareBankruptcy(balance);
+            setMoney(balance);
 
             economy.bankrupt(board, player);
 
@@ -566,8 +568,8 @@ class EconomyTest {
         @ParameterizedTest
         @ValueSource(longs = {-300, 0, 500})
         void bankruptKeepsOtherPiece(long balance) {
-            prepareBankruptcy(balance);
-            Piece otherPiece = getPiece(otherPlayer,0);
+            setMoney(balance);
+            Piece otherPiece = getPiece(otherPlayer, 0);
             Tile otherPosition = getTileById(21);
 
             economy.bankrupt(board, player);
@@ -578,7 +580,7 @@ class EconomyTest {
         @ParameterizedTest
         @ValueSource(longs = {-300, 0, 500})
         void bankruptKeepsOtherBalance(long balance) {
-            prepareBankruptcy(balance);
+            setMoney(balance);
 
             economy.bankrupt(board, player);
 
@@ -588,7 +590,7 @@ class EconomyTest {
         @ParameterizedTest
         @ValueSource(longs = {-300, 0, 500})
         void bankruptKeepsOtherProperty(long balance) {
-            prepareBankruptcy(balance);
+            setMoney(balance);
             Tile otherPropertyTile = getTileById(2);
             Property otherProperty = otherPropertyTile.getProperty().orElseThrow();
 
