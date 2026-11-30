@@ -95,16 +95,6 @@ public class Player {
     // region Cards
 
     /**
-     * Returns whether the player has the given card in their hand.
-     *
-     * @param card card to look for
-     * @return {@code true} if the player has the card
-     */
-    public boolean hasCard(Card card) {
-        return cards.contains(card);
-    }
-
-    /**
      * Returns the card of the given type that the player holds.
      * Throws an exception if the player does not hold such a card.
      *
@@ -130,8 +120,7 @@ public class Player {
     /**
      * Gives the player a card. The hand limit is not checked here, it is handled in the discard phase.
      *
-     * @param card card to add
-     * @throws NullPointerException if {@code card} is {@code null}
+     * @param card card to add, must not be {@code null}
      */
     public void addCard(Card card) {
         cards.add(Objects.requireNonNull(card, "card must not be null"));
@@ -147,6 +136,17 @@ public class Player {
         if (!cards.remove(card)) {
             throw new IllegalStateException(name + " does not have card " + card);
         }
+    }
+
+    /**
+     * Removes a card of the given type from the player's hand.
+     *
+     * @param cardType the type of card to remove
+     * @see #getCard(CardType)
+     */
+    public void removeCard(CardType cardType) {
+        Card card = getCard(cardType);
+        removeCard(card);
     }
 
     // endregion
