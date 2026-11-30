@@ -1,5 +1,8 @@
 package ch.zhaw.it.pm.humanangeryourself.domain.logic;
 
+import ch.zhaw.it.pm.humanangeryourself.api.action.BuyCard;
+import ch.zhaw.it.pm.humanangeryourself.api.action.BuyProperty;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -177,7 +180,7 @@ class EconomyTest {
     }
 
     @Nested
-    class CardOffers {
+    class CardOffersTest {
         @Test
         void cardOffersMatchBudget() {
             visitNpcs();
@@ -254,7 +257,7 @@ class EconomyTest {
     }
 
     @Nested
-    class BuyProperty {
+    class BuyPropertyTest {
         @ParameterizedTest
         @CsvSource({"SMALL, 100", "MEDIUM, 200", "LARGE, 500"})
         void buyPropertyChargesPrice(PropertySize size, long price) {
@@ -287,7 +290,7 @@ class EconomyTest {
     }
 
     @Nested
-    class PropertyOffers {
+    class PropertyOffersTest {
         private static Stream<Arguments> propertyBudgets() {
             return Stream.of(
                     Arguments.of(-1L, List.of()),
@@ -437,7 +440,7 @@ class EconomyTest {
     }
 
     @Nested
-    class BuyCard {
+    class BuyCardTest {
         @Test
         void buyCardChargesPrice() {
             Tile npcTile = visitNpcWithOffer(CardType.TRY_AGAIN, 125);
@@ -564,7 +567,7 @@ class EconomyTest {
         @ValueSource(longs = {-300, 0, 500})
         void bankruptKeepsOtherPiece(long balance) {
             prepareBankruptcy(balance);
-            Piece otherPiece = othergetPiece(0);
+            Piece otherPiece = getPiece(otherPlayer,0);
             Tile otherPosition = getTileById(21);
 
             economy.bankrupt(board, player);
