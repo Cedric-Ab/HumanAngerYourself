@@ -6,7 +6,6 @@ import ch.zhaw.it.pm.humanangeryourself.api.action.BuyProperty;
 import ch.zhaw.it.pm.humanangeryourself.api.action.EndTurn;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
-
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Tile;
 
 import org.jetbrains.annotations.NotNull;
@@ -97,7 +96,7 @@ public class EndOfTurnPhase extends GamePhaseBase {
         getGame().getEconomy().buyCard(player, npcTile, buyCard.card());
         getGame().getTurn().markNpcCardBought();
 
-        return new DiscardPhase(getGame(), this);
+        return new DiscardPhase(getGame(), this, player);
     }
 
     /**
