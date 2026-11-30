@@ -224,7 +224,7 @@ public class Economy {
      * @return the offer, or an empty Optional if the player may not buy the card there
      */
     private Optional<CardOffer> findBuyableOffer(Player player, Tile npcTile, CardType cardType) {
-        if (player.getPieces(npcTile).isEmpty()) {
+        if (player.getPiece(npcTile).isEmpty()) {
             return Optional.empty();
         }
         return npcTile.getNpc()

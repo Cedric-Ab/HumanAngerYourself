@@ -154,14 +154,13 @@ public class Player {
     // region Pieces
 
     /**
-     * Returns the player's piece that stands on the given tile.
+     * Returns a piece of the player that stands on the given tile, if any.
      *
      * @param tile tile to look at
      * @return the piece on the tile, or an empty Optional if none of the player's pieces is there
      */
     public Optional<Piece> getPiece(Tile tile) {
-        return pieces.stream()
-                .filter(piece -> piece.getCurrentTile().equals(tile))
+        return getPieces(tile).stream()
                 .findFirst();
     }
 
