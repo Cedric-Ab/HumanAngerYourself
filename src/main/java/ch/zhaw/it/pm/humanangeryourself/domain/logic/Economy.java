@@ -81,11 +81,9 @@ public class Economy {
      * @param debtor the player who has to pay rent
      */
     public void payAllRent(Player debtor) {
-        System.out.println("Paying rent for " + debtor.getName() + " (balance: " + debtor.getMoney() + ")");
         debtor.getPieces().stream()
                 .map(Piece::getCurrentTile)
                 .forEach(tile -> collectRent(debtor, tile));
-        System.out.printf("%s's balance after paying rent: %d%n", debtor.getName(), debtor.getMoney());
     }
 
     /**
