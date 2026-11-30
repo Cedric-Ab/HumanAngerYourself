@@ -3,6 +3,7 @@ package ch.zhaw.it.pm.humanangeryourself.domain.game.phase;
 import ch.zhaw.it.pm.humanangeryourself.api.action.Action;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.ActionModifier;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.ApplicableCard;
+import ch.zhaw.it.pm.humanangeryourself.domain.card.Counterable;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.Targeted;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
@@ -34,6 +35,9 @@ public class ActionCardPhase extends NonFlowGamePhase {
             return this;
         } else {
             // TODO: implement countering
+            if (actionCard instanceof Counterable counterableCard) {
+                ReactionPhase reactionPhase = new ReactionPhase(getGame(), getNextPhase(), counterableCard, this::applyCard);
+            }
 
             return applyCard();
         }
