@@ -3,6 +3,7 @@ package ch.zhaw.it.pm.humanangeryourself.domain.game.phase;
 import ch.zhaw.it.pm.humanangeryourself.api.CardType;
 import ch.zhaw.it.pm.humanangeryourself.api.action.Action;
 import ch.zhaw.it.pm.humanangeryourself.api.action.DiscardCard;
+import ch.zhaw.it.pm.humanangeryourself.api.action.InvalidActionException;
 import ch.zhaw.it.pm.humanangeryourself.config.GameConfig;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.Card;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
@@ -65,8 +66,7 @@ public class DiscardPhase extends NonFlowGamePhase {
      * @param player the player who made the decision
      * @param action the chosen action, must be a {@link DiscardCard}
      * @return a new discard phase, which checks the hand limit again
-     * @throws IllegalArgumentException if the action is not available in this phase
-     * @throws IllegalArgumentException if the player attempting the action is not the discarding player
+     * @throws InvalidActionException if the player or the action is not allowed in this phase
      */
     @Override
     public @NotNull GamePhase handle(Player player, Action action) {
@@ -74,7 +74,7 @@ public class DiscardPhase extends NonFlowGamePhase {
         validateAction(action);
 
         if (!(action instanceof DiscardCard(CardType cardType))) {
-            throw new IllegalArgumentException("Action is not available in this phase.");
+            throw new InvalidActionException(action, "Action is not allowed");
         }
 
         player.removeCard(player.getCard(cardType));
