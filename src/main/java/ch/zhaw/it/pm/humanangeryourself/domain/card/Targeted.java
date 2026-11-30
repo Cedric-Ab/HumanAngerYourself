@@ -33,7 +33,9 @@ public interface Targeted<T extends Action> extends Card {
     /**
      * Sets a target for the card.
      *
+     * @param game   the current game instance
+     * @param player the player who is playing the card
      * @param target the target to set for the card
      */
-    void setTarget(Action target);
+    void setTarget(Game game, Player player, Action target);
 }

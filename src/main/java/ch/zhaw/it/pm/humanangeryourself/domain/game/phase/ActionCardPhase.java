@@ -62,7 +62,7 @@ public class ActionCardPhase extends NonFlowGamePhase {
             throw new IllegalStateException("Action card does not require a target.");
         }
 
-        targeted.setTarget(action);
+        targeted.setTarget(getGame(), player, action);
 
         return process();
     }
