@@ -1,22 +1,31 @@
 package ch.zhaw.it.pm.humanangeryourself.domain.card.types;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import ch.zhaw.it.pm.humanangeryourself.api.CardType;
 import ch.zhaw.it.pm.humanangeryourself.api.PlayerColor;
 import ch.zhaw.it.pm.humanangeryourself.api.action.Action;
 import ch.zhaw.it.pm.humanangeryourself.api.action.InvalidActionException;
 import ch.zhaw.it.pm.humanangeryourself.api.action.TargetPiece;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
+import ch.zhaw.it.pm.humanangeryourself.domain.model.Board;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Piece;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Tile;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 class SwitchCardTest {
 
@@ -25,6 +34,7 @@ class SwitchCardTest {
 
     private SwitchCard card;
     private Game game;
+    private Board board;
     private Player currentPlayer;
 
     private Player redPlayer;
@@ -37,35 +47,14 @@ class SwitchCardTest {
     private TargetPiece redTarget;
     private TargetPiece blueTarget;
 
-    @BeforeEach
-    void setUp() {
-        card = new SwitchCard();
-        game = mock(Game.class);
-        currentPlayer = mock(Player.class);
-
-        redTile = tile(RED_TILE_ID, false);
-        blueTile = tile(BLUE_TILE_ID, false);
-        redPiece = pieceOn(redTile);
-        bluePiece = pieceOn(blueTile);
-        redPlayer = player(PlayerColor.RED, redPiece);
-        bluePlayer = player(PlayerColor.BLUE, bluePiece);
-
-        when(game.getPlayers()).thenReturn(List.of(redPlayer, bluePlayer));
-        when(game.getPlayer(PlayerColor.RED)).thenReturn(redPlayer);
-        when(game.getPlayer(PlayerColor.BLUE)).thenReturn(bluePlayer);
-
-        redTarget = new TargetPiece(PlayerColor.RED, RED_TILE_ID);
-        blueTarget = new TargetPiece(PlayerColor.BLUE, BLUE_TILE_ID);
-    }
-
-    // ---------- helpers ----------
-
     private static Tile tile(int id, boolean safe) {
         Tile tile = mock(Tile.class);
         when(tile.getId()).thenReturn(id);
         when(tile.isSafe()).thenReturn(safe);
         return tile;
     }
+
+    // ---------- helpers ----------
 
     private static Piece pieceOn(Tile tile) {
         Piece piece = mock(Piece.class);
@@ -78,9 +67,35 @@ class SwitchCardTest {
         when(player.getColor()).thenReturn(color);
         when(player.getPieces()).thenReturn(List.of(pieces));
         for (Piece piece : pieces) {
-            when(player.getPiece(piece.getCurrentTile().getId())).thenReturn(Optional.of(piece));
+            when(player.getPiece(piece.getCurrentTile())).thenReturn(Optional.of(piece));
         }
         return player;
+    }
+
+    @BeforeEach
+    void setUp() {
+        card = new SwitchCard();
+        game = mock(Game.class);
+        board = mock(Board.class);
+        currentPlayer = mock(Player.class);
+
+        redTile = tile(RED_TILE_ID, false);
+        blueTile = tile(BLUE_TILE_ID, false);
+        redPiece = pieceOn(redTile);
+        bluePiece = pieceOn(blueTile);
+        redPlayer = player(PlayerColor.RED, redPiece);
+        bluePlayer = player(PlayerColor.BLUE, bluePiece);
+
+        when(game.getBoard()).thenReturn(board);
+        when(game.getPlayers()).thenReturn(List.of(redPlayer, bluePlayer));
+        when(game.getPlayer(PlayerColor.RED)).thenReturn(redPlayer);
+        when(game.getPlayer(PlayerColor.BLUE)).thenReturn(bluePlayer);
+
+        when(board.getTileById(RED_TILE_ID)).thenReturn(redTile);
+        when(board.getTileById(BLUE_TILE_ID)).thenReturn(blueTile);
+
+        redTarget = new TargetPiece(PlayerColor.RED, RED_TILE_ID);
+        blueTarget = new TargetPiece(PlayerColor.BLUE, BLUE_TILE_ID);
     }
 
     // ---------- type ----------
@@ -201,7 +216,8 @@ class SwitchCardTest {
 
     @Test
     void applyThrowsIfPieceDoesNotExistAndMovesNothing() {
-        when(bluePlayer.getPiece(BLUE_TILE_ID)).thenReturn(Optional.empty());
+        when(bluePlayer.getPiece(blueTile)).thenReturn(Optional.empty());
+
         card.setTarget(redTarget);
         card.setTarget(blueTarget);
 
