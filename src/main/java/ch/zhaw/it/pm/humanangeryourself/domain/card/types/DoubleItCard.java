@@ -39,7 +39,7 @@ public class DoubleItCard implements ApplicableCard, HasPreconditions {
     }
 
     /**
-     * Returns the player who receives the debt and may therefore counter the card.
+     * Returns the player who receives the debt and may therefore block the card.
      *
      * @param game   the game in which the card is played
      * @param player the player who plays the card

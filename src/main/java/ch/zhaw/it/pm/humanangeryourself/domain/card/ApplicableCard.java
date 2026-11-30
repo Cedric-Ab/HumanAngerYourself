@@ -15,7 +15,7 @@ public interface ApplicableCard extends Card {
     void apply(Game game, Player player);
 
     /**
-     * Returns the player who is attacked by this card and may therefore counter it.
+     * Returns the player who is attacked by this card and may therefore block it.
      *
      * @param game   the game in which the card is played
      * @param player the player who plays the card

@@ -228,7 +228,7 @@ public class SwitchCard implements ApplicableCard, Targeted<TargetPiece>, HasPre
 
 
     /**
-     * Returns the player whose piece is switched away and who may therefore counter the card:
+     * Returns the player whose piece is switched away and who may therefore block the card:
      * the owner of the first selected piece that does not belong to the playing player.
      *
      * @param game   the game in which the card is played

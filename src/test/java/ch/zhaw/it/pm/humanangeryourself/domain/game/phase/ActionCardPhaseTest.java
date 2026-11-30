@@ -64,7 +64,7 @@ class ActionCardPhaseTest {
     }
 
     @Test
-    void notCounterableCardIsAppliedAndBlockIsKept() {
+    void notBlockableCardIsAppliedAndBlockIsKept() {
         when(attack.type()).thenReturn(CardType.SPEED_BOOST);
         giveBlocks(defender, 1);
 
@@ -86,7 +86,7 @@ class ActionCardPhaseTest {
     }
 
     @Test
-    void attackerCannotCounterTheBlock() {
+    void attackerCannotBlockTheBlock() {
         giveBlocks(defender, 1);
         giveBlocks(attacker, 1);
 
@@ -113,7 +113,7 @@ class ActionCardPhaseTest {
     }
 
     @Test
-    void countersAreResolvedOnlyOnce() {
+    void blocksAreResolvedOnlyOnce() {
         giveBlocks(defender, 2);
 
         phase.process();

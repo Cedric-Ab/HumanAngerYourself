@@ -3,7 +3,7 @@ package ch.zhaw.it.pm.humanangeryourself.domain.game.phase;
 import ch.zhaw.it.pm.humanangeryourself.api.action.Action;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.ActionModifier;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.ApplicableCard;
-import ch.zhaw.it.pm.humanangeryourself.domain.card.Counter;
+import ch.zhaw.it.pm.humanangeryourself.domain.card.Block;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.Targeted;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
@@ -15,14 +15,14 @@ import java.util.Optional;
 /**
  * Phase in which a player plays an action card.
  *
- * <p>The phase first collects all targets the card needs. If the card can be countered, the
- * attacked player (the defender) automatically blocks it once if they hold a counter card.
- * A block cannot be countered again. A blocked card has no effect, otherwise it is applied.</p>
+ * <p>The phase first collects all targets the card needs. If the card can be blocked, the
+ * attacked player (the defender) automatically blocks it once if they hold a block card.
+ * A block cannot be blocked again. A blocked card has no effect, otherwise it is applied.</p>
  */
 public class ActionCardPhase extends NonFlowGamePhase {
     private final Player player;
     private final ApplicableCard actionCard;
-    private boolean countersResolved = false;
+    private boolean blocksResolved = false;
     private boolean blocked = false;
 
     /**
@@ -54,7 +54,7 @@ public class ActionCardPhase extends NonFlowGamePhase {
             setDecisionInfo(player, targeted.getPossibleTargets(getGame(), player));
             return this;
         } else {
-            resolveCounters();
+            resolveBlockss();
             return applyCard();
         }
     }
@@ -105,17 +105,17 @@ public class ActionCardPhase extends NonFlowGamePhase {
     }
 
     /**
-     * Lets the defender block the card once, if they hold a counter card. The counter card is
+     * Lets the defender block the card once, if they hold a block card. The block card is
      * removed from the defender's hand and the card is marked as blocked. Does nothing if the card
-     * cannot be countered or has no defender. Runs only once per phase.
+     * cannot be blocked or has no defender. Runs only once per phase.
      */
-    private void resolveCounters() {
-        if (countersResolved) {
+    private void resolveBlockss() {
+        if (blocksResolved) {
             return;
         }
-        countersResolved = true;
+        blocksResolved = true;
 
-        if (!actionCard.type().isCounterable()) {
+        if (!actionCard.type().isBlockable()) {
             return;
         }
         Optional<Player> defender = actionCard.getDefender(getGame(), player);
@@ -123,21 +123,21 @@ public class ActionCardPhase extends NonFlowGamePhase {
             return;
         }
 
-        blocked = takeCounter(defender.get()).isPresent();
+        blocked = takeBlock(defender.get()).isPresent();
     }
 
     /**
-     * Removes a counter card from the player's hand, if they hold one.
+     * Removes a block card from the player's hand, if they hold one.
      *
      * @param holder the player who has to react
-     * @return the removed counter card, or empty if the player holds none
+     * @return the removed block card, or empty if the player holds none
      */
-    private static Optional<Counter> takeCounter(Player holder) {
-        Optional<Counter> counter = holder.getCards().stream()
-                .filter(Counter.class::isInstance)
-                .map(Counter.class::cast)
+    private static Optional<Block> takeBlock(Player holder) {
+        Optional<Block> block = holder.getCards().stream()
+                .filter(Block.class::isInstance)
+                .map(Block.class::cast)
                 .findFirst();
-        counter.ifPresent(holder::removeCard);
-        return counter;
+        block.ifPresent(holder::removeCard);
+        return block;
     }
 }

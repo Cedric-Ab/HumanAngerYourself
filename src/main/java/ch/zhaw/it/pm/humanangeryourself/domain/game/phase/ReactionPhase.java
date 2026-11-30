@@ -7,8 +7,8 @@ import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Game phase in which players can react to a played card, for example by countering it
- * (see {@link ch.zhaw.it.pm.humanangeryourself.api.CardType#isCounterable()}).
+ * Game phase in which players can react to a played card, for example by blocking it
+ * (see {@link ch.zhaw.it.pm.humanangeryourself.api.CardType#isBlockable()}).
  * After the reactions, the game continues with the next phase.
  */
 public class ReactionPhase extends NonFlowGamePhase {
