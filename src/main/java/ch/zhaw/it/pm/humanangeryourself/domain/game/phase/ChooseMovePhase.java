@@ -32,21 +32,21 @@ public class ChooseMovePhase extends GamePhaseBase {
      * Rolls the die for the current player and determines all moves that are possible with the
      * rolled number. The possible moves are published as the decision the current player has to make.
      *
-     * @return this phase, as it waits for the player's decision
+     * @return a transition if no moves are possible, otherwise a wait outcome
      */
     @Override
-    public @NotNull GamePhase process() {
+    public @NotNull PhaseOutcome process() {
         int roll = getGame().getMovementRules().rollDie();
 
         getGame().getTurn().setPrimaryActionResult(new RollResult(roll));
 
         List<MovePiece> possibleMoves = getGame().getMovementRules().getPossibleMoves(getCurrentPlayer(), roll);
         if (possibleMoves.isEmpty()) {
-            return new EndOfTurnPhase(getGame());
+            return new PhaseOutcome.Transition(new EndOfTurnPhase(getGame()));
         }
         setDecisionInfo(getCurrentPlayer(), possibleMoves);
 
-        return this;
+        return new PhaseOutcome.Wait();
     }
 
     /**
@@ -55,12 +55,12 @@ public class ChooseMovePhase extends GamePhaseBase {
      *
      * @param player the player who made the decision
      * @param action the chosen action, must be a {@link MovePiece}
-     * @return the {@link EndOfTurnPhase} that follows after the move
+     * @return a transition to the phase that follows the move
      * @throws InvalidActionException           if the action is not a {@link MovePiece}
      * @throws java.util.NoSuchElementException if the player has no piece on the start tile
      */
     @Override
-    public @NotNull GamePhase handle(Player player, Action action) {
+    public @NotNull PhaseOutcome handle(Player player, Action action) {
         validatePlayer(player);
         validateAction(action);
 
@@ -79,16 +79,16 @@ public class ChooseMovePhase extends GamePhaseBase {
         piecesToSendBackHome.forEach(Piece::sendHome);
 
         if (getGame().getMovementRules().areAllPiecesInFinishArea(getCurrentPlayer())) {
-            return new GameOverPhase(getGame(), getCurrentPlayer());
+            return new PhaseOutcome.Transition(new GameOverPhase(getGame(), getCurrentPlayer()));
         }
 
         if (!(getGame().getTurn().getPrimaryActionResult() instanceof RollResult(int lastRoll))) {
             throw new IllegalStateException("There is no RollResult even though the player just moved");
         }
         if (lastRoll == 6 || lastRoll == 12) {
-            return new RollAgainPhase(getGame());
+            return new PhaseOutcome.Transition(new RollAgainPhase(getGame()));
         }
 
-        return new EndOfTurnPhase(getGame());
+        return new PhaseOutcome.Transition(new EndOfTurnPhase(getGame()));
     }
 }

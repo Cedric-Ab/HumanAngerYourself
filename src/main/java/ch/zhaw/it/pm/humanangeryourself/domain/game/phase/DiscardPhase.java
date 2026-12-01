@@ -39,16 +39,16 @@ public class DiscardPhase extends NonFlowGamePhase {
      * Checks whether the current player has to discard cards and offers one {@link DiscardCard}
      * per card type in the player's hand if so.
      *
-     * @return this phase if a card has to be discarded, otherwise the next phase
+     * @return a wait outcome if a card must be discarded, otherwise a transition to the next phase
      */
     @Override
-    public @NotNull GamePhase process() {
+    public @NotNull PhaseOutcome process() {
         GameConfig gameConfig = getGame().getConfig();
 
         List<Card> cards = discardingPlayer.getCards();
 
         if (cards.size() <= gameConfig.maxHandSize()) {
-            return getNextPhase();
+            return new PhaseOutcome.Transition(getNextPhase());
         } else {
             List<DiscardCard> options = cards.stream()
                     .map(Card::type)
@@ -56,7 +56,7 @@ public class DiscardPhase extends NonFlowGamePhase {
                     .map(DiscardCard::new)
                     .toList();
             setDecisionInfo(discardingPlayer, options);
-            return this;
+            return new PhaseOutcome.Wait();
         }
     }
 
@@ -65,11 +65,11 @@ public class DiscardPhase extends NonFlowGamePhase {
      *
      * @param player the player who made the decision
      * @param action the chosen action, must be a {@link DiscardCard}
-     * @return a new discard phase, which checks the hand limit again
+     * @return the outcome after checking the hand limit again
      * @throws InvalidActionException if the player or the action is not allowed in this phase
      */
     @Override
-    public @NotNull GamePhase handle(Player player, Action action) {
+    public @NotNull PhaseOutcome handle(Player player, Action action) {
         validatePlayer(player);
         validateAction(action);
 

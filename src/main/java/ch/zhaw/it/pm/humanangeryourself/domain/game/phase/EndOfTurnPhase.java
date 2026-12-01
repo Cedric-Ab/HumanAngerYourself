@@ -31,10 +31,10 @@ public class EndOfTurnPhase extends GamePhaseBase {
      * Offers the current player to end the turn, together with all cards and properties
      * the player can currently buy.
      *
-     * @return this phase, as it waits for the player's decision
+     * @return a wait outcome for the player's decision
      */
     @Override
-    public @NotNull GamePhase process() {
+    public @NotNull PhaseOutcome process() {
         List<BuyCard> buyCardList = getBuyableNpcCards();
 
         List<BuyProperty> buyPropertyList = getGame().getEconomy()
@@ -46,7 +46,7 @@ public class EndOfTurnPhase extends GamePhaseBase {
         actions.addAll(buyPropertyList);
 
         setDecisionInfo(getCurrentPlayer(), actions);
-        return this;
+        return new PhaseOutcome.Wait();
     }
 
     /**
@@ -54,11 +54,11 @@ public class EndOfTurnPhase extends GamePhaseBase {
      *
      * @param player the player who made the decision
      * @param action the chosen action: {@link EndTurn}, {@link BuyCard} or {@link BuyProperty}
-     * @return a {@link StartOfTurnPhase} after ending the turn, otherwise this phase again
+     * @return the outcome of ending the turn or buying a card or property
      * @throws RuntimeException if the action is of an unexpected type
      */
     @Override
-    public @NotNull GamePhase handle(Player player, Action action) {
+    public @NotNull PhaseOutcome handle(Player player, Action action) {
         validatePlayer(player);
         validateAction(action);
 
@@ -75,11 +75,11 @@ public class EndOfTurnPhase extends GamePhaseBase {
      *
      * @return the {@link StartOfTurnPhase} of the next player
      */
-    private GamePhase endTurn() {
+    private PhaseOutcome endTurn() {
         getGame().getEconomy().payAllRent(getCurrentPlayer());
 
         getGame().nextTurn();
-        return new StartOfTurnPhase(getGame());
+        return new PhaseOutcome.Transition(new StartOfTurnPhase(getGame()));
     }
 
     /**
@@ -91,12 +91,12 @@ public class EndOfTurnPhase extends GamePhaseBase {
      * @param buyCard the chosen purchase
      * @return a {@link DiscardPhase} that leads back to this phase
      */
-    private GamePhase buyCard(Player player, BuyCard buyCard) {
+    private PhaseOutcome buyCard(Player player, BuyCard buyCard) {
         Tile npcTile = getGame().getBoard().getTileById(buyCard.tile());
         getGame().getEconomy().buyCard(player, npcTile, buyCard.card());
         getGame().getTurn().markNpcCardBought();
 
-        return new DiscardPhase(getGame(), this, player);
+        return new PhaseOutcome.Transition(new DiscardPhase(getGame(), this, player));
     }
 
     /**
@@ -104,9 +104,9 @@ public class EndOfTurnPhase extends GamePhaseBase {
      *
      * @param player      the player who buys the property
      * @param buyProperty the chosen purchase
-     * @return this phase with an updated decision
+     * @return a wait outcome with an updated decision
      */
-    private GamePhase buyProperty(Player player, BuyProperty buyProperty) {
+    private PhaseOutcome buyProperty(Player player, BuyProperty buyProperty) {
         getGame().getEconomy().buyProperty(player, getGame().getBoard().getTileById(buyProperty.tile()), buyProperty.size());
         return process();
     }

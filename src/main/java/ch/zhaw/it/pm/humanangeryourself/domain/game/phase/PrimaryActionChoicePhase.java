@@ -28,12 +28,12 @@ public class PrimaryActionChoicePhase extends GamePhaseBase {
     /**
      * Offers the current player the choice between {@link Roll} and {@link Gamble}.
      *
-     * @return this phase, as it waits for the player's decision
+     * @return a wait outcome while the player decides
      */
     @Override
-    public @NotNull GamePhase process() {
+    public @NotNull PhaseOutcome process() {
         setDecisionInfo(getCurrentPlayer(), List.of(new Roll(), new Gamble()));
-        return this;
+        return new PhaseOutcome.Wait();
     }
 
     /**
@@ -41,18 +41,20 @@ public class PrimaryActionChoicePhase extends GamePhaseBase {
      *
      * @param player the player who made the decision
      * @param action the chosen action, either {@link Roll} or {@link Gamble}
-     * @return a {@link ChooseMovePhase} after a roll, or a {@link GamblingPhase} after a gamble
+     * @return a transition to {@link ChooseMovePhase} after a roll, or {@link GamblingPhase} after a gamble
      * @throws RuntimeException if the action is neither {@link Roll} nor {@link Gamble}
      */
     @Override
-    public @NotNull GamePhase handle(Player player, Action action) {
+    public @NotNull PhaseOutcome handle(Player player, Action action) {
         validatePlayer(player);
         validateAction(action);
 
-        return switch (action) {
+        GamePhase nextPhase = switch (action) {
             case Roll ignored -> new ChooseMovePhase(getGame());
             case Gamble ignored -> new GamblingPhase(getGame());
             default -> throw new RuntimeException("Unexpected action type: " + action.getClass().getName());
         };
+
+        return new PhaseOutcome.Transition(nextPhase);
     }
 }

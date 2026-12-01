@@ -1,6 +1,7 @@
 package ch.zhaw.it.pm.humanangeryourself.domain.game.phase;
 
 import ch.zhaw.it.pm.humanangeryourself.api.action.Action;
+import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.GambleResult;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.ApplicableCard;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.Card;
@@ -29,18 +30,20 @@ public class GamblingPhase extends GamePhaseBase {
      * @return the phase to continue with
      */
     @Override
-    public @NotNull GamePhase process() {
+    public @NotNull PhaseOutcome process() {
         GambleResult result = getGame().getGamblingRules().spin();
 
         getGame().getTurn().setPrimaryActionResult(result);
 
-        return switch (result) {
+        GamePhase nextPhase = switch (result) {
             case GambleResult.MoneyResult m -> {
                 getCurrentPlayer().changeBalanceBy(m.amount());
                 yield createEndOfTurnPhase();
             }
             case GambleResult.CardResult c -> applyCardResult(c);
         };
+
+        return new PhaseOutcome.Transition(nextPhase);
     }
 
     private @NotNull EndOfTurnPhase createEndOfTurnPhase() {
@@ -69,7 +72,7 @@ public class GamblingPhase extends GamePhaseBase {
      * @throws IllegalCallerException if this method is called, as the GamblingPhase does not handle player input
      */
     @Override
-    public @NotNull GamePhase handle(Player player, Action action) {
+    public @NotNull PhaseOutcome handle(Player player, Action action) {
         throw new IllegalCallerException("GamblingPhase cannot handle player input");
     }
 }
