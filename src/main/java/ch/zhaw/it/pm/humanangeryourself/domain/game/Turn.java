@@ -104,6 +104,4 @@ public class Turn {
     public void markNpcCardBought() {
         npcCardBought = true;
     }
-
-    // TODO: add effect stuff
 }
