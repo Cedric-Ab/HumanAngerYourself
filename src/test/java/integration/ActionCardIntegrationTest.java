@@ -88,7 +88,6 @@ public class ActionCardIntegrationTest extends BaseIntegrationTest {
     @Nested
     @DisplayName("Hand Cards")
     class HandCards {
-        // TODO: enable tests after implementing card effects
 
         @Test
         @DisplayName("Speed Boost doubles next movement")
@@ -207,6 +206,7 @@ public class ActionCardIntegrationTest extends BaseIntegrationTest {
             }
         }
 
+        // TODO: enable tests after implementing card effects
         @Disabled
         @Nested
         @DisplayName("Switch")
