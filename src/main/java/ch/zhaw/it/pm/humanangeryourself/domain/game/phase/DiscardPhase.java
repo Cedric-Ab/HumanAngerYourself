@@ -77,7 +77,7 @@ public class DiscardPhase extends NonFlowGamePhase {
             throw new InvalidActionException(action, "Action is not allowed");
         }
 
-        player.removeCard(player.getCard(cardType));
+        player.removeCard(cardType);
 
         return process();
     }

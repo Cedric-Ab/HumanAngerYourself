@@ -8,8 +8,6 @@ import org.junit.jupiter.api.Test;
 import ch.zhaw.it.pm.humanangeryourself.api.PlayerColor;
 import ch.zhaw.it.pm.humanangeryourself.api.PropertySize;
 import ch.zhaw.it.pm.humanangeryourself.api.action.BuyProperty;
-import ch.zhaw.it.pm.humanangeryourself.api.action.EndTurn;
-import ch.zhaw.it.pm.humanangeryourself.api.action.Gamble;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PropertyInfo;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -35,7 +33,7 @@ public class PropertyIntegrationTest extends BaseIntegrationTest {
 
         rushThroughPrimaryAction();
         submitChecked(getABuyProperty());
-        submitChecked(new EndTurn());
+        endTurn();
 
         setPieceOntoTile(getFirstPiece(), tileId);
         PlayerColor debtor = decider();
@@ -66,9 +64,8 @@ public class PropertyIntegrationTest extends BaseIntegrationTest {
         void setUp() {
             // provide all players with a lot of money so they can buy properties without worrying about their balance
             for (int i = 0; i < getGame().getPlayers().size(); i++) {
-                setGambleResult(1_000_000);
-                submitChecked(new Gamble());
-                submitChecked(new EndTurn());
+                gamble(1_000_000);
+                endTurn();
             }
         }
 
@@ -104,7 +101,7 @@ public class PropertyIntegrationTest extends BaseIntegrationTest {
 
                 submitChecked(getABuyProperty());
 
-                submitChecked(new EndTurn());
+                endTurn();
             }
 
             setPieceOntoTile(getFirstPiece(), TILE_ID_NORMAL_TILES[5]);
@@ -124,7 +121,7 @@ public class PropertyIntegrationTest extends BaseIntegrationTest {
 
                 submitChecked(getABuyProperty());
 
-                submitChecked(new EndTurn());
+                endTurn();
             }
 
             setPieceOntoTile(getFirstPiece(), TILE_ID_NORMAL_TILE_OTHER_QUARTER);
