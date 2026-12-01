@@ -43,8 +43,7 @@ public class GamblingRules {
      *
      * @return a {@link GambleResult} containing a random card if the player receives a card,
      *         a negative amount if the player loses, or a positive amount if the player wins.
-     *         Amounts lie between the configured lower bound (inclusive) and upper bound
-     *         (exclusive), negated in the case of a loss
+     *         Win amounts lie in [lower bound, upper bound), loss amounts in (-upper bound, -lower bound]
      */
     public GambleResult spin() {
         return spinWithConfig(config);

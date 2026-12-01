@@ -10,7 +10,8 @@ import java.util.List;
 import java.util.stream.Stream;
 
 /**
- * Represents a modifier that can be applied to an action in the game.
+ * A card that forces the player's next action and modifies how it is carried out,
+ * for example by changing the gambling odds or the values of a roll.
  */
 public sealed interface ActionModifier extends Card {
     /**
@@ -71,7 +72,7 @@ public sealed interface ActionModifier extends Card {
         /**
          * The factor by which the rolled value is multiplied.
          * <p>
-         * For example, a factor of 2 means that a roll of 1-6 will be treated as 2-12.
+         * For example, a factor of 2 turns the possible rolls 1 to 6 into 2, 4, 6, 8, 10 and 12.</p>
          *
          * @return the factor by which the rolled value is multiplied
          */
