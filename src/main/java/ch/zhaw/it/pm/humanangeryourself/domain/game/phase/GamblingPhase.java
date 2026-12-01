@@ -12,7 +12,7 @@ import org.jetbrains.annotations.NotNull;
 
 /**
  * Game phase in which the current player gambles. Depending on the gambling settings, the player
- * wins or loses money or receives a card. Not implemented yet.
+ * wins or loses money or receives a card.
  */
 public class GamblingPhase extends GamePhaseBase {
     /**
@@ -25,9 +25,9 @@ public class GamblingPhase extends GamePhaseBase {
     }
 
     /**
-     * Carries out the gamble for the current player. Not implemented yet.
+     * Carries out the gamble and applies its result for the current player.
      *
-     * @return the phase to continue with
+     * @return a transition to the phase that handles the result
      */
     @Override
     public @NotNull PhaseOutcome process() {

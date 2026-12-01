@@ -20,7 +20,7 @@ import java.util.List;
 /**
  * Game phase at the very start of a turn. The current player can roll the die, gamble or play a card.
  * Rolling continues with the {@link ChooseMovePhase}, gambling with the {@link GamblingPhase}.
- * Playing a card is not implemented yet and leads to the {@link PrimaryActionChoicePhase}.
+ * Playing a card enters the {@link ActionCardPhase}, followed by the {@link PrimaryActionChoicePhase}.
  */
 public class StartOfTurnPhase extends GamePhaseBase {
     /**
@@ -33,8 +33,7 @@ public class StartOfTurnPhase extends GamePhaseBase {
     }
 
     /**
-     * Offers the current player the choice between {@link Roll} and {@link Gamble}.
-     * Playing cards is not offered yet.
+     * Offers the current player {@link Roll}, {@link Gamble}, and playable cards.
      *
      * @return a wait outcome for the player's decision
      */
