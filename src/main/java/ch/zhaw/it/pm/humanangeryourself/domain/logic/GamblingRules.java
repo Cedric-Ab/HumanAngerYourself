@@ -80,7 +80,7 @@ public class GamblingRules {
      * @return a {@link GambleResult.CardResult} containing a randomly chosen card
      * @see #receiveCard()
      */
-    public GambleResult.CardResult spinCard() {
+    private GambleResult.CardResult spinCard() {
         return new GambleResult.CardResult(receiveCard());
     }
 
@@ -90,7 +90,7 @@ public class GamblingRules {
      * @return a {@link GambleResult.MoneyResult} containing a positive amount between the configured lower
      *         bound (inclusive) and upper bound (exclusive)
      */
-    public GambleResult.MoneyResult spinWin() {
+    private GambleResult.MoneyResult spinWin() {
         return spinWin(config);
     }
 
