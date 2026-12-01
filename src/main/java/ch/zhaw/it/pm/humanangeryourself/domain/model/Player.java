@@ -36,6 +36,35 @@ public class Player {
     }
 
     /**
+     * Returns the name of the player.
+     *
+     * @return the player's name, never {@code null}
+     */
+    public String getName() {
+        return name;
+    }
+
+    /**
+     * Returns the color of the player.
+     *
+     * @return the player's color, never {@code null}
+     */
+    public PlayerColor getColor() {
+        return color;
+    }
+
+    // region Money
+
+    /**
+     * Returns the player's current money. The value is negative if the player is in debt.
+     *
+     * @return the current balance
+     */
+    public long getMoney() {
+        return money;
+    }
+
+    /**
      * Returns whether the player has a negative balance.
      *
      * @return {@code true} if the player's money is below zero
@@ -54,9 +83,16 @@ public class Player {
         money = Math.addExact(money, amount);
     }
 
+    /**
+     * Resets the player's money to zero.
+     */
     public void resetBalanceToZero() {
         money = 0;
     }
+
+    // endregion
+
+    // region Cards
 
     /**
      * Returns the card of the given type that the player holds.
@@ -73,13 +109,28 @@ public class Player {
     }
 
     /**
+     * Returns the action cards the player currently holds. A card type appears once per held card.
+     *
+     * @return an unmodifiable copy of the player's cards
+     */
+    public List<Card> getCards() {
+        return List.copyOf(cards);
+    }
+
+    /**
      * Gives the player a card. The hand limit is not checked here, it is handled in the discard phase.
      *
-     * @param card card to add
-     * @throws NullPointerException if {@code card} is {@code null}
+     * @param card card to add, must not be {@code null}
      */
     public void addCard(Card card) {
         cards.add(Objects.requireNonNull(card, "card must not be null"));
+    }
+
+    /**
+     * Clears all cards from the player's hand.
+     */
+    public void clearCards() {
+        cards.clear();
     }
 
     /**
@@ -95,24 +146,28 @@ public class Player {
     }
 
     /**
-     * Returns whether the player has the given card in their hand.
+     * Removes a card of the given type from the player's hand.
      *
-     * @param card card to look for
-     * @return {@code true} if the player has the card
+     * @param cardType the type of card to remove
+     * @see #getCard(CardType)
      */
-    public boolean hasCard(Card card) {
-        return cards.contains(card);
+    public void removeCard(CardType cardType) {
+        Card card = getCard(cardType);
+        removeCard(card);
     }
 
+    // endregion
+
+    // region Pieces
+
     /**
-     * Returns the player's piece that stands on the given tile.
+     * Returns a piece of the player that stands on the given tile, if any.
      *
      * @param tile tile to look at
      * @return the piece on the tile, or an empty Optional if none of the player's pieces is there
      */
     public Optional<Piece> getPiece(Tile tile) {
-        return pieces.stream()
-                .filter(piece -> piece.getCurrentTile().equals(tile))
+        return getPieces(tile).stream()
                 .findFirst();
     }
 
@@ -129,49 +184,6 @@ public class Player {
     }
 
     /**
-     * Returns the name of the player.
-     *
-     * @return the player's name, never {@code null}
-     */
-    public String getName() {
-        return name;
-    }
-
-    /**
-     * Returns the color of the player.
-     *
-     * @return the player's color, never {@code null}
-     */
-    public PlayerColor getColor() {
-        return color;
-    }
-
-    /**
-     * Returns the player's current money. The value is negative if the player is in debt.
-     *
-     * @return the current balance
-     */
-    public long getMoney() {
-        return money;
-    }
-
-    /**
-     * Returns the action cards the player currently holds. A card type appears once per held card.
-     *
-     * @return an unmodifiable copy of the player's cards
-     */
-    public List<Card> getCards() {
-        return List.copyOf(cards);
-    }
-
-    /**
-     * Clears all cards from the player's hand.
-     */
-    public void clearCards() {
-        cards.clear();
-    }
-
-    /**
      * Returns all pieces of the player.
      *
      * @return an unmodifiable copy of the player's pieces
@@ -179,4 +191,6 @@ public class Player {
     public List<Piece> getPieces() {
         return List.copyOf(pieces);
     }
+
+    // endregion
 }
