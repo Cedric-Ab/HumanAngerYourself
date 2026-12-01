@@ -8,6 +8,11 @@ import ch.zhaw.it.pm.humanangeryourself.domain.card.ActionModifier;
  */
 public class SpeedBoostCard implements ActionModifier.RollModifier {
 
+    /**
+     * Returns the type of this card.
+     *
+     * @return {@link CardType#SPEED_BOOST}
+     */
     @Override
     public CardType type() {
         return CardType.SPEED_BOOST;

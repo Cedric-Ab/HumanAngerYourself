@@ -26,6 +26,11 @@ public class CharityCard implements ApplicableCard {
         player.changeBalanceBy(game.getConfig().cards().charity());
     }
 
+    /**
+     * Returns the type of this card.
+     *
+     * @return {@link CardType#CHARITY}
+     */
     @Override
     public CardType type() {
         return CardType.CHARITY;

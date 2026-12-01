@@ -10,6 +10,11 @@ import ch.zhaw.it.pm.humanangeryourself.domain.card.ActionModifier;
  */
 public class MoneyTigerCard implements ActionModifier.GambleModifier {
 
+    /**
+     * Returns the type of this card.
+     *
+     * @return {@link CardType#MONEY_TIGER}
+     */
     @Override
     public CardType type() {
         return CardType.MONEY_TIGER;

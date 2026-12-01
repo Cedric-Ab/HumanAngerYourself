@@ -26,6 +26,11 @@ public class JackpotCard implements ApplicableCard {
         player.changeBalanceBy(game.getConfig().cards().jackpot());
     }
 
+    /**
+     * Returns the type of this card.
+     *
+     * @return {@link CardType#JACKPOT}
+     */
     @Override
     public CardType type() {
         return CardType.JACKPOT;
