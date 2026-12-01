@@ -127,6 +127,13 @@ public class Player {
     }
 
     /**
+     * Clears all cards from the player's hand.
+     */
+    public void clearCards() {
+        cards.clear();
+    }
+
+    /**
      * Removes a card from the player's hand. Throws an exception if the player does not hold such a card.
      *
      * @param card card to remove

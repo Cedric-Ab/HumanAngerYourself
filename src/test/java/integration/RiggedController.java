@@ -84,6 +84,10 @@ public class RiggedController extends GameController {
         return super.getGame();
     }
 
+    public GameConfig getConfig() {
+        return getGame().getConfig();
+    }
+
     public GameSnapshot getSnapshot(PlayerColor viewer) {
         return SnapshotFactory.create(this, viewer);
     }
