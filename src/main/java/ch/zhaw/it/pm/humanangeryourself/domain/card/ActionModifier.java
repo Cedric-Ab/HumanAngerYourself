@@ -1,6 +1,9 @@
 package ch.zhaw.it.pm.humanangeryourself.domain.card;
 
 import ch.zhaw.it.pm.humanangeryourself.api.action.Action;
+import ch.zhaw.it.pm.humanangeryourself.api.action.Gamble;
+import ch.zhaw.it.pm.humanangeryourself.api.action.Roll;
+import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.GambleResult;
 import ch.zhaw.it.pm.humanangeryourself.config.GamblingConfig;
 
 import java.util.List;
@@ -21,6 +24,11 @@ public sealed interface ActionModifier extends Card {
      * Represents a modifier that can be applied to an action in the game that involves gambling.
      */
     non-sealed interface GambleModifier extends ActionModifier {
+        @Override
+        default Action forcedAction() {
+            return new Gamble();
+        }
+
         /**
          * Returns the gambling configuration for this modifier.
          *
@@ -28,12 +36,27 @@ public sealed interface ActionModifier extends Card {
          * @return the gambling configuration
          */
         GamblingConfig getGamblingConfig(GamblingConfig currentConfig);
+
+        /**
+         * Transforms the sampled gambling result.
+         *
+         * @param result the result of the spin
+         * @return the result to apply
+         */
+        default GambleResult modifyResult(GambleResult result) {
+            return result;
+        }
     }
 
     /**
      * Represents a modifier that can be applied to an action in the game that involves rolling a die.
      */
     non-sealed interface RollModifier extends ActionModifier {
+        @Override
+        default Action forcedAction() {
+            return new Roll();
+        }
+
         /**
          * Returns the possible values that can be rolled with this modifier.
          *

@@ -3,7 +3,7 @@ package ch.zhaw.it.pm.humanangeryourself.domain.card;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
 
-public interface ApplicableCard extends Card {
+public non-sealed interface ApplicableCard extends Card {
 
     /**
      * Applies the effect of this card.

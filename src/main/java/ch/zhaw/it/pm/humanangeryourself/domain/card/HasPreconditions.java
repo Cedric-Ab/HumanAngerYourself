@@ -6,7 +6,7 @@ import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
 /**
  * Interface for cards that have preconditions to be applied in the game.
  */
-public interface HasPreconditions extends Card {
+public interface HasPreconditions {
     /**
      * Checks if the card can be applied in the current game state for the given player.
      *

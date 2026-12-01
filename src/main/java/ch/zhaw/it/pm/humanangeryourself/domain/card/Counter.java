@@ -14,7 +14,7 @@ import java.util.Optional;
  *
  * @see Card
  */
-public interface Counter extends Card {
+public non-sealed interface Counter extends Card {
     /**
      * Applies this counter to the given card.
      *

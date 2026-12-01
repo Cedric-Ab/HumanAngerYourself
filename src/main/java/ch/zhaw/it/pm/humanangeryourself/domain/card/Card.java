@@ -13,9 +13,9 @@ import ch.zhaw.it.pm.humanangeryourself.domain.card.types.TryAgainCard;
 /**
  * Represents a card in the game.
  * <p>
- * Each card has a specific type and can apply its effect to a player in the game.
+ * Each card has a specific type.
  */
-public interface Card {
+public sealed interface Card permits ActionModifier, ApplicableCard, Counter {
     /**
      * Constructs a {@code Card} object from the given {@link CardType}.
      * <p>
@@ -43,5 +43,4 @@ public interface Card {
      * @return the {@link CardType} of this card
      */
     CardType type();
-
 }
