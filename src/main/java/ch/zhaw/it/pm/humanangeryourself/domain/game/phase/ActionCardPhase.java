@@ -22,6 +22,7 @@ import java.util.Optional;
 public class ActionCardPhase extends NonFlowGamePhase {
     private final Player player;
     private final ApplicableCard actionCard;
+
     private boolean blocksResolved = false;
     private boolean blocked = false;
 
