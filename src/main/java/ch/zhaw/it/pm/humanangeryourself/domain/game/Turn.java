@@ -1,6 +1,7 @@
 package ch.zhaw.it.pm.humanangeryourself.domain.game;
 
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult;
+import ch.zhaw.it.pm.humanangeryourself.domain.card.ActionModifier;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
 
 import org.jetbrains.annotations.NotNull;
@@ -19,6 +20,8 @@ public class Turn {
      * The result of the last primary action (may be null if no action was performed yet)
      */
     private @Nullable PrimaryActionResult primaryActionResult;
+
+    private @Nullable ActionModifier actionModifier;
 
     /**
      * Whether the player has already bought a card from an NPC in this turn (allowed once per turn).
@@ -59,6 +62,31 @@ public class Turn {
      */
     public void setPrimaryActionResult(@NotNull PrimaryActionResult primaryActionResult) {
         this.primaryActionResult = primaryActionResult;
+    }
+
+    /**
+     * Returns the modifier played during this turn, if any.
+     *
+     * @return the action modifier, or {@code null} if none has been played
+     */
+    public @Nullable ActionModifier getActionModifier() {
+        return actionModifier;
+    }
+
+    /**
+     * Stores the modifier for this turn, replacing any previous modifier.
+     *
+     * @param actionModifier the modifier to store
+     */
+    public void setActionModifier(@NotNull ActionModifier actionModifier) {
+        this.actionModifier = java.util.Objects.requireNonNull(actionModifier);
+    }
+
+    /**
+     * Clears the action modifier after it has been applied.
+     */
+    public void clearActionModifier() {
+        actionModifier = null;
     }
 
     /**

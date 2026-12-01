@@ -43,6 +43,7 @@ public class ActionCardPhase extends NonFlowGamePhase {
         actionCard.apply(getGame(), player);
 
         if (actionCard instanceof ActionModifier modifier) {
+            getGame().getTurn().setActionModifier(modifier);
             GamePhase gamePhase = getNextPhase().process();
             if (gamePhase != getNextPhase()) {
                 throw new IllegalStateException("Next phase should not be skipped before forced action is applied.");
