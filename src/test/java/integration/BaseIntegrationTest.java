@@ -10,6 +10,7 @@ import ch.zhaw.it.pm.humanangeryourself.api.action.Roll;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.DecisionInfo;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.GameSnapshot;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PlayerInfo;
+import ch.zhaw.it.pm.humanangeryourself.config.GameConfig;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
 import ch.zhaw.it.pm.humanangeryourself.domain.logic.MovementRules;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Piece;
@@ -60,6 +61,9 @@ public abstract class BaseIntegrationTest {
         return controller.getGame();
     }
 
+    protected GameConfig getConfig() {
+        return controller.getConfig();
+    }
 
     protected PlayerColor decider() {
         return getDecision().decider();
@@ -109,8 +113,7 @@ public abstract class BaseIntegrationTest {
      * Rushes through a primary action by setting the gamble result to 0 and submitting a Gamble action.
      */
     protected void rushThroughPrimaryAction() {
-        setGambleResult(0);
-        submitChecked(new Gamble());
+        gamble(0);
     }
 
     /**
@@ -121,13 +124,28 @@ public abstract class BaseIntegrationTest {
      */
     protected void rushThroughTurn() {
         rushThroughPrimaryAction();
-        submitChecked(new EndTurn());
+        endTurn();
     }
 
     protected void rollNumber(int roll) {
         setRollDieResult(roll);
         submitChecked(new Roll());
     }
+
+    protected void gamble(long money) {
+        setGambleResult(money);
+        submitChecked(new Gamble());
+    }
+
+    protected void gamble(CardType cardType) {
+        setGambleResult(cardType);
+        submitChecked(new Gamble());
+    }
+
+    protected void endTurn() {
+        submitChecked(new EndTurn());
+    }
+
 
     protected Player getCurrentPlayer() {
         return getGame().getPlayer(decider());

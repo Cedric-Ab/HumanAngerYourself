@@ -1,7 +1,5 @@
 package integration;
 
-import ch.zhaw.it.pm.humanangeryourself.domain.card.Card;
-
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -13,7 +11,7 @@ import ch.zhaw.it.pm.humanangeryourself.api.CardType;
 import ch.zhaw.it.pm.humanangeryourself.api.action.DiscardCard;
 import ch.zhaw.it.pm.humanangeryourself.api.action.Gamble;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult;
-import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
+import ch.zhaw.it.pm.humanangeryourself.domain.card.Card;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -36,9 +34,7 @@ public class GamblingIntegrationTest extends BaseIntegrationTest {
         @DisplayName("Correspondig Gambling Outcome is present")
         @ValueSource(ints = {-1_000_000, -1, 0, 1, 1_000_000})
         void gamblingOutcomeIsPresent(long moneyChange) {
-            setGambleResult(moneyChange);
-
-            submitChecked(new Gamble());
+            gamble(moneyChange);
 
             assertEquals(new PrimaryActionResult.GambleResult.MoneyResult(moneyChange), getGambleResult(),
                     "Expected Gambling Outcome to be present in PrimaryActionResult");
@@ -48,11 +44,9 @@ public class GamblingIntegrationTest extends BaseIntegrationTest {
         @DisplayName("Money of Player is changed")
         @ValueSource(ints = {-1_000_000, -1, 0, 1, 1_000_000})
         void moneyOfPlayerIsChanged(long moneyChange) {
-            setGambleResult(moneyChange);
-
             long moneyBefore = getDeciderInfo().money();
 
-            submitChecked(new Gamble());
+            gamble(moneyChange);
 
             long moneyAfter = getDeciderInfo().money();
 
@@ -67,9 +61,7 @@ public class GamblingIntegrationTest extends BaseIntegrationTest {
         @Test
         @DisplayName("Correspondig Gambling Outcome is present")
         void gamblingOutcomeIsPresent() {
-            setGambleResult(CardType.SWITCH);
-
-            submitChecked(new Gamble());
+            gamble(CardType.SWITCH);
 
             assertEquals(new PrimaryActionResult.GambleResult.CardResult(CardType.SWITCH), getGambleResult(),
                     "Expected Gambling Outcome to be present in PrimaryActionResult");
@@ -78,11 +70,9 @@ public class GamblingIntegrationTest extends BaseIntegrationTest {
         @Test
         @DisplayName("Hand Card is added to Players Hand Cards")
         void handCardIsAddedToPlayersHandCards() {
-            setGambleResult(CardType.SWITCH);
-
             int handCardsBefore = getDeciderInfo().cardCount();
 
-            submitChecked(new Gamble());
+            gamble(CardType.SWITCH);
 
             int handCardsAfter = getDeciderInfo().cardCount();
 

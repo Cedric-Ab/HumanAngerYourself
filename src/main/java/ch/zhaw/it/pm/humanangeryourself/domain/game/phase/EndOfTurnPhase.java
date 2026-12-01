@@ -5,6 +5,7 @@ import ch.zhaw.it.pm.humanangeryourself.api.action.BuyCard;
 import ch.zhaw.it.pm.humanangeryourself.api.action.BuyProperty;
 import ch.zhaw.it.pm.humanangeryourself.api.action.EndTurn;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
+import ch.zhaw.it.pm.humanangeryourself.domain.logic.Economy;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Tile;
 
@@ -76,7 +77,13 @@ public class EndOfTurnPhase extends GamePhaseBase {
      * @return the {@link StartOfTurnPhase} of the next player
      */
     private PhaseOutcome endTurn() {
-        getGame().getEconomy().payAllRent(getCurrentPlayer());
+        Economy economy = getGame().getEconomy();
+
+        economy.payAllRent(getCurrentPlayer());
+
+        if (economy.isOverDebtLimit(getCurrentPlayer())) {
+            economy.bankrupt(getGame().getBoard(), getCurrentPlayer());
+        }
 
         getGame().nextTurn();
         return new PhaseOutcome.Transition(new StartOfTurnPhase(getGame()));

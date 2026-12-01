@@ -123,7 +123,7 @@ class NPCIntegrationTest extends BaseIntegrationTest {
         setPieceOntoTile(getFirstPiece(), GRUMPY_OLD_WOMAN_TILE);
         rushThroughPrimaryAction();
         submitChecked(BUY_SPEED_BOOST);
-        submitChecked(new EndTurn());
+        endTurn();
 
         int otherPlayers = getGame().getPlayers().size() - 1;
         for (int i = 0; i < otherPlayers; i++) {
