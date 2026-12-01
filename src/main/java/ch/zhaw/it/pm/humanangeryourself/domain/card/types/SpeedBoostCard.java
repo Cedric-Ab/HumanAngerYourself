@@ -24,6 +24,11 @@ public class SpeedBoostCard implements ApplicableCard {
         game.getTurn().setPrimaryActionResult(new RollResult(newRoll));
     }
 
+    /**
+     * Returns the type of this card.
+     *
+     * @return {@link CardType#SPEED_BOOST}
+     */
     @Override
     public CardType type() {
         return CardType.SPEED_BOOST;

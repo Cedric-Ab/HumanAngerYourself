@@ -163,11 +163,13 @@ public class Player {
     /**
      * Returns a piece of the player that stands on the given tile, if any.
      *
-     * @param tile tile to look at
+     * @param tile tile to look at, must not be {@code null}
      * @return the piece on the tile, or an empty Optional if none of the player's pieces is there
      */
     public Optional<Piece> getPiece(Tile tile) {
-        return getPieces(tile).stream()
+        Objects.requireNonNull(tile, "tile must not be null");
+        return pieces.stream()
+                .filter(piece -> piece.getCurrentTile().equals(tile))
                 .findFirst();
     }
 

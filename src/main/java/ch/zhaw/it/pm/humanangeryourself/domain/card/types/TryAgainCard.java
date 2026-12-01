@@ -27,6 +27,11 @@ public class TryAgainCard implements ApplicableCard {
         game.getTurn().setPrimaryActionResult(new CardResult(cardType));
     }
 
+    /**
+     * Returns the type of this card.
+     *
+     * @return {@link CardType#TRY_AGAIN}
+     */
     @Override
     public CardType type() {
         return CardType.TRY_AGAIN;
