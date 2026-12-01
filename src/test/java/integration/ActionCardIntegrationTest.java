@@ -19,6 +19,8 @@ import ch.zhaw.it.pm.humanangeryourself.domain.card.types.SpeedBoostCard;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.types.TryAgainCard;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Piece;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -207,8 +209,6 @@ public class ActionCardIntegrationTest extends BaseIntegrationTest {
             }
         }
 
-        // TODO: enable tests after implementing card effects
-        @Disabled
         @Nested
         @DisplayName("Switch")
         @SuppressWarnings("SameParameterValue")
@@ -217,7 +217,16 @@ public class ActionCardIntegrationTest extends BaseIntegrationTest {
 
             private static final int TILE_ID_NORMAL_TILE_1 = 3;
             private static final int TILE_ID_NORMAL_TILE_2 = 8;
-            private static final int TILE_ID_SAFE_TILE = 8;
+            private static final int TILE_ID_SAFE_TILE = 5;
+
+            {
+                if (getGame().getBoard().getTileById(TILE_ID_NORMAL_TILE_1).isSafe())
+                    throw new IllegalStateException("TILE_ID_NORMAL_TILE_1 must be a normal tile");
+                if (getGame().getBoard().getTileById(TILE_ID_NORMAL_TILE_2).isSafe())
+                    throw new IllegalStateException("TILE_ID_NORMAL_TILE_2 must be a normal tile");
+                if (!getGame().getBoard().getTileById(TILE_ID_SAFE_TILE).isSafe())
+                    throw new IllegalStateException("TILE_ID_SAFE_TILE must be a safe tile");
+            }
 
             private SwitchSetup setupSwitchSituation(int ownTile, int targetTile) {
                 SwitchSetup setup = new SwitchSetup(getFirstPiece(),
@@ -235,10 +244,12 @@ public class ActionCardIntegrationTest extends BaseIntegrationTest {
                 SwitchSetup setup = setupSwitchSituation(TILE_ID_NORMAL_TILE_1, TILE_ID_NORMAL_TILE_2);
 
                 giveCurrentPlayerCard(CardType.SWITCH);
+                playCard(CardType.SWITCH);
 
                 TargetPiece targetOwn = setup.targetOwn(decider());
+                assertEquals(List.of(targetOwn), availableActions());
                 assertTrue(availableActions().contains(targetOwn),
-                        "Expected Switch action to be available for own piece on normal tile");
+                        "Expected Switch action to be available for own piece on normal tile: " + availableActions());
                 submitChecked(targetOwn);
 
                 TargetPiece targetOther = setup.targetOther(OTHER_PLAYER);
@@ -246,9 +257,9 @@ public class ActionCardIntegrationTest extends BaseIntegrationTest {
                         "Expected Switch action to be available for other player's piece on normal tile");
                 submitChecked(targetOther);
 
-                assertEquals(TILE_ID_NORMAL_TILE_2, setup.targetPiece().getCurrentTile().getId(),
+                assertEquals(TILE_ID_NORMAL_TILE_2, setup.ownPiece().getCurrentTile().getId(),
                         "Expected own piece to be on the target piece's tile after switch");
-                assertEquals(TILE_ID_NORMAL_TILE_1, setup.ownPiece().getCurrentTile().getId(),
+                assertEquals(TILE_ID_NORMAL_TILE_1, setup.targetPiece().getCurrentTile().getId(),
                         "Expected target piece to be on the own piece's tile after switch");
 
                 assertFalse(getSnapshot().viewerCards().contains(CardType.SWITCH),
@@ -258,18 +269,13 @@ public class ActionCardIntegrationTest extends BaseIntegrationTest {
             @Test
             @DisplayName("Switch does not work on Safe Tiles")
             void switchDoesNotWorkOnSafeTiles() {
-                SwitchSetup setup = setupSwitchSituation(TILE_ID_NORMAL_TILE_1, TILE_ID_SAFE_TILE);
+                setupSwitchSituation(TILE_ID_NORMAL_TILE_1, TILE_ID_SAFE_TILE);
 
                 giveCurrentPlayerCard(CardType.SWITCH);
 
-                TargetPiece targetOwn = setup.targetOwn(decider());
-                assertTrue(availableActions().contains(targetOwn),
-                        "Expected Switch action to be available for own piece on normal tile");
-                submitChecked(targetOwn);
-
-                TargetPiece targetOther = setup.targetOther(OTHER_PLAYER);
-                assertFalse(availableActions().contains(targetOther),
-                        "Expected Switch action to be unavailable for other player's piece on safe tile");
+                assertFalse(availableActions().contains(new PlayCard(CardType.SWITCH)),
+                        "Expected Switch action to be unavailable not enough normal pieces to switch with " +
+                                "(target piece is on a safe tile)");
             }
 
             private record SwitchSetup(
@@ -277,11 +283,11 @@ public class ActionCardIntegrationTest extends BaseIntegrationTest {
                     Piece targetPiece
             ) {
                 private TargetPiece targetOwn(PlayerColor player) {
-                    return new TargetPiece(player, targetPiece().getId());
+                    return new TargetPiece(player, ownPiece.getCurrentTile().getId());
                 }
 
                 private TargetPiece targetOther(PlayerColor player) {
-                    return new TargetPiece(player, ownPiece().getId());
+                    return new TargetPiece(player, targetPiece().getCurrentTile().getId());
                 }
             }
         }
