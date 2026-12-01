@@ -1,30 +1,14 @@
 package ch.zhaw.it.pm.humanangeryourself.domain.card.types;
 
 import ch.zhaw.it.pm.humanangeryourself.api.CardType;
-import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.GambleResult.MoneyResult;
-import ch.zhaw.it.pm.humanangeryourself.domain.card.ApplicableCard;
-import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
-import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
+import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.GambleResult;
+import ch.zhaw.it.pm.humanangeryourself.config.GamblingConfig;
+import ch.zhaw.it.pm.humanangeryourself.domain.card.ActionModifier;
 
 /**
  * Hand card that performs a gambling spin and pays out double the winnings.
  */
-public class MoneyTigerCard implements ApplicableCard {
-
-    /**
-     * Spins the win amount according to the game's gambling rules, doubles it,
-     * credits it to the player and records the result as the turn's primary action result.
-     *
-     * @param game   the game in which the card is played
-     * @param player the player who receives the winnings
-     */
-    @Override
-    public void apply(Game game, Player player) {
-        long result = game.getGamblingRules().spinWin().amount() * 2;
-        player.changeBalanceBy(result);
-
-        game.getTurn().setPrimaryActionResult(new MoneyResult(result));
-    }
+public class MoneyTigerCard implements ActionModifier.GambleModifier {
 
     /**
      * Returns the type of this card.
@@ -34,5 +18,19 @@ public class MoneyTigerCard implements ApplicableCard {
     @Override
     public CardType type() {
         return CardType.MONEY_TIGER;
+    }
+
+    @Override
+    public GamblingConfig getGamblingConfig(GamblingConfig currentConfig) {
+        return new GamblingConfig(1, 0, 0,
+                currentConfig.amountUpperBound(), currentConfig.amountLowerBound());
+    }
+
+    @Override
+    public GambleResult modifyResult(GambleResult result) {
+        if (result instanceof GambleResult.MoneyResult(long amount)) {
+            return new GambleResult.MoneyResult(Math.multiplyExact(amount, 2));
+        }
+        return result;
     }
 }

@@ -13,7 +13,7 @@ import java.util.Optional;
  * player, that player (see {@link #getDefender(Game, Player)}) may block it with a
  * {@link Block} card, in which case {@link #apply(Game, Player)} is not called.</p>
  */
-public interface ApplicableCard extends Card {
+public non-sealed interface ApplicableCard extends Card {
 
     /**
      * Applies the effect of this card.

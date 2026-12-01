@@ -2,6 +2,7 @@ package ch.zhaw.it.pm.humanangeryourself.domain.logic;
 
 import ch.zhaw.it.pm.humanangeryourself.api.action.MovePiece;
 import ch.zhaw.it.pm.humanangeryourself.config.GameConfig;
+import ch.zhaw.it.pm.humanangeryourself.domain.card.ActionModifier.RollModifier;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Board;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Piece;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
@@ -78,6 +79,17 @@ public class MovementRules {
      */
     public int rollDie() {
         return RANDOM.nextInt(1, 7);
+    }
+
+    /**
+     * Simulates a die roll with the modifier's multiplier.
+     *
+     * @param modifier the modifier applied to the roll
+     * @return the modified die roll
+     */
+    public int rollDie(RollModifier modifier) {
+        int index = RANDOM.nextInt(modifier.possibleValues().size());
+        return modifier.possibleValues().get(index);
     }
 
     /**

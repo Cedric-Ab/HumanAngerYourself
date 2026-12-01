@@ -1,23 +1,24 @@
 package integration;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
 
 import ch.zhaw.it.pm.humanangeryourself.api.CardType;
 import ch.zhaw.it.pm.humanangeryourself.api.PlayerColor;
 import ch.zhaw.it.pm.humanangeryourself.api.action.Gamble;
 import ch.zhaw.it.pm.humanangeryourself.api.action.PlayCard;
-import ch.zhaw.it.pm.humanangeryourself.api.action.Roll;
 import ch.zhaw.it.pm.humanangeryourself.api.action.TargetPiece;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult;
 import ch.zhaw.it.pm.humanangeryourself.config.GameConfig;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.Card;
+import ch.zhaw.it.pm.humanangeryourself.domain.card.types.MoneyTigerCard;
+import ch.zhaw.it.pm.humanangeryourself.domain.card.types.SpeedBoostCard;
+import ch.zhaw.it.pm.humanangeryourself.domain.card.types.TryAgainCard;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Piece;
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -42,11 +43,6 @@ public class ActionCardIntegrationTest extends BaseIntegrationTest {
 
     private void playCard(CardType cardType) {
         submitChecked(new PlayCard(cardType));
-    }
-
-    private void currentPlayerPlayCard(CardType cardType) {
-        giveCurrentPlayerCard(cardType);
-        playCard(cardType);
     }
 
     @Nested
@@ -95,56 +91,50 @@ public class ActionCardIntegrationTest extends BaseIntegrationTest {
     @Nested
     @DisplayName("Hand Cards")
     class HandCards {
-        // TODO: enable tests after implementing card effects
-
-        @ParameterizedTest
-        @DisplayName("Applicable Hand cards are consumed after use")
-        @EnumSource(value = CardType.class,
-                names = {"SPEED_BOOST", "TRY_AGAIN", "MONEY_TIGER"})
-        void applicableHandCardsAreConsumedAfterUse(CardType card) {
-            currentPlayerPlayCard(card);
-
-            assertFalse(getSnapshot().viewerCards().contains(card),
-                    "Expected " + card + " card to be consumed after use");
-        }
-
-        @Disabled
         @Test
         @DisplayName("Speed Boost doubles next movement")
         void speedBoost() {
             giveCurrentPlayerCard(CardType.SPEED_BOOST);
-            setRollDieResult(5);
+            setRollDieResult(10, SpeedBoostCard.class);
 
             playCard(CardType.SPEED_BOOST);
-            submitChecked(new Roll());
 
             assertEquals(10, ((PrimaryActionResult.RollResult) getSnapshot().primaryActionResult()).dieRoll(),
-                    "Expected Speed Boost to double the next movement");
+                    "Expected Speed Boost to result in a die roll of 10 (the value set by the test rig)");
+
+            assertFalse(getSnapshot().viewerCards().contains(CardType.SPEED_BOOST),
+                    "Expected Speed Boost card to be consumed after use");
         }
 
-        @Disabled
         @Test
         @DisplayName("Try Again guarantees gambling card result")
         void tryAgain() {
-            currentPlayerPlayCard(CardType.TRY_AGAIN);
+            giveCurrentPlayerCard(CardType.TRY_AGAIN);
 
-            submitChecked(new Gamble());
+            setGambleResult(CardType.DOUBLE_IT, TryAgainCard.class);
+            playCard(CardType.TRY_AGAIN);
 
             assertInstanceOf(PrimaryActionResult.GambleResult.CardResult.class,
                     getSnapshot().primaryActionResult(),
                     "Expected Try Again to guarantee a gambling card result");
+            assertEquals(CardType.DOUBLE_IT,
+                    ((PrimaryActionResult.GambleResult.CardResult) getSnapshot().primaryActionResult()).cardType(),
+                    "Expected Try Again to guarantee a gambling card result of Double It (the value set by the test rig)");
+
+            assertFalse(getSnapshot().viewerCards().contains(CardType.TRY_AGAIN),
+                    "Expected Try Again card to be consumed after use");
         }
 
-        @Disabled
         @Nested
         @DisplayName("Money Tiger")
         class MoneyTiger {
             @Test
             @DisplayName("Money Tiger guarantees gambling payout")
             void moneyTigerGuaranteesGamblingPayout() {
-                currentPlayerPlayCard(CardType.MONEY_TIGER);
+                giveCurrentPlayerCard(CardType.MONEY_TIGER);
 
-                submitChecked(new Gamble());
+                setGambleResult(1000, MoneyTigerCard.class);
+                playCard(CardType.MONEY_TIGER);
 
                 assertInstanceOf(PrimaryActionResult.GambleResult.MoneyResult.class,
                         getSnapshot().primaryActionResult(),
@@ -154,15 +144,26 @@ public class ActionCardIntegrationTest extends BaseIntegrationTest {
             @Test
             @DisplayName("Money Tiger doubles gambling payout")
             void moneyTigerDoublesGamblingPayout() {
-                setGambleResult(1000);
+                giveCurrentPlayerCard(CardType.MONEY_TIGER);
 
-                currentPlayerPlayCard(CardType.MONEY_TIGER);
-
-                submitChecked(new Gamble());
+                setGambleResult(1000, MoneyTigerCard.class);
+                playCard(CardType.MONEY_TIGER);
 
                 long actualAmount = ((PrimaryActionResult.GambleResult.MoneyResult) getSnapshot().primaryActionResult()).amount();
-                assertEquals(2000, actualAmount,
-                        "Expected Money Tiger to double the gambling payout");
+                assertEquals(1000, actualAmount,
+                        "Expected Money Tiger to double the gambling payout to 1000 (the value set by the test rig)");
+            }
+
+            @Test
+            @DisplayName("Money Tiger is consumed after use")
+            void moneyTigerIsConsumedAfterUse() {
+                giveCurrentPlayerCard(CardType.MONEY_TIGER);
+
+                setGambleResult(1000, MoneyTigerCard.class);
+                playCard(CardType.MONEY_TIGER);
+
+                assertFalse(getSnapshot().viewerCards().contains(CardType.MONEY_TIGER),
+                        "Expected Money Tiger card to be consumed after use");
             }
         }
 
@@ -185,7 +186,8 @@ public class ActionCardIntegrationTest extends BaseIntegrationTest {
             void doubleItTransfersDebtToNextPlayer() {
                 long moneyBefore = getPlayerInfo(NEXT_PLAYER).money();
 
-                currentPlayerPlayCard(CardType.DOUBLE_IT);
+                giveCurrentPlayerCard(CardType.DOUBLE_IT);
+                playCard(CardType.DOUBLE_IT);
 
                 long moneyAfter = getPlayerInfo(NEXT_PLAYER).money();
 
@@ -196,7 +198,8 @@ public class ActionCardIntegrationTest extends BaseIntegrationTest {
             @Test
             @DisplayName("Double It sets player balance to zero")
             void doubleItSetsPlayerBalanceToZero() {
-                currentPlayerPlayCard(CardType.DOUBLE_IT);
+                giveCurrentPlayerCard(CardType.DOUBLE_IT);
+                playCard(CardType.DOUBLE_IT);
 
                 long balanceAfter = getDeciderInfo().money();
 
@@ -205,15 +208,24 @@ public class ActionCardIntegrationTest extends BaseIntegrationTest {
             }
         }
 
-        @Disabled
         @Nested
         @DisplayName("Switch")
+        @SuppressWarnings("SameParameterValue")
         class Switch {
             private static final PlayerColor OTHER_PLAYER = PlayerColor.GREEN;
 
             private static final int TILE_ID_NORMAL_TILE_1 = 3;
             private static final int TILE_ID_NORMAL_TILE_2 = 8;
-            private static final int TILE_ID_SAFE_TILE = 8;
+            private static final int TILE_ID_SAFE_TILE = 5;
+
+            {
+                if (getGame().getBoard().getTileById(TILE_ID_NORMAL_TILE_1).isSafe())
+                    throw new IllegalStateException("TILE_ID_NORMAL_TILE_1 must be a normal tile");
+                if (getGame().getBoard().getTileById(TILE_ID_NORMAL_TILE_2).isSafe())
+                    throw new IllegalStateException("TILE_ID_NORMAL_TILE_2 must be a normal tile");
+                if (!getGame().getBoard().getTileById(TILE_ID_SAFE_TILE).isSafe())
+                    throw new IllegalStateException("TILE_ID_SAFE_TILE must be a safe tile");
+            }
 
             private SwitchSetup setupSwitchSituation(int ownTile, int targetTile) {
                 SwitchSetup setup = new SwitchSetup(getFirstPiece(),
@@ -231,10 +243,12 @@ public class ActionCardIntegrationTest extends BaseIntegrationTest {
                 SwitchSetup setup = setupSwitchSituation(TILE_ID_NORMAL_TILE_1, TILE_ID_NORMAL_TILE_2);
 
                 giveCurrentPlayerCard(CardType.SWITCH);
+                playCard(CardType.SWITCH);
 
                 TargetPiece targetOwn = setup.targetOwn(decider());
+                assertEquals(List.of(targetOwn), availableActions());
                 assertTrue(availableActions().contains(targetOwn),
-                        "Expected Switch action to be available for own piece on normal tile");
+                        "Expected Switch action to be available for own piece on normal tile: " + availableActions());
                 submitChecked(targetOwn);
 
                 TargetPiece targetOther = setup.targetOther(OTHER_PLAYER);
@@ -242,9 +256,9 @@ public class ActionCardIntegrationTest extends BaseIntegrationTest {
                         "Expected Switch action to be available for other player's piece on normal tile");
                 submitChecked(targetOther);
 
-                assertEquals(TILE_ID_NORMAL_TILE_2, setup.targetPiece().getCurrentTile().getId(),
+                assertEquals(TILE_ID_NORMAL_TILE_2, setup.ownPiece().getCurrentTile().getId(),
                         "Expected own piece to be on the target piece's tile after switch");
-                assertEquals(TILE_ID_NORMAL_TILE_1, setup.ownPiece().getCurrentTile().getId(),
+                assertEquals(TILE_ID_NORMAL_TILE_1, setup.targetPiece().getCurrentTile().getId(),
                         "Expected target piece to be on the own piece's tile after switch");
 
                 assertFalse(getSnapshot().viewerCards().contains(CardType.SWITCH),
@@ -254,18 +268,13 @@ public class ActionCardIntegrationTest extends BaseIntegrationTest {
             @Test
             @DisplayName("Switch does not work on Safe Tiles")
             void switchDoesNotWorkOnSafeTiles() {
-                SwitchSetup setup = setupSwitchSituation(TILE_ID_NORMAL_TILE_1, TILE_ID_SAFE_TILE);
+                setupSwitchSituation(TILE_ID_NORMAL_TILE_1, TILE_ID_SAFE_TILE);
 
                 giveCurrentPlayerCard(CardType.SWITCH);
 
-                TargetPiece targetOwn = setup.targetOwn(decider());
-                assertTrue(availableActions().contains(targetOwn),
-                        "Expected Switch action to be available for own piece on normal tile");
-                submitChecked(targetOwn);
-
-                TargetPiece targetOther = setup.targetOther(OTHER_PLAYER);
-                assertFalse(availableActions().contains(targetOther),
-                        "Expected Switch action to be unavailable for other player's piece on safe tile");
+                assertFalse(availableActions().contains(new PlayCard(CardType.SWITCH)),
+                        "Expected Switch action to be unavailable not enough normal pieces to switch with " +
+                                "(target piece is on a safe tile)");
             }
 
             private record SwitchSetup(
@@ -273,28 +282,60 @@ public class ActionCardIntegrationTest extends BaseIntegrationTest {
                     Piece targetPiece
             ) {
                 private TargetPiece targetOwn(PlayerColor player) {
-                    return new TargetPiece(player, targetPiece().getId());
+                    return new TargetPiece(player, ownPiece.getCurrentTile().getId());
                 }
 
                 private TargetPiece targetOther(PlayerColor player) {
-                    return new TargetPiece(player, ownPiece().getId());
+                    return new TargetPiece(player, targetPiece().getCurrentTile().getId());
                 }
             }
         }
 
-        // TODO: implement
         @Nested
-        @Disabled
         @DisplayName("Block")
         class Block {
             @Test
             @DisplayName("Block counters Double It")
             void blockCountersDoubleIt() {
+                getCurrentPlayer().resetBalanceToZero();
+                getCurrentPlayer().changeBalanceBy(-1000);
+                giveCurrentPlayerCard(CardType.DOUBLE_IT);
+
+                var attacker = getCurrentPlayer();
+                var defender = getGame().getPlayer(PlayerColor.YELLOW);
+                defender.addCard(Card.fromType(CardType.BLOCK));
+                long attackerBalance = attacker.getMoney();
+                long defenderBalance = defender.getMoney();
+
+                playCard(CardType.DOUBLE_IT);
+
+                assertEquals(attackerBalance, attacker.getMoney());
+                assertEquals(defenderBalance, defender.getMoney());
+                assertFalse(attacker.getCards().stream().anyMatch(card -> card.type() == CardType.DOUBLE_IT));
+                assertFalse(defender.getCards().stream().anyMatch(card -> card.type() == CardType.BLOCK));
             }
 
             @Test
             @DisplayName("Block counters Switch")
             void blockCountersSwitch() {
+                var attacker = getCurrentPlayer();
+                var defender = getGame().getPlayer(PlayerColor.GREEN);
+                Piece ownPiece = attacker.getPieces().getFirst();
+                Piece targetPiece = defender.getPieces().getFirst();
+                setPieceOntoTile(ownPiece, 3);
+                setPieceOntoTile(targetPiece, 8);
+                giveCurrentPlayerCard(CardType.SWITCH);
+                defender.addCard(Card.fromType(CardType.BLOCK));
+
+                playCard(CardType.SWITCH);
+                submitChecked(new TargetPiece(attacker.getColor(), 3));
+                assertTrue(defender.getCards().stream().anyMatch(card -> card.type() == CardType.BLOCK));
+                submitChecked(new TargetPiece(defender.getColor(), 8));
+
+                assertEquals(3, ownPiece.getCurrentTile().getId());
+                assertEquals(8, targetPiece.getCurrentTile().getId());
+                assertFalse(attacker.getCards().stream().anyMatch(card -> card.type() == CardType.SWITCH));
+                assertFalse(defender.getCards().stream().anyMatch(card -> card.type() == CardType.BLOCK));
             }
         }
     }

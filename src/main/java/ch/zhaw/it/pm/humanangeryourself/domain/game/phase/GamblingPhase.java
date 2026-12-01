@@ -2,6 +2,7 @@ package ch.zhaw.it.pm.humanangeryourself.domain.game.phase;
 
 import ch.zhaw.it.pm.humanangeryourself.api.action.Action;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.GambleResult;
+import ch.zhaw.it.pm.humanangeryourself.domain.card.ActionModifier.GambleModifier;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.ApplicableCard;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.Card;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
@@ -30,7 +31,12 @@ public class GamblingPhase extends GamePhaseBase {
      */
     @Override
     public @NotNull GamePhase process() {
-        GambleResult result = getGame().getGamblingRules().spin();
+        GambleResult result;
+        if (getGame().getTurn().getActionModifier() instanceof GambleModifier modifier) {
+            result = getGame().getGamblingRules().spin(modifier);
+        } else {
+            result = getGame().getGamblingRules().spin();
+        }
 
         getGame().getTurn().setPrimaryActionResult(result);
 

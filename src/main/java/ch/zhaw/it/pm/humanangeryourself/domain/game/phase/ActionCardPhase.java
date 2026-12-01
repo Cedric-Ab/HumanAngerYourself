@@ -4,6 +4,7 @@ import ch.zhaw.it.pm.humanangeryourself.api.action.Action;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.ActionModifier;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.ApplicableCard;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.Block;
+import ch.zhaw.it.pm.humanangeryourself.domain.card.Card;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.Targeted;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
@@ -21,7 +22,7 @@ import java.util.Optional;
  */
 public class ActionCardPhase extends NonFlowGamePhase {
     private final Player player;
-    private final ApplicableCard actionCard;
+    private final Card actionCard;
 
     private boolean blocksResolved = false;
     private boolean blocked = false;
@@ -32,12 +33,33 @@ public class ActionCardPhase extends NonFlowGamePhase {
      * @param game       the game instance this phase belongs to
      * @param nextPhase  the next game phase to transition to after this phase is completed
      * @param player     the player who is playing the action card in this phase
-     * @param actionCard the action card that is being played in this phase
+     * @param actionCard the action card that is being played in this phase;
+     *                   must be either an ApplicableCard or an ActionModifier
      */
-    public ActionCardPhase(@NotNull Game game, @NotNull GamePhase nextPhase, Player player, ApplicableCard actionCard) {
+    public ActionCardPhase(@NotNull Game game, @NotNull GamePhase nextPhase, Player player, Card actionCard) {
         super(game, nextPhase);
+
+        if (!(actionCard instanceof ApplicableCard || actionCard instanceof ActionModifier)) {
+            throw new IllegalArgumentException("Action card must be either an ApplicableCard or an ActionModifier.");
+        }
+
         this.player = player;
         this.actionCard = actionCard;
+    }
+
+    /**
+     * Removes a block card from the player's hand, if they hold one.
+     *
+     * @param holder the player who has to react
+     * @return the removed block card, or empty if the player holds none
+     */
+    private static Optional<Block> takeBlock(Player holder) {
+        Optional<Block> block = holder.getCards().stream()
+                .filter(Block.class::isInstance)
+                .map(Block.class::cast)
+                .findFirst();
+        block.ifPresent(holder::removeCard);
+        return block;
     }
 
     /**
@@ -70,9 +92,12 @@ public class ActionCardPhase extends NonFlowGamePhase {
             return getNextPhase();
         }
 
-        actionCard.apply(getGame(), player);
+        if (actionCard instanceof ApplicableCard applicableCard) {
+            applicableCard.apply(getGame(), player);
+        }
 
         if (actionCard instanceof ActionModifier modifier) {
+            getGame().getTurn().setActionModifier(modifier);
             GamePhase gamePhase = getNextPhase().process();
             if (gamePhase != getNextPhase()) {
                 throw new IllegalStateException("Next phase should not be skipped before forced action is applied.");
@@ -119,26 +144,14 @@ public class ActionCardPhase extends NonFlowGamePhase {
         if (!actionCard.type().isBlockable()) {
             return;
         }
-        Optional<Player> defender = actionCard.getDefender(getGame(), player);
+        if (!(actionCard instanceof ApplicableCard applicableCard)) {
+            return;
+        }
+        Optional<Player> defender = applicableCard.getDefender(getGame(), player);
         if (defender.isEmpty()) {
             return;
         }
 
         blocked = takeBlock(defender.get()).isPresent();
-    }
-
-    /**
-     * Removes a block card from the player's hand, if they hold one.
-     *
-     * @param holder the player who has to react
-     * @return the removed block card, or empty if the player holds none
-     */
-    private static Optional<Block> takeBlock(Player holder) {
-        Optional<Block> block = holder.getCards().stream()
-                .filter(Block.class::isInstance)
-                .map(Block.class::cast)
-                .findFirst();
-        block.ifPresent(holder::removeCard);
-        return block;
     }
 }
