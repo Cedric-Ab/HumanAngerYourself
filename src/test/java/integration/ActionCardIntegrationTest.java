@@ -1,7 +1,6 @@
 package integration;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -292,19 +291,51 @@ public class ActionCardIntegrationTest extends BaseIntegrationTest {
             }
         }
 
-        // TODO: implement
         @Nested
-        @Disabled
         @DisplayName("Block")
         class Block {
             @Test
             @DisplayName("Block counters Double It")
             void blockCountersDoubleIt() {
+                getCurrentPlayer().resetBalanceToZero();
+                getCurrentPlayer().changeBalanceBy(-1000);
+                giveCurrentPlayerCard(CardType.DOUBLE_IT);
+
+                var attacker = getCurrentPlayer();
+                var defender = getGame().getPlayer(PlayerColor.YELLOW);
+                defender.addCard(Card.fromType(CardType.BLOCK));
+                long attackerBalance = attacker.getMoney();
+                long defenderBalance = defender.getMoney();
+
+                playCard(CardType.DOUBLE_IT);
+
+                assertEquals(attackerBalance, attacker.getMoney());
+                assertEquals(defenderBalance, defender.getMoney());
+                assertFalse(attacker.getCards().stream().anyMatch(card -> card.type() == CardType.DOUBLE_IT));
+                assertFalse(defender.getCards().stream().anyMatch(card -> card.type() == CardType.BLOCK));
             }
 
             @Test
             @DisplayName("Block counters Switch")
             void blockCountersSwitch() {
+                var attacker = getCurrentPlayer();
+                var defender = getGame().getPlayer(PlayerColor.GREEN);
+                Piece ownPiece = attacker.getPieces().getFirst();
+                Piece targetPiece = defender.getPieces().getFirst();
+                setPieceOntoTile(ownPiece, 3);
+                setPieceOntoTile(targetPiece, 8);
+                giveCurrentPlayerCard(CardType.SWITCH);
+                defender.addCard(Card.fromType(CardType.BLOCK));
+
+                playCard(CardType.SWITCH);
+                submitChecked(new TargetPiece(attacker.getColor(), 3));
+                assertTrue(defender.getCards().stream().anyMatch(card -> card.type() == CardType.BLOCK));
+                submitChecked(new TargetPiece(defender.getColor(), 8));
+
+                assertEquals(3, ownPiece.getCurrentTile().getId());
+                assertEquals(8, targetPiece.getCurrentTile().getId());
+                assertFalse(attacker.getCards().stream().anyMatch(card -> card.type() == CardType.SWITCH));
+                assertFalse(defender.getCards().stream().anyMatch(card -> card.type() == CardType.BLOCK));
             }
         }
     }
