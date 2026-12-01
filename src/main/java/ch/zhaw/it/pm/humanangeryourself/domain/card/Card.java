@@ -15,7 +15,7 @@ import ch.zhaw.it.pm.humanangeryourself.domain.card.types.TryAgainCard;
  * <p>
  * Each card has a specific type.
  */
-public sealed interface Card permits ActionModifier, ApplicableCard, Counter {
+public sealed interface Card permits ActionModifier, ApplicableCard, Block {
     /**
      * Constructs a {@code Card} object from the given {@link CardType}.
      * <p>

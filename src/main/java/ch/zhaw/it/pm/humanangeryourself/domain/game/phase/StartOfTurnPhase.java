@@ -5,6 +5,7 @@ import ch.zhaw.it.pm.humanangeryourself.api.action.Action;
 import ch.zhaw.it.pm.humanangeryourself.api.action.Gamble;
 import ch.zhaw.it.pm.humanangeryourself.api.action.PlayCard;
 import ch.zhaw.it.pm.humanangeryourself.api.action.Roll;
+import ch.zhaw.it.pm.humanangeryourself.domain.card.Block;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.Card;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.HasPreconditions;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
@@ -53,7 +54,7 @@ public class StartOfTurnPhase extends GamePhaseBase {
     }
 
     private boolean isCardPlayable(Card card) {
-        if (card instanceof Counter) {
+        if (card instanceof Block) {
             return false;
         }
         if (card instanceof HasPreconditions withPreconditions) {

@@ -2,9 +2,9 @@ package ch.zhaw.it.pm.humanangeryourself.domain.game;
 
 import org.junit.jupiter.api.Test;
 
+import ch.zhaw.it.pm.humanangeryourself.api.CardType;
 import ch.zhaw.it.pm.humanangeryourself.api.action.Gamble;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.ActionModifier;
-import ch.zhaw.it.pm.humanangeryourself.domain.card.ApplicableCard;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.phase.ActionCardPhase;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.phase.GamePhase;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
@@ -39,9 +39,13 @@ class TurnModifierTest {
         Turn turn = new Turn(player);
         Game game = mock(Game.class);
         when(game.getTurn()).thenReturn(turn);
+
         ActionModifier.GambleModifier modifier = mock(ActionModifier.GambleModifier.class);
         Gamble action = new Gamble();
+
         when(modifier.forcedAction()).thenReturn(action);
+        when(modifier.type()).thenReturn(CardType.MONEY_TIGER);
+
         GamePhase next = mock(GamePhase.class);
         when(next.process()).thenReturn(next);
         when(next.handle(player, action)).thenAnswer(invocation -> {

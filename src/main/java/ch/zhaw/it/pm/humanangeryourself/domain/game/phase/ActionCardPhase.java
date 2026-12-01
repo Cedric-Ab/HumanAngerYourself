@@ -48,6 +48,21 @@ public class ActionCardPhase extends NonFlowGamePhase {
     }
 
     /**
+     * Removes a block card from the player's hand, if they hold one.
+     *
+     * @param holder the player who has to react
+     * @return the removed block card, or empty if the player holds none
+     */
+    private static Optional<Block> takeBlock(Player holder) {
+        Optional<Block> block = holder.getCards().stream()
+                .filter(Block.class::isInstance)
+                .map(Block.class::cast)
+                .findFirst();
+        block.ifPresent(holder::removeCard);
+        return block;
+    }
+
+    /**
      * Processes the phase up to the point where a decision of the player is required.
      *
      * <p>If the card still needs a target, the possible targets are offered to the player and this
@@ -129,26 +144,14 @@ public class ActionCardPhase extends NonFlowGamePhase {
         if (!actionCard.type().isBlockable()) {
             return;
         }
-        Optional<Player> defender = actionCard.getDefender(getGame(), player);
+        if (!(actionCard instanceof ApplicableCard applicableCard)) {
+            return;
+        }
+        Optional<Player> defender = applicableCard.getDefender(getGame(), player);
         if (defender.isEmpty()) {
             return;
         }
 
         blocked = takeBlock(defender.get()).isPresent();
-    }
-
-    /**
-     * Removes a block card from the player's hand, if they hold one.
-     *
-     * @param holder the player who has to react
-     * @return the removed block card, or empty if the player holds none
-     */
-    private static Optional<Block> takeBlock(Player holder) {
-        Optional<Block> block = holder.getCards().stream()
-                .filter(Block.class::isInstance)
-                .map(Block.class::cast)
-                .findFirst();
-        block.ifPresent(holder::removeCard);
-        return block;
     }
 }
