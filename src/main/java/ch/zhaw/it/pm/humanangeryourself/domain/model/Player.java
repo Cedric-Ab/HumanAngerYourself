@@ -165,6 +165,13 @@ public class Player {
     }
 
     /**
+     * Clears all cards from the player's hand.
+     */
+    public void clearCards() {
+        cards.clear();
+    }
+
+    /**
      * Returns all pieces of the player.
      *
      * @return an unmodifiable copy of the player's pieces
