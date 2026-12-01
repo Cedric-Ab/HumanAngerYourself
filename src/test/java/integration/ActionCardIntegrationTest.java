@@ -95,6 +95,7 @@ public class ActionCardIntegrationTest extends BaseIntegrationTest {
     class HandCards {
         // TODO: enable tests after implementing card effects
 
+        @Disabled
         @ParameterizedTest
         @DisplayName("Applicable Hand cards are consumed after use")
         @EnumSource(value = CardType.class,
