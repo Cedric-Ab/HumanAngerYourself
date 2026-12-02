@@ -72,10 +72,10 @@ public class ActionCardPhase extends NonFlowGamePhase {
      * @return this phase if the player still has to select a target, otherwise the next phase
      */
     @Override
-    public @NotNull GamePhase process() {
+    public @NotNull PhaseOutcome process() {
         if (actionCard instanceof Targeted<?> targeted && targeted.requiresFurtherTarget(getGame(), player)) {
             setDecisionInfo(player, targeted.getPossibleTargets(getGame(), player));
-            return this;
+            return new PhaseOutcome.Wait();
         } else {
             resolveBlocks();
             return applyCard();
@@ -87,9 +87,9 @@ public class ActionCardPhase extends NonFlowGamePhase {
      *
      * @return the next phase
      */
-    private GamePhase applyCard() {
+    private PhaseOutcome applyCard() {
         if (blocked) {
-            return getNextPhase();
+            return new PhaseOutcome.Transition(getNextPhase());
         }
 
         if (actionCard instanceof ApplicableCard applicableCard) {
@@ -98,13 +98,9 @@ public class ActionCardPhase extends NonFlowGamePhase {
 
         if (actionCard instanceof ActionModifier modifier) {
             getGame().getTurn().setActionModifier(modifier);
-            GamePhase gamePhase = getNextPhase().process();
-            if (gamePhase != getNextPhase()) {
-                throw new IllegalStateException("Next phase should not be skipped before forced action is applied.");
-            }
-            return getNextPhase().handle(player, modifier.forcedAction());
+            return new PhaseOutcome.Transition(getNextPhase(), player, modifier.forcedAction());
         } else {
-            return getNextPhase();
+            return new PhaseOutcome.Transition(getNextPhase());
         }
     }
 
@@ -117,7 +113,7 @@ public class ActionCardPhase extends NonFlowGamePhase {
      * @throws IllegalStateException if the played card does not take any targets
      */
     @Override
-    public @NotNull GamePhase handle(Player player, Action action) {
+    public @NotNull PhaseOutcome handle(Player player, Action action) {
         validatePlayer(player);
         validateAction(action);
 

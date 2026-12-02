@@ -58,10 +58,7 @@ public class Economy {
     }
 
     /**
-     * Pays for a card bought from the NPC on the given tile.
-     * <p>
-     * Only the money is changed here.
-     * </p>
+     * Buys a card from the NPC on the given tile, deducting its price and adding it to the player's hand.
      *
      * @param player   the player who buys the card
      * @param npcTile  the tile the selling NPC stands on

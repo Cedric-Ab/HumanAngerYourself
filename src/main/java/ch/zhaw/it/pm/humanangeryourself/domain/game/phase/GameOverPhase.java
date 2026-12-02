@@ -26,15 +26,15 @@ public class GameOverPhase extends GamePhaseBase {
     }
 
     @Override
-    public @NotNull GamePhase process() {
+    public @NotNull PhaseOutcome process() {
         getGame().setAsWinner(winner);
 
         setDecisionInfo(winner, List.of());
-        return this;
+        return new PhaseOutcome.Finished();
     }
 
     @Override
-    public @NotNull GamePhase handle(Player player, Action action) {
+    public @NotNull PhaseOutcome handle(Player player, Action action) {
         throw new InvalidActionException(player, action, "Game is over, no further actions are allowed.");
     }
 }

@@ -1,19 +1,26 @@
 package ch.zhaw.it.pm.humanangeryourself.domain.game.phase;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import ch.zhaw.it.pm.humanangeryourself.api.CardType;
 import ch.zhaw.it.pm.humanangeryourself.api.PlayerColor;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.ApplicableCard;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.types.BlockCard;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 class ActionCardPhaseTest {
 
@@ -23,6 +30,12 @@ class ActionCardPhaseTest {
     private Player defender;
     private ApplicableCard attack;
     private ActionCardPhase phase;
+
+    private static void giveBlocks(Player player, int count) {
+        for (int i = 0; i < count; i++) {
+            player.addCard(new BlockCard());
+        }
+    }
 
     @BeforeEach
     void setUp() {
@@ -38,19 +51,13 @@ class ActionCardPhaseTest {
         phase = new ActionCardPhase(game, nextPhase, attacker, attack);
     }
 
-    private static void giveBlocks(Player player, int count) {
-        for (int i = 0; i < count; i++) {
-            player.addCard(new BlockCard());
-        }
-    }
-
     private void assertCardApplied() {
-        assertSame(nextPhase, phase.process());
+        assertEquals(new PhaseOutcome.Transition(nextPhase), phase.process());
         verify(attack).apply(game, attacker);
     }
 
     private void assertCardBlocked() {
-        assertSame(nextPhase, phase.process());
+        assertEquals(new PhaseOutcome.Transition(nextPhase), phase.process());
         verify(attack, never()).apply(any(), any());
     }
 
