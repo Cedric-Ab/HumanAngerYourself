@@ -1,5 +1,21 @@
 package ch.zhaw.it.pm.humanangeryourself.ui.view;
 
+import javafx.beans.binding.Bindings;
+import javafx.beans.binding.NumberBinding;
+import javafx.fxml.FXML;
+import javafx.geometry.Bounds;
+import javafx.geometry.Point2D;
+import javafx.geometry.Pos;
+import javafx.scene.Node;
+import javafx.scene.control.Label;
+import javafx.scene.control.Tooltip;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.layout.Pane;
+import javafx.scene.layout.StackPane;
+import javafx.scene.shape.Circle;
+import javafx.scene.shape.Rectangle;
+import javafx.scene.shape.Shape;
+
 import ch.zhaw.it.pm.humanangeryourself.api.PlayerColor;
 import ch.zhaw.it.pm.humanangeryourself.api.PropertySize;
 import ch.zhaw.it.pm.humanangeryourself.api.action.Action;
@@ -13,29 +29,18 @@ import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PieceInfo;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PropertyInfo;
 import ch.zhaw.it.pm.humanangeryourself.ui.viewmodel.GameViewModel;
 
-import javafx.beans.binding.Bindings;
-import javafx.beans.binding.NumberBinding;
-import javafx.fxml.FXML;
-import javafx.geometry.Bounds;
-import javafx.geometry.Point2D;
-import javafx.geometry.Pos;
-import javafx.scene.Node;
-import javafx.scene.control.Label;
-import javafx.scene.control.Tooltip;
-import javafx.scene.layout.Pane;
-import javafx.scene.layout.StackPane;
-import javafx.scene.shape.Circle;
-import javafx.scene.shape.Rectangle;
-import javafx.scene.shape.Shape;
-
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.function.Predicate;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -116,6 +121,11 @@ public class BoardViewController {
 
     private GameViewModel viewModel;
 
+    private Function<Integer, Boolean> numberPressHandler;
+    private Supplier<Boolean> enterPressHandler;
+
+    private Set<Label> tileNumberLabels = new HashSet<>();
+
     /**
      * Creates the controller. Called by the FXML loader.
      */
@@ -149,6 +159,22 @@ public class BoardViewController {
         viewModel.selectedTileProperty().addListener((observable, oldTile, newTile) ->
                 enableInteractions(viewModel.snapshotProperty().get()));
         render(viewModel.snapshotProperty().get());
+
+        boardRoot.getScene().addEventHandler(KeyEvent.KEY_PRESSED, event -> {
+            if (event.getCode().isDigitKey()) {
+                if (numberPressHandler != null) {
+                    if (numberPressHandler.apply(Integer.parseInt(event.getText()))) {
+                        event.consume();
+                    }
+                }
+            } else if (event.getCode().toString().equals("ENTER") || event.getCode().toString().equals("SPACE")) {
+                if (enterPressHandler != null) {
+                    if (enterPressHandler.get()) {
+                        event.consume();
+                    }
+                }
+            }
+        });
     }
 
     private void render(GameSnapshot snapshot) {
@@ -299,44 +325,89 @@ public class BoardViewController {
     private void enableInteractions(GameSnapshot snapshot) {
         resetInteractions();
 
-        availableActions(snapshot, MovePiece.class).stream()
-                .collect(Collectors.groupingBy(MovePiece::startTile))
-                .forEach((startTile, moves) -> {
-                    Shape source = tile(startTile);
-                    onClick(source, () -> selectSource(source, moves));
-                });
+        List<Integer> selectableTiles = new ArrayList<>();
 
+        selectableTiles.addAll(enableMovePiece(snapshot));
+        selectableTiles.addAll(enableTargetPiece(snapshot));
+        selectableTiles.addAll(enableShopAndPropertySelection(snapshot));
+
+        List<Integer> selectableTilesSorted = selectableTiles.stream().distinct().sorted().toList();
+
+        if (selectableTilesSorted.size() < 10) {
+            for (int i = 0; i < selectableTilesSorted.size(); i++) {
+                int tileId = selectableTilesSorted.get(i);
+                Shape tile = tile(tileId);
+                Label label = new Label(Integer.toString(i + 1));
+                label.getStyleClass().add("tile-number");
+                Bounds bounds = tile.getBoundsInParent();
+                label.applyCss();
+                label.autosize();
+                label.relocate(bounds.getCenterX() + 3,
+                        bounds.getCenterY() - 8.5);
+                label.setMouseTransparent(true);
+
+                boardPane.getChildren().add(label);
+
+                label.toFront();
+
+                tileNumberLabels.add(label);
+            }
+
+            numberPressHandler = index -> {
+                if (index > 0 && index <= selectableTilesSorted.size()) {
+                    int tileId = selectableTilesSorted.get(index - 1);
+                    Shape tile = tile(tileId);
+                    tile.getOnMouseClicked().handle(null); // simulate a click on the tile
+                    return true;
+                }
+                return false;
+            };
+        }
+    }
+
+    private List<Integer> enableMovePiece(GameSnapshot snapshot) {
+        Map<Integer, List<MovePiece>> movePieces = availableActions(snapshot, MovePiece.class).stream()
+                .collect(Collectors.groupingBy(MovePiece::startTile));
+        movePieces.forEach((startTile, moves) -> {
+            Shape source = tile(startTile);
+            onClick(source, () -> selectSource(source, moves));
+        });
+        return List.copyOf(movePieces.keySet());
+    }
+
+    private List<Integer> enableTargetPiece(GameSnapshot snapshot) {
         availableActions(snapshot, TargetPiece.class)
-                .forEach(target -> onClick(tile(target.targetTile()), () -> viewModel.submit(target)));
-
-        enableShopSelection(snapshot);
+                .forEach(target -> onClick(tile(target.targetTile()), () -> submit(target)));
+        return availableActions(snapshot, TargetPiece.class).stream().map(TargetPiece::targetTile).toList();
     }
 
     /**
      * Highlights every tile the player can buy a property or an NPC card on and lets the player
      * select one of them by clicking. The selected tile is highlighted differently.
+     *
+     * @return the list of tiles that can be selected for buying a property or an NPC card
      */
-    private void enableShopSelection(GameSnapshot snapshot) {
-        Set<Integer> shopTiles = snapshot.decision().availableActions().stream()
+    private List<Integer> enableShopAndPropertySelection(GameSnapshot snapshot) {
+        Set<Integer> tiles = snapshot.decision().availableActions().stream()
                 .flatMap(action -> switch (action) {
                     case BuyProperty buyProperty -> Stream.of(buyProperty.tile());
                     case BuyCard buyCard -> Stream.of(buyCard.tile());
-                    default -> Stream.<Integer>empty();
+                    default -> Stream.empty();
                 })
                 .collect(Collectors.toSet());
 
         Integer selectedTile = viewModel.selectedTileProperty().get();
-        for (int tileId : shopTiles) {
+        for (int tileId : tiles) {
             Shape shopTile = tile(tileId);
             setStyle(shopTile, BUYABLE_STYLE, true);
             setStyle(shopTile, SELECTED_SOURCE_STYLE, selectedTile != null && selectedTile == tileId);
             onClick(shopTile, () -> viewModel.selectTile(tileId));
         }
+        return availableActions(snapshot, BuyCard.class).stream().map(BuyCard::tile).toList();
     }
 
     /**
-     * Highlights the selected start tile and lets the player click one of its move
-     * targets.
+     * Highlights the selected start tile and lets the player click one of its move targets.
      */
     private void selectSource(Shape source, List<MovePiece> moves) {
         enableInteractions(viewModel.snapshotProperty().get());
@@ -344,11 +415,26 @@ public class BoardViewController {
         for (MovePiece move : moves) {
             Shape target = tile(move.targetTile());
             setStyle(target, MOVE_TARGET_STYLE, true);
-            onClick(target, () -> viewModel.submit(move));
+            onClick(target, () -> submit(move));
         }
+        enterPressHandler = () -> {
+            submit(moves.getFirst());
+            return true;
+        };
+    }
+
+    private void submit(Action action) {
+        resetInteractions();
+        viewModel.submit(action);
     }
 
     private void resetInteractions() {
+        numberPressHandler = null;
+        enterPressHandler = null;
+
+        tileNumberLabels.forEach(label -> boardPane.getChildren().remove(label));
+        tileNumberLabels.clear();
+
         for (Shape tile : tiles.values()) {
             tile.setOnMouseClicked(null);
             tile.getStyleClass().removeAll(CLICKABLE_STYLE, SELECTED_SOURCE_STYLE, MOVE_TARGET_STYLE, BUYABLE_STYLE);
