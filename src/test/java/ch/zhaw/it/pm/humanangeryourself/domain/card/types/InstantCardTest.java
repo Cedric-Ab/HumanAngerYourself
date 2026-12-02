@@ -1,8 +1,7 @@
-package ch.zhaw.it.pm.humanangeryourself.domain.card;
+package ch.zhaw.it.pm.humanangeryourself.domain.card.types;
 
 import ch.zhaw.it.pm.humanangeryourself.config.CardConfig;
-import ch.zhaw.it.pm.humanangeryourself.domain.card.types.CharityCard;
-import ch.zhaw.it.pm.humanangeryourself.domain.card.types.JackpotCard;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;

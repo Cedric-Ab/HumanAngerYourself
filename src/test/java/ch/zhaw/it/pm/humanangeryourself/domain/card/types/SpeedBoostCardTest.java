@@ -1,8 +1,8 @@
-package ch.zhaw.it.pm.humanangeryourself.domain.card;
+package ch.zhaw.it.pm.humanangeryourself.domain.card.types;
 
 import ch.zhaw.it.pm.humanangeryourself.api.CardType;
 import ch.zhaw.it.pm.humanangeryourself.api.action.Roll;
-import ch.zhaw.it.pm.humanangeryourself.domain.card.types.SpeedBoostCard;
+
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
