@@ -25,26 +25,6 @@ import java.util.Random;
 public class MovementRules {
     private static final int TRACK_LENGTH = 60;
 
-    private static final int START_RED_TILE_ID = 1;
-    private static final int START_GREEN_TILE_ID = 46;
-    private static final int START_BLUE_TILE_ID = 31;
-    private static final int START_YELLOW_TILE_ID = 16;
-
-    private static final int END_RED_TILE_ID = 60;
-    private static final int END_GREEN_TILE_ID = 45;
-    private static final int END_BLUE_TILE_ID = 30;
-    private static final int END_YELLOW_TILE_ID = 15;
-
-    private static final int STAIRCASE_RED_START_ID = 105;
-    private static final int STAIRCASE_YELLOW_START_ID = 205;
-    private static final int STAIRCASE_BLUE_START_ID = 305;
-    private static final int STAIRCASE_GREEN_START_ID = 405;
-
-    private static final int STAIRCASE_RED_END_ID = 114;
-    private static final int STAIRCASE_YELLOW_END_ID = 214;
-    private static final int STAIRCASE_BLUE_END_ID = 314;
-    private static final int STAIRCASE_GREEN_END_ID = 414;
-
     private static final int FINISH_AREA_ID = 100;
 
     private static final Random RANDOM = new Random();
@@ -291,12 +271,7 @@ public class MovementRules {
      * @return the ID of the player's starting tile
      */
     private int getStartTileId(Player player) {
-        return switch (player.getColor()) {
-            case RED -> START_RED_TILE_ID;
-            case BLUE -> START_BLUE_TILE_ID;
-            case GREEN -> START_GREEN_TILE_ID;
-            case YELLOW -> START_YELLOW_TILE_ID;
-        };
+        return board.getStartTile(player).getId();
     }
 
     /**
@@ -306,12 +281,7 @@ public class MovementRules {
      * @return the ID of the player's track endpoint
      */
     private int getEndTileId(Player player) {
-        return switch (player.getColor()) {
-            case RED -> END_RED_TILE_ID;
-            case YELLOW -> END_YELLOW_TILE_ID;
-            case BLUE -> END_BLUE_TILE_ID;
-            case GREEN -> END_GREEN_TILE_ID;
-        };
+        return board.getEndTile(player).getId();
     }
 
     /**
@@ -321,12 +291,7 @@ public class MovementRules {
      * @return the ID of the first staircase tile
      */
     private int getFirstStaircaseTileId(Player player) {
-        return switch (player.getColor()) {
-            case RED -> STAIRCASE_RED_START_ID;
-            case YELLOW -> STAIRCASE_YELLOW_START_ID;
-            case BLUE -> STAIRCASE_BLUE_START_ID;
-            case GREEN -> STAIRCASE_GREEN_START_ID;
-        };
+        return board.getFirstStaircaseTile(player).getId();
     }
 
     /**
@@ -336,12 +301,7 @@ public class MovementRules {
      * @return the ID of the last staircase tile
      */
     private int getLastStaircaseTileId(Player player) {
-        return switch (player.getColor()) {
-            case RED -> STAIRCASE_RED_END_ID;
-            case YELLOW -> STAIRCASE_YELLOW_END_ID;
-            case BLUE -> STAIRCASE_BLUE_END_ID;
-            case GREEN -> STAIRCASE_GREEN_END_ID;
-        };
+        return board.getLastStaircaseTile(player).getId();
     }
 
     private record PartialMove(int intermediateDestination, int remainingSteps) { }
