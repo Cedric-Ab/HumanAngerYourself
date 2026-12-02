@@ -346,7 +346,7 @@ public class BoardViewController {
                 .flatMap(action -> switch (action) {
                     case BuyProperty buyProperty -> Stream.of(buyProperty.tile());
                     case BuyCard buyCard -> Stream.of(buyCard.tile());
-                    default -> Stream.<Integer>empty();
+                    default -> Stream.empty();
                 })
                 .collect(Collectors.toSet());
 

@@ -24,14 +24,6 @@ abstract class CardTestBase {
     protected Player yellow;
     protected Player blue;
 
-    /**
-     * Gives the player exactly the given amount of money.
-     */
-    protected static void setMoney(Player player, long money) {
-        player.resetBalanceToZero();
-        player.changeBalanceBy(money);
-    }
-
     @BeforeEach
     void setUpGame() {
         red = new Player("Red", PlayerColor.RED, 0, List.of());
@@ -51,5 +43,13 @@ abstract class CardTestBase {
         when(game.getConfig()).thenReturn(new GameConfig(defaults.startMoney(), defaults.debtLimit(),
                 defaults.maxHandSize(), defaults.maxPropertiesPerQuarter(), defaults.gambling(), cards,
                 defaults.propertyPrices(), defaults.npcs()));
+    }
+
+    /**
+     * Gives the player exactly the given amount of money.
+     */
+    protected static void setMoney(Player player, long money) {
+        player.resetBalanceToZero();
+        player.changeBalanceBy(money);
     }
 }

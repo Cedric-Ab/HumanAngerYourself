@@ -93,8 +93,8 @@ public class PlayerViewController {
 
     private static Optional<Action> findCardAction(GameSnapshot snapshot, CardType card) {
         return snapshot.decision().availableActions().stream()
-                .filter(action -> action instanceof PlayCard play && play.card() == card
-                        || action instanceof DiscardCard discard && discard.card() == card)
+                .filter(action -> action instanceof PlayCard(CardType card1) && card1 == card
+                        || action instanceof DiscardCard(CardType card2) && card2 == card)
                 .findFirst()
                 .map(Action.class::cast);
     }
