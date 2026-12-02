@@ -1,6 +1,7 @@
 package ch.zhaw.it.pm.humanangeryourself.domain.game.phase;
 
 import ch.zhaw.it.pm.humanangeryourself.api.action.Action;
+import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.GambleResult;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.ActionModifier.GambleModifier;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.ApplicableCard;
@@ -12,7 +13,7 @@ import org.jetbrains.annotations.NotNull;
 
 /**
  * Game phase in which the current player gambles. Depending on the gambling settings, the player
- * wins or loses money or receives a card. Not implemented yet.
+ * wins or loses money or receives a card.
  */
 public class GamblingPhase extends GamePhaseBase {
     /**
@@ -25,12 +26,12 @@ public class GamblingPhase extends GamePhaseBase {
     }
 
     /**
-     * Carries out the gamble for the current player. Not implemented yet.
+     * Carries out the gamble and applies its result for the current player.
      *
-     * @return the phase to continue with
+     * @return a transition to the phase that handles the result
      */
     @Override
-    public @NotNull GamePhase process() {
+    public @NotNull PhaseOutcome process() {
         GambleResult result;
         if (getGame().getTurn().getActionModifier() instanceof GambleModifier modifier) {
             result = getGame().getGamblingRules().spin(modifier);
@@ -40,13 +41,15 @@ public class GamblingPhase extends GamePhaseBase {
 
         getGame().getTurn().setPrimaryActionResult(result);
 
-        return switch (result) {
+        GamePhase nextPhase = switch (result) {
             case GambleResult.MoneyResult m -> {
                 getCurrentPlayer().changeBalanceBy(m.amount());
                 yield createEndOfTurnPhase();
             }
             case GambleResult.CardResult c -> applyCardResult(c);
         };
+
+        return new PhaseOutcome.Transition(nextPhase);
     }
 
     private @NotNull EndOfTurnPhase createEndOfTurnPhase() {
@@ -75,7 +78,7 @@ public class GamblingPhase extends GamePhaseBase {
      * @throws IllegalCallerException if this method is called, as the GamblingPhase does not handle player input
      */
     @Override
-    public @NotNull GamePhase handle(Player player, Action action) {
+    public @NotNull PhaseOutcome handle(Player player, Action action) {
         throw new IllegalCallerException("GamblingPhase cannot handle player input");
     }
 }

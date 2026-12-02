@@ -29,12 +29,12 @@ public class RollAgainPhase extends GamePhaseBase {
     /**
      * Offers the player the option to roll the die.
      *
-     * @return this phase, as it waits for the player's decision
+     * @return a wait outcome for the player's decision
      */
     @Override
-    public @NotNull GamePhase process() {
+    public @NotNull PhaseOutcome process() {
         setDecisionInfo(getCurrentPlayer(), List.of(new Roll()));
-        return this;
+        return new PhaseOutcome.Wait();
     }
 
     /**
@@ -42,13 +42,13 @@ public class RollAgainPhase extends GamePhaseBase {
      *
      * @param player the player making the action
      * @param action the action taken by the player
-     * @return the next phase
+     * @return a transition to the next phase
      */
     @Override
-    public @NotNull GamePhase handle(Player player, Action action) {
+    public @NotNull PhaseOutcome handle(Player player, Action action) {
         validatePlayer(player);
         validateAction(action);
 
-        return new ChooseMovePhase(getGame());
+        return new PhaseOutcome.Transition(new ChooseMovePhase(getGame()));
     }
 }

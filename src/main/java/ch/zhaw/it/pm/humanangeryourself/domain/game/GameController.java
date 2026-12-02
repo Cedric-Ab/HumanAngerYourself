@@ -2,8 +2,10 @@ package ch.zhaw.it.pm.humanangeryourself.domain.game;
 
 import ch.zhaw.it.pm.humanangeryourself.api.PlayerColor;
 import ch.zhaw.it.pm.humanangeryourself.api.action.Action;
+import ch.zhaw.it.pm.humanangeryourself.api.action.InvalidActionException;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.DecisionInfo;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.phase.GamePhase;
+import ch.zhaw.it.pm.humanangeryourself.domain.game.phase.PhaseOutcome;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.phase.StartOfTurnPhase;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
 
@@ -21,7 +23,9 @@ public class GameController {
     private final List<GameObserver> observers = new ArrayList<>();
 
     private final Game game;
+
     private GamePhase currentPhase;
+    private boolean finished;
 
     /**
      * Creates a new instance of the GameController with the specified game instance.
@@ -61,8 +65,10 @@ public class GameController {
      */
     public void submit(PlayerColor color, Action action) {
         Player player = game.getPlayer(color);
-        GamePhase nextPhase = currentPhase.handle(player, action);
-        setPhaseTo(nextPhase);
+        if (finished) {
+            throw new InvalidActionException(player, action, "Game is over, no further actions are allowed.");
+        }
+        advance(currentPhase.handle(player, action));
         notifyObservers();
     }
 
@@ -85,24 +91,36 @@ public class GameController {
     }
 
     private void startGame() {
-        setPhaseTo(new StartOfTurnPhase(game));
+        currentPhase = new StartOfTurnPhase(game);
+        advance(currentPhase.process());
     }
 
     /**
-     * Sets the current phase of the game to the specified phase and processes it.
-     * <p>
-     * Ensures {@link GamePhase#process()} is called for each phase.
+     * Follows phase outcomes until a decision is required or the game finishes.
      *
-     * @param phase the new phase to set as the current phase, may be the same as the current phase
+     * @param outcome the outcome to process
      */
-    private void setPhaseTo(GamePhase phase) {
-        if (phase == currentPhase) {
-            return;
+    private void advance(PhaseOutcome outcome) {
+        while (true) {
+            Objects.requireNonNull(outcome, "phase outcome");
+            if (outcome instanceof PhaseOutcome.Wait) {
+                return;
+            }
+            if (outcome instanceof PhaseOutcome.Finished) {
+                finished = true;
+                return;
+            }
+
+            PhaseOutcome.Transition transition = (PhaseOutcome.Transition) outcome;
+            currentPhase = transition.nextPhase();
+            outcome = Objects.requireNonNull(currentPhase.process(), "phase outcome");
+            if (transition.forcedAction().isPresent()) {
+                if (!(outcome instanceof PhaseOutcome.Wait)) {
+                    throw new IllegalStateException("Next phase should not be skipped before forced action is applied.");
+                }
+                PhaseOutcome.ForcedAction forcedAction = transition.forcedAction().get();
+                outcome = currentPhase.handle(forcedAction.player(), forcedAction.action());
+            }
         }
-
-        currentPhase = phase;
-
-        GamePhase nextPhase = currentPhase.process();
-        setPhaseTo(nextPhase);
     }
 }

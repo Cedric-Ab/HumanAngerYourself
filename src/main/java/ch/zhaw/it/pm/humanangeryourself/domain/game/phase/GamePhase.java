@@ -16,9 +16,10 @@ public interface GamePhase {
     /**
      * Processes the current game phase up to potentially required user input.
      *
-     * @return this game phase if a decision is required, or the next game phase if no decision is needed
+     * @return the outcome of processing the game phase,
+     *         which may indicate that user input is required or that the phase has been completed
      */
-    @NotNull GamePhase process();
+    @NotNull PhaseOutcome process();
 
     /**
      * Returns the decision information the player must make in this game phase.
@@ -32,8 +33,8 @@ public interface GamePhase {
      *
      * @param player the player making the action
      * @param action the action taken by the player
-     * @return this game phase if the user must make another decision,
-     *         or the next game phase if no further decisions are required
+     * @return the outcome of handling the player's action,
+     *         which may indicate the next game phase or any other relevant information
      */
-    @NotNull GamePhase handle(Player player, Action action);
+    @NotNull PhaseOutcome handle(Player player, Action action);
 }
