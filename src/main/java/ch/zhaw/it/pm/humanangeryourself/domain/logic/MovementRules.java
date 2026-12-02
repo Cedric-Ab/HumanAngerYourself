@@ -23,10 +23,6 @@ import java.util.Random;
  * be sent back home.
  */
 public class MovementRules {
-    private static final int TRACK_LENGTH = 60;
-
-    private static final int FINISH_AREA_ID = 100;
-
     private static final Random RANDOM = new Random();
 
     private final GameConfig config;
@@ -80,7 +76,7 @@ public class MovementRules {
      */
     public boolean areAllPiecesInFinishArea(Player player) {
         return player.getPieces().stream()
-                .allMatch(piece -> piece.getCurrentTile().getId() == FINISH_AREA_ID);
+                .allMatch(piece -> piece.getCurrentTile().getId() == board.getFinishTile().getId());
     }
 
     /**
@@ -205,7 +201,7 @@ public class MovementRules {
      */
     private PartialMove partialMoveOnTrack(int currentTile, int steps, Player player) {
         int endOfTrack = getEndTileId(player);
-        int stepsToEnd = (endOfTrack - currentTile + TRACK_LENGTH) % TRACK_LENGTH;
+        int stepsToEnd = (endOfTrack - currentTile + board.getTrackLength()) % board.getTrackLength();
 
         if (steps > stepsToEnd) { // when reaching the end of the track...
             if (player.isInDebt()) {
@@ -217,7 +213,7 @@ public class MovementRules {
             }
         } else {
             // otherwise, simply move along the track for the remaining steps
-            return new PartialMove((currentTile + steps - 1) % TRACK_LENGTH + 1, 0);
+            return new PartialMove((currentTile + steps - 1) % board.getTrackLength() + 1, 0);
         }
     }
 
@@ -248,7 +244,7 @@ public class MovementRules {
         if (player.isInDebt()) {
             return Optional.empty(); // no moves allowed on staircase for players in debt
         } else if (steps == stepsToFinish) { // only with the exact roll and no debt...
-            return Optional.of(new PartialMove(FINISH_AREA_ID, 0)); // ...may you enter the finish area
+            return Optional.of(new PartialMove(board.getFinishTile().getId(), 0)); // ...may you enter the finish area
         } else if (currentTile == topOfStaircase) { // only when starting at the top of the staircase...
             steps -= 2; // ...use two steps to move onto the finish area and back
             // then move down the staircase, but stop the partial move when reaching the bottom of the staircase

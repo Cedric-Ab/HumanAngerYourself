@@ -25,7 +25,7 @@ import java.util.Set;
  * </p>
  * <ul>
  *     <li>{@code 1 - 60}: main track, counter-clockwise, every 5th tile is a safe space</li>
- *     <li>{@code 100}: shared finish in the centre</li>
+ *     <li>{@code 100}: shared finish in the center</li>
  *     <li>{@code X01 - X04}: home slots of color X</li>
  *     <li>{@code X05 - X14}: staircase of color X, X05 is next to the track, X14 next to the finish</li>
  * </ul>
@@ -62,10 +62,11 @@ public class Board {
             PlayerColor.GREEN, 414
     );
 
+    private static final int FINISH_TILE_ID = 100;
+
     private static final int QUARTER_COUNT = 4;
     private static final int TILES_PER_QUARTER = 15;
     private static final int SAFE_INTERVAL = 5;
-    private static final int FINISH_TILE_ID = 100;
     private static final int COLOR_ID_BLOCK = 100;
     private static final int HOME_SLOT_COUNT = 4;
     private static final int STAIRCASE_LENGTH = 10;
@@ -171,6 +172,16 @@ public class Board {
     }
 
     /**
+     * Returns the length of the main track,
+     * which is the number of tiles that a piece must move to complete a full round.
+     *
+     * @return the length of the main track
+     */
+    public int getTrackLength() {
+        return QUARTER_COUNT * TILES_PER_QUARTER;
+    }
+
+    /**
      * Returns the starting tile of the main track for the given player's color.
      *
      * @param player the player whose starting tile is required
@@ -208,6 +219,15 @@ public class Board {
      */
     public Tile getLastStaircaseTile(Player player) {
         return getTileById(STAIRCASE_END_TILE_IDS.get(player.getColor()));
+    }
+
+    /**
+     * Returns the finish tile in the center of the board.
+     *
+     * @return the finish tile
+     */
+    public Tile getFinishTile() {
+        return getTileById(FINISH_TILE_ID);
     }
 
     /**
