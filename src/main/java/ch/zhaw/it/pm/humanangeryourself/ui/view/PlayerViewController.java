@@ -3,6 +3,7 @@ package ch.zhaw.it.pm.humanangeryourself.ui.view;
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
@@ -82,10 +83,19 @@ public class PlayerViewController {
         addOnKeyPressed("S", fireBuyProperty("SMALL"));
         addOnKeyPressed("M", fireBuyProperty("MEDIUM"));
         addOnKeyPressed("L", fireBuyProperty("LARGE"));
+        root.addEventHandler(KeyEvent.KEY_PRESSED, event -> {
+            if (event.getCode().isDigitKey() && offersBox.isFocused()) {
+                int index = Integer.parseInt(event.getText()) - 1;
+                if (index >= 0 && index < offersBox.getChildren().size()) {
+                    ((Button) offersBox.getChildren().get(index)).fire();
+                }
+                event.consume();
+            }
+        });
     }
 
     private void addOnKeyPressed(String key, Runnable action) {
-        root.addEventHandler(javafx.scene.input.KeyEvent.KEY_PRESSED, event -> {
+        root.addEventHandler(KeyEvent.KEY_PRESSED, event -> {
             if (event.getCode().getChar().matches(key)) {
                 action.run();
                 event.consume();
