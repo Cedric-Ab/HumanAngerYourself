@@ -204,8 +204,7 @@ public class BoardViewController {
                     bounds.getCenterX() + (slot % gridSize - gridCenter) * spacing,
                     bounds.getCenterY() + (slot / gridSize - gridCenter) * spacing);
             PieceInfo pieceInfo = piecesOnTile.get(slot);
-            Circle piece = createPiece(pieceInfo.color(), center.getX(), center.getY(), radius);
-            setStyle(piece, MOVABLE_PIECE_STYLE, isMovable.test(pieceInfo));
+            Circle piece = new PieceCircle(pieceInfo, center.getX(), center.getY(), radius, isMovable.test(pieceInfo));
             piecePane.getChildren().add(piece);
         }
     }
@@ -291,12 +290,6 @@ public class BoardViewController {
         return npc.name() + npc.offers().stream()
                 .map(offer -> "\n" + offer.cardType() + ": " + offer.price())
                 .collect(Collectors.joining());
-    }
-
-    private Circle createPiece(PlayerColor color, double centerX, double centerY, double radius) {
-        Circle piece = new Circle(centerX, centerY, radius);
-        piece.getStyleClass().addAll(PIECE_STYLE, styleClassOf(color));
-        return piece;
     }
 
     /**
@@ -411,5 +404,22 @@ public class BoardViewController {
                 boardRoot.heightProperty().divide(BOARD_SIZE));
         boardPane.scaleXProperty().bind(scale);
         boardPane.scaleYProperty().bind(scale);
+    }
+
+    private static class PieceCircle extends Circle {
+        private final PieceInfo pieceInfo;
+
+        public PieceCircle(PieceInfo pieceInfo, double centerX, double centerY, double radius, boolean isMovable) {
+            super(centerX, centerY, radius);
+            this.pieceInfo = pieceInfo;
+            getStyleClass().addAll(PIECE_STYLE, styleClassOf(pieceInfo.color()));
+            if (isMovable) {
+                initialize();
+            }
+        }
+
+        private void initialize() {
+            getStyleClass().addAll(MOVABLE_PIECE_STYLE, styleClassOf(pieceInfo.color()));
+        }
     }
 }
