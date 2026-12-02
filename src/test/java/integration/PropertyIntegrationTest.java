@@ -1,7 +1,6 @@
 package integration;
 
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -9,8 +8,6 @@ import org.junit.jupiter.api.Test;
 import ch.zhaw.it.pm.humanangeryourself.api.PlayerColor;
 import ch.zhaw.it.pm.humanangeryourself.api.PropertySize;
 import ch.zhaw.it.pm.humanangeryourself.api.action.BuyProperty;
-import ch.zhaw.it.pm.humanangeryourself.api.action.EndTurn;
-import ch.zhaw.it.pm.humanangeryourself.api.action.Gamble;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PropertyInfo;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -26,25 +23,34 @@ public class PropertyIntegrationTest extends BaseIntegrationTest {
                 .orElseThrow();
     }
 
-    // TODO: enable this test once the property rent is implemented
-    @Disabled
     @Test
     @DisplayName("Paying Rent")
     void payingRent() {
-        setPieceOntoTile(getPieces().getFirst(), 6);
+        int tileId = 6;
+
+        setPieceOntoTile(getFirstPiece(), tileId);
+        PlayerColor owner = decider();
+
         rushThroughPrimaryAction();
         submitChecked(getABuyProperty());
-        submitChecked(new EndTurn());
+        endTurn();
 
-        PlayerColor payingPlayer = decider();
+        setPieceOntoTile(getFirstPiece(), tileId);
+        PlayerColor debtor = decider();
 
-        long moneyBefore = getPlayerInfo(payingPlayer).money();
+        long moneyOwnerBefore = getPlayerInfo(owner).money();
+        long moneyDebtorBefore = getPlayerInfo(debtor).money();
 
         rushThroughTurn();
 
-        long moneyAfter = getPlayerInfo(payingPlayer).money();
+        long moneyOwnerAfter = getPlayerInfo(owner).money();
+        long moneyDebtorAfter = getPlayerInfo(debtor).money();
 
-        assertTrue(moneyAfter < moneyBefore);
+        long rentAmount = moneyDebtorBefore - moneyDebtorAfter;
+
+        assertTrue(rentAmount > 0, "Debtor should have paid rent, but no money was deducted.");
+        assertTrue(moneyOwnerAfter - moneyOwnerBefore == rentAmount,
+                "Owner should have received the same amount of money that the debtor paid.");
     }
 
     @Nested
@@ -58,9 +64,8 @@ public class PropertyIntegrationTest extends BaseIntegrationTest {
         void setUp() {
             // provide all players with a lot of money so they can buy properties without worrying about their balance
             for (int i = 0; i < getGame().getPlayers().size(); i++) {
-                setGambleResult(1_000_000);
-                submitChecked(new Gamble());
-                submitChecked(new EndTurn());
+                gamble(1_000_000);
+                endTurn();
             }
         }
 
@@ -96,7 +101,7 @@ public class PropertyIntegrationTest extends BaseIntegrationTest {
 
                 submitChecked(getABuyProperty());
 
-                submitChecked(new EndTurn());
+                endTurn();
             }
 
             setPieceOntoTile(getFirstPiece(), TILE_ID_NORMAL_TILES[5]);
@@ -116,7 +121,7 @@ public class PropertyIntegrationTest extends BaseIntegrationTest {
 
                 submitChecked(getABuyProperty());
 
-                submitChecked(new EndTurn());
+                endTurn();
             }
 
             setPieceOntoTile(getFirstPiece(), TILE_ID_NORMAL_TILE_OTHER_QUARTER);

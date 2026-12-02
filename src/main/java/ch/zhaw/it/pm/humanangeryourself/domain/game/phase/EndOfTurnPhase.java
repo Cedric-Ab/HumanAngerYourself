@@ -5,8 +5,8 @@ import ch.zhaw.it.pm.humanangeryourself.api.action.BuyCard;
 import ch.zhaw.it.pm.humanangeryourself.api.action.BuyProperty;
 import ch.zhaw.it.pm.humanangeryourself.api.action.EndTurn;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
+import ch.zhaw.it.pm.humanangeryourself.domain.logic.Economy;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
-
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Tile;
 
 import org.jetbrains.annotations.NotNull;
@@ -77,8 +77,13 @@ public class EndOfTurnPhase extends GamePhaseBase {
      * @return the {@link StartOfTurnPhase} of the next player
      */
     private GamePhase endTurn() {
-        // TODO: paying rent: low priority
-        // TODO: auction: lowest priority
+        Economy economy = getGame().getEconomy();
+
+        economy.payAllRent(getCurrentPlayer());
+
+        if (economy.isOverDebtLimit(getCurrentPlayer())) {
+            economy.bankrupt(getGame().getBoard(), getCurrentPlayer());
+        }
 
         getGame().nextTurn();
         return new StartOfTurnPhase(getGame());
@@ -98,7 +103,7 @@ public class EndOfTurnPhase extends GamePhaseBase {
         getGame().getEconomy().buyCard(player, npcTile, buyCard.card());
         getGame().getTurn().markNpcCardBought();
 
-        return new DiscardPhase(getGame(), this);
+        return new DiscardPhase(getGame(), this, player);
     }
 
     /**
@@ -110,7 +115,6 @@ public class EndOfTurnPhase extends GamePhaseBase {
      */
     private GamePhase buyProperty(Player player, BuyProperty buyProperty) {
         getGame().getEconomy().buyProperty(player, getGame().getBoard().getTileById(buyProperty.tile()), buyProperty.size());
-        // TODO: enforce that the player cannot buy another property (maybe???)
         return process();
     }
 

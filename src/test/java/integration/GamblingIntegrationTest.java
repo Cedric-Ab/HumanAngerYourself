@@ -1,6 +1,5 @@
 package integration;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -11,7 +10,7 @@ import ch.zhaw.it.pm.humanangeryourself.api.CardType;
 import ch.zhaw.it.pm.humanangeryourself.api.action.DiscardCard;
 import ch.zhaw.it.pm.humanangeryourself.api.action.Gamble;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult;
-import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
+import ch.zhaw.it.pm.humanangeryourself.domain.card.Card;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -34,9 +33,7 @@ public class GamblingIntegrationTest extends BaseIntegrationTest {
         @DisplayName("Correspondig Gambling Outcome is present")
         @ValueSource(ints = {-1_000_000, -1, 0, 1, 1_000_000})
         void gamblingOutcomeIsPresent(long moneyChange) {
-            setGambleResult(moneyChange);
-
-            submitChecked(new Gamble());
+            gamble(moneyChange);
 
             assertEquals(new PrimaryActionResult.GambleResult.MoneyResult(moneyChange), getGambleResult(),
                     "Expected Gambling Outcome to be present in PrimaryActionResult");
@@ -46,11 +43,9 @@ public class GamblingIntegrationTest extends BaseIntegrationTest {
         @DisplayName("Money of Player is changed")
         @ValueSource(ints = {-1_000_000, -1, 0, 1, 1_000_000})
         void moneyOfPlayerIsChanged(long moneyChange) {
-            setGambleResult(moneyChange);
-
             long moneyBefore = getDeciderInfo().money();
 
-            submitChecked(new Gamble());
+            gamble(moneyChange);
 
             long moneyAfter = getDeciderInfo().money();
 
@@ -65,9 +60,7 @@ public class GamblingIntegrationTest extends BaseIntegrationTest {
         @Test
         @DisplayName("Correspondig Gambling Outcome is present")
         void gamblingOutcomeIsPresent() {
-            setGambleResult(CardType.SWITCH);
-
-            submitChecked(new Gamble());
+            gamble(CardType.SWITCH);
 
             assertEquals(new PrimaryActionResult.GambleResult.CardResult(CardType.SWITCH), getGambleResult(),
                     "Expected Gambling Outcome to be present in PrimaryActionResult");
@@ -76,11 +69,9 @@ public class GamblingIntegrationTest extends BaseIntegrationTest {
         @Test
         @DisplayName("Hand Card is added to Players Hand Cards")
         void handCardIsAddedToPlayersHandCards() {
-            setGambleResult(CardType.SWITCH);
-
             int handCardsBefore = getDeciderInfo().cardCount();
 
-            submitChecked(new Gamble());
+            gamble(CardType.SWITCH);
 
             int handCardsAfter = getDeciderInfo().cardCount();
 
@@ -90,8 +81,6 @@ public class GamblingIntegrationTest extends BaseIntegrationTest {
                     "Expected Hand Card to be present in Players Hand Cards");
         }
 
-        // TODO: enable this test once discard is implemented
-        @Disabled
         @Test
         @DisplayName("Exceding Hand Limit triggers Hand Card Discard")
         void handCardDiscard() {
@@ -101,14 +90,14 @@ public class GamblingIntegrationTest extends BaseIntegrationTest {
 
             // Fill Hand Cards to the limit
             for (int i = 0; i < handLimit; i++) {
-                getCurrentPlayer().addCard(Game.cardFromType(CardType.SWITCH));
+                getCurrentPlayer().addCard(Card.fromType(CardType.SWITCH));
             }
 
             submitChecked(new Gamble());
 
             assertTrue(availableActions().contains(new DiscardCard(CardType.SWITCH)),
                     "Expected Hand Card Discard to be available when Hand Limit is exceeded");
-            assertTrue(availableActions().stream().noneMatch(DiscardCard.class::isInstance),
+            assertTrue(availableActions().stream().allMatch(DiscardCard.class::isInstance),
                     "Expected Hand Card Discard to be the only available action when Hand Limit is exceeded");
         }
     }
@@ -127,8 +116,6 @@ public class GamblingIntegrationTest extends BaseIntegrationTest {
                     "Expected Gambling Outcome to be present in PrimaryActionResult");
         }
 
-        // TODO: enable this test once cards are implemented
-        @Disabled
         @Test
         @DisplayName("Instant Card is triggered")
         void instantCardIsTriggered() {

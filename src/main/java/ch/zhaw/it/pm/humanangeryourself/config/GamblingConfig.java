@@ -6,8 +6,8 @@ package ch.zhaw.it.pm.humanangeryourself.config;
  * @param winWeight  weight of the outcome "win money"
  * @param lossWeight weight of the outcome "lose money"
  * @param cardWeight weight of the outcome "receive a card"
- * @param amountUpperBound  money a player winds
- * @param amountLowerBound money a players loses
+ * @param amountUpperBound exclusive upper bound for money amounts
+ * @param amountLowerBound inclusive lower bound for money amounts
  */
 public record GamblingConfig(
         int winWeight,
@@ -20,12 +20,12 @@ public record GamblingConfig(
     /**
      * Creates a gambling configuration and validates its values.
      *
-     * @throws IllegalArgumentException if a weight or amount is negative, or if all three weights are zero
+     * @throws IllegalArgumentException if weights are negative or all zero, or the amount range is invalid
      */
     public GamblingConfig {
         if (winWeight < 0 || lossWeight < 0 || cardWeight < 0
-                || winWeight + lossWeight + cardWeight == 0
-                || amountUpperBound < 0 || amountLowerBound < 0) {
+                || (long) winWeight + lossWeight + cardWeight == 0
+                || amountLowerBound < 0 || amountUpperBound <= amountLowerBound) {
             throw new IllegalArgumentException("Invalid GamblingConfig");
         }
     }

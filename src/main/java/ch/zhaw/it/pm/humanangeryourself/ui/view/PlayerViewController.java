@@ -4,7 +4,6 @@ import ch.zhaw.it.pm.humanangeryourself.api.CardType;
 import ch.zhaw.it.pm.humanangeryourself.api.PlayerColor;
 import ch.zhaw.it.pm.humanangeryourself.api.PropertySize;
 import ch.zhaw.it.pm.humanangeryourself.api.action.Action;
-import ch.zhaw.it.pm.humanangeryourself.api.action.Bid;
 import ch.zhaw.it.pm.humanangeryourself.api.action.BuyCard;
 import ch.zhaw.it.pm.humanangeryourself.api.action.BuyProperty;
 import ch.zhaw.it.pm.humanangeryourself.api.action.DiscardCard;
@@ -138,7 +137,7 @@ public class PlayerViewController {
     }
 
     /**
-     * Shows a button for every available bid and every card the NPC on the selected tile sells,
+     * Shows a button for every card the NPC on the selected tile sells,
      * followed by the property buttons.
      */
     private void renderOffers(GameSnapshot snapshot) {
@@ -182,7 +181,6 @@ public class PlayerViewController {
     private static Optional<String> offerLabel(GameSnapshot snapshot, Action action) {
         return switch (action) {
             case BuyCard buyCard -> Optional.of(buyCardLabel(snapshot, buyCard));
-            case Bid bid -> Optional.of("Bid " + bid.amount());
             default -> Optional.empty();
         };
     }

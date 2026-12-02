@@ -10,7 +10,7 @@ import java.util.Objects;
  * Immutable game settings that control the economy and the card limits.
  *
  * @param startMoney              money each player starts with
- * @param debtLimit               maximum debt before an auction is triggered
+ * @param debtLimit               maximum debt before a player is reset
  * @param maxHandSize             maximum number of cards a player can hold
  * @param maxPropertiesPerQuarter maximum number of properties per board quarter
  * @param gambling                gambling settings

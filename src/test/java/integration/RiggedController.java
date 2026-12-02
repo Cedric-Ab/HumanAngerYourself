@@ -8,6 +8,7 @@ import ch.zhaw.it.pm.humanangeryourself.api.snapshot.DecisionInfo;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.GameSnapshot;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult;
 import ch.zhaw.it.pm.humanangeryourself.config.GameConfig;
+import ch.zhaw.it.pm.humanangeryourself.domain.card.ActionModifier;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.GameController;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.GameFactory;
@@ -19,7 +20,9 @@ import ch.zhaw.it.pm.humanangeryourself.service.SnapshotFactory;
 
 import java.util.List;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doReturn;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.spy;
 
 /**
@@ -84,6 +87,10 @@ public class RiggedController extends GameController {
         return super.getGame();
     }
 
+    public GameConfig getConfig() {
+        return getGame().getConfig();
+    }
+
     public GameSnapshot getSnapshot(PlayerColor viewer) {
         return SnapshotFactory.create(this, viewer);
     }
@@ -92,39 +99,52 @@ public class RiggedController extends GameController {
         return getSnapshot(PlayerColor.RED);
     }
 
-    /**
-     * Sets the result of the die roll to a specific value for testing purposes.
-     *
-     * @param result the desired result of the die roll,
-     *               should be between 1 and 6 inclusive according to {@link MovementRules#rollDie()}
-     */
     public void setRollDieResult(int result) {
         doReturn(result)
-                .when(movementRules)
-                .rollDie();
+                .when(movementRules).rollDie();
+        doThrow(new IllegalStateException("Movement rules were called with an unexpected modifier"))
+                .when(movementRules).rollDie(any());
+    }
+
+    public void setRollDieResult(int result, Class<? extends ActionModifier.RollModifier> modifier) {
+        doReturn(result)
+                .when(movementRules).rollDie(any(modifier));
+        doThrow(new IllegalStateException("Movement rules were called without the expected modifier"))
+                .when(movementRules).rollDie();
     }
 
     public void setGambleResult(PrimaryActionResult.GambleResult result) {
         doReturn(result)
-                .when(gamblingRules)
-                .spin();
+                .when(gamblingRules).spin();
+        doThrow(new IllegalStateException("Gambling rules were called with an unexpected modifier"))
+                .when(gamblingRules).spin(any());
+    }
+
+    public void setGambleResult(PrimaryActionResult.GambleResult result,
+                                Class<? extends ActionModifier.GambleModifier> modifier) {
+        doReturn(result)
+                .when(gamblingRules).spin(any(modifier));
+        doThrow(new IllegalStateException("Gambling rules were called without the expected modifier"))
+                .when(gamblingRules).spin();
     }
 
     public void setGambleResult(long money) {
         PrimaryActionResult.GambleResult result = new PrimaryActionResult.GambleResult.MoneyResult(money);
         setGambleResult(result);
+    }
 
-        doReturn(result)
-                .when(gamblingRules)
-                .spinWin();
+    public void setGambleResult(long money, Class<? extends ActionModifier.GambleModifier> modifier) {
+        PrimaryActionResult.GambleResult result = new PrimaryActionResult.GambleResult.MoneyResult(money);
+        setGambleResult(result, modifier);
     }
 
     public void setGambleResult(CardType cardType) {
         PrimaryActionResult.GambleResult result = new PrimaryActionResult.GambleResult.CardResult(cardType);
         setGambleResult(result);
+    }
 
-        doReturn(result)
-                .when(gamblingRules)
-                .spinCard();
+    public void setGambleResult(CardType cardType, Class<? extends ActionModifier.GambleModifier> modifier) {
+        PrimaryActionResult.GambleResult result = new PrimaryActionResult.GambleResult.CardResult(cardType);
+        setGambleResult(result, modifier);
     }
 }
