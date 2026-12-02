@@ -1,5 +1,6 @@
 package ch.zhaw.it.pm.humanangeryourself.domain.card;
 
+import ch.zhaw.it.pm.humanangeryourself.api.CardType;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
 
@@ -14,6 +15,8 @@ import java.util.Optional;
  * {@link Block} card, in which case {@link #apply(Game, Player)} is not called.</p>
  */
 public non-sealed interface ApplicableCard extends Card {
+    @Override
+    CardType type();
 
     /**
      * Applies the effect of this card.
