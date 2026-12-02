@@ -22,23 +22,9 @@ import java.util.List;
  */
 public class HumanAngerYourselfGame extends Application {
     /**
-     * Loader of the main game screen, created in {@link #start(Stage)}.
-     */
-    private MainViewLoader mainViewLoader;
-
-    /**
      * Creates a new instance.
      */
     public HumanAngerYourselfGame() {
-    }
-
-    /**
-     * Entry point of the application. Launches the JavaFX application.
-     *
-     * @param args command line arguments, not used
-     */
-    public static void main(String[] args) {
-        Application.launch(HumanAngerYourselfGame.class);
     }
 
     /**
@@ -56,19 +42,6 @@ public class HumanAngerYourselfGame extends Application {
         stage.setTitle("Human Anger Yourself");
         stage.setScene(startScreen.getScene());
         stage.show();
-
-
-
-
-
-        /*
-        GameController controller = new GameController();
-        GameService service = new LocalGameService(controller);
-        GameViewModel viewModel = new GameViewModel(service);
-        mainViewLoader = new MainViewLoader(viewModel);
-        openMainWindow(primaryStage);
-
-        primaryStage.setTitle("Human Anger Yourself");*/
     }
 
     /**
@@ -92,16 +65,5 @@ public class HumanAngerYourselfGame extends Application {
      */
     private void showGame(Stage stage, GameViewModel viewModel) {
         stage.setScene(new MainViewLoader(viewModel).getScene());
-    }
-
-
-    /**
-     * Shows the main game screen on the given stage.
-     *
-     * @param stage the stage to show the main screen on
-     */
-    private void openMainWindow(Stage stage) {
-        stage.setScene(mainViewLoader.getScene());
-        stage.show();
     }
 }
