@@ -56,6 +56,7 @@ class TurnModifierTest {
 
         PhaseOutcome result = new ActionCardPhase(game, next, player, modifier).process();
 
+        assertEquals(modifier, turn.getActionModifier());
         assertEquals(new PhaseOutcome.Transition(next, player, action), result);
     }
 }
