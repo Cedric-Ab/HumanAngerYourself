@@ -85,8 +85,8 @@ public class PlayerViewController {
     public void setViewModel(GameViewModel viewModel) {
         this.viewModel = viewModel;
         viewModel.snapshotProperty().addListener((observable, oldSnapshot, newSnapshot) -> update(newSnapshot));
-        viewModel.selectedTileProperty().addListener((observable, oldTile, newTile) ->
-                renderOffers(viewModel.snapshotProperty().get()));
+        viewModel.selectedTileProperty()
+                .addListener((observable, oldTile, newTile) -> renderOffers(viewModel.snapshotProperty().get()));
         viewModel.errorMessageProperty().addListener((observable, oldMessage, newMessage) -> showError(newMessage));
         update(viewModel.snapshotProperty().get());
     }
@@ -144,9 +144,12 @@ public class PlayerViewController {
 
     /**
      * Creates a card showing its name.
-     * The card is a button, so it is disabled like every other action without a matching action.
-     * The tooltip shows the description and tells whether clicking the card plays or discards it.
-     * It is installed on a wrapper, because JavaFX does not show tooltips of disabled controls.
+     * The card is a button, so it is disabled like every other action without a
+     * matching action.
+     * The tooltip shows the description and tells whether clicking the card plays
+     * or discards it.
+     * It is installed on a wrapper, because JavaFX does not show tooltips of
+     * disabled controls.
      */
     private StackPane createCard(CardType card, Optional<Action> action) {
         Label title = new Label(cardName(card));
@@ -160,8 +163,6 @@ public class PlayerViewController {
         bindButton(button, action);
 
         StackPane wrapper = new StackPane(button);
-        // A disabled button is skipped when picking the node under the mouse, and a region without a
-        // background is not hit, so the wrapper has to be picked on its bounds to get the mouse events.
         wrapper.setPickOnBounds(true);
         String blockable = card.isBlockable() ? " Can be blocked." : "";
         String hint = action.map(a -> a instanceof DiscardCard ? "\nClick to discard" : "\nClick to play").orElse("");
@@ -170,7 +171,8 @@ public class PlayerViewController {
     }
 
     /**
-     * Turns the card type into a readable name, e.g. SPEED_BOOST into "Speed Boost".
+     * Turns the card type into a readable name, e.g. SPEED_BOOST into "Speed
+     * Boost".
      */
     private static String cardName(CardType card) {
         return Arrays.stream(card.name().split("_"))
@@ -179,7 +181,8 @@ public class PlayerViewController {
     }
 
     /**
-     * Returns the effect of the card as shown to the player. Taken from the documentation of {@link CardType}.
+     * Returns the effect of the card as shown to the player. Taken from the
+     * documentation of {@link CardType}.
      */
     private static String cardDescription(CardType card) {
         return switch (card) {
@@ -216,8 +219,10 @@ public class PlayerViewController {
 
     /**
      * Shows a button for every property size if a property can be bought somewhere.
-     * The buttons buy on the selected tile. They are disabled if no buyable tile is selected,
-     * and for sizes the player cannot afford, because those are not offered by the game.
+     * The buttons buy on the selected tile. They are disabled if no buyable tile is
+     * selected,
+     * and for sizes the player cannot afford, because those are not offered by the
+     * game.
      */
     private void renderPropertyButtons(GameSnapshot snapshot) {
         if (findAction(snapshot, BuyProperty.class).isEmpty()) {
@@ -244,7 +249,8 @@ public class PlayerViewController {
     }
 
     /**
-     * Creates the label for buying a card from an NPC, e.g. "Buy SWITCH from Grumpy old Woman (40000)".
+     * Creates the label for buying a card from an NPC, e.g. "Buy SWITCH from Grumpy
+     * old Woman (40000)".
      */
     private static String buyCardLabel(GameSnapshot snapshot, BuyCard buyCard) {
         NpcInfo npc = snapshot.npcAt(buyCard.tile()).orElseThrow();
