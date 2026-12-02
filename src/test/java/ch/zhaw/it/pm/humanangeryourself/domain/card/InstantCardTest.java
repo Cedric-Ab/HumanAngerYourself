@@ -1,18 +1,25 @@
 package ch.zhaw.it.pm.humanangeryourself.domain.card;
 
 import ch.zhaw.it.pm.humanangeryourself.config.CardConfig;
+import ch.zhaw.it.pm.humanangeryourself.domain.card.types.CharityCard;
+import ch.zhaw.it.pm.humanangeryourself.domain.card.types.JackpotCard;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Tests for the instant cards {@link JackpotCard} and {@link CharityCard}.
  */
 class InstantCardTest extends CardTestBase {
 
-    private static final CardConfig CONFIG = new CardConfig(500, -300);
+    @BeforeEach
+    void setUp() {
+        useCardConfig(new CardConfig(500, -300));
+    }
 
     /**
      * The jackpot pays the configured amount, whatever the player owned before.
@@ -22,7 +29,7 @@ class InstantCardTest extends CardTestBase {
     void jackpotPaysConfiguredAmount(long money) {
         setMoney(red, money);
 
-        new JackpotCard(CONFIG).apply(game, red);
+        new JackpotCard().apply(game, red);
 
         assertEquals(money + 500, red.getMoney());
     }
@@ -35,24 +42,9 @@ class InstantCardTest extends CardTestBase {
     void charityTakesConfiguredAmount(long money) {
         setMoney(red, money);
 
-        new CharityCard(CONFIG).apply(game, red);
+        new CharityCard().apply(game, red);
 
         assertEquals(money - 300, red.getMoney());
-    }
-
-    /**
-     * Cards without their own configuration use the default amounts.
-     */
-    @Test
-    void usesDefaultAmounts() {
-        setMoney(red, 0);
-        setMoney(yellow, 0);
-
-        new JackpotCard().apply(game, red);
-        new CharityCard().apply(game, yellow);
-
-        assertEquals(CardConfig.defaults().jackpot(), red.getMoney());
-        assertEquals(CardConfig.defaults().charity(), yellow.getMoney());
     }
 
     /**
@@ -62,10 +54,19 @@ class InstantCardTest extends CardTestBase {
     void othersAreNotAffected() {
         setMoney(yellow, 1_000);
 
-        new JackpotCard(CONFIG).apply(game, red);
+        new JackpotCard().apply(game, red);
         assertEquals(1_000, yellow.getMoney());
 
-        new CharityCard(CONFIG).apply(game, red);
+        new CharityCard().apply(game, red);
         assertEquals(1_000, yellow.getMoney());
+    }
+
+    /**
+     * Instant cards affect only their own player, so nobody can defend against them.
+     */
+    @Test
+    void haveNoDefender() {
+        assertTrue(new JackpotCard().getDefender(game, red).isEmpty());
+        assertTrue(new CharityCard().getDefender(game, red).isEmpty());
     }
 }

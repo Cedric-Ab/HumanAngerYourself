@@ -3,9 +3,9 @@ package ch.zhaw.it.pm.humanangeryourself.domain.model;
 import ch.zhaw.it.pm.humanangeryourself.api.CardType;
 import ch.zhaw.it.pm.humanangeryourself.api.PlayerColor;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.Card;
-import ch.zhaw.it.pm.humanangeryourself.domain.card.JackpotCard;
-import ch.zhaw.it.pm.humanangeryourself.domain.card.SwitchCard;
-import ch.zhaw.it.pm.humanangeryourself.domain.card.TryAgainCard;
+import ch.zhaw.it.pm.humanangeryourself.domain.card.types.JackpotCard;
+import ch.zhaw.it.pm.humanangeryourself.domain.card.types.SwitchCard;
+import ch.zhaw.it.pm.humanangeryourself.domain.card.types.TryAgainCard;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -92,13 +92,64 @@ class PlayerTest {
     @Test
     void hasCardUntilRemoved() {
         Card card = new SwitchCard();
-        assertFalse(player.hasCard(card));
+        assertFalse(player.getCards().contains(card));
 
         player.addCard(card);
-        assertTrue(player.hasCard(card));
+        assertTrue(player.getCards().contains(card));
 
         player.removeCard(card);
-        assertFalse(player.hasCard(card));
+        assertFalse(player.getCards().contains(card));
+    }
+
+    /**
+     * Removing by type takes away one card of that type and keeps the others.
+     */
+    @Test
+    void removesOneCardByType() {
+        Card switchCard = new SwitchCard();
+        Card firstTryAgain = new TryAgainCard();
+        Card secondTryAgain = new TryAgainCard();
+        player.addCard(switchCard);
+        player.addCard(firstTryAgain);
+        player.addCard(secondTryAgain);
+
+        player.removeCard(CardType.TRY_AGAIN);
+
+        assertEquals(List.of(switchCard, secondTryAgain), player.getCards());
+    }
+
+    /**
+     * Removing a type the player doesn't hold fails.
+     */
+    @Test
+    void removingMissingCardTypeFails() {
+        player.addCard(new SwitchCard());
+
+        assertThrows(IllegalStateException.class, () -> player.removeCard(CardType.JACKPOT));
+    }
+
+    /**
+     * Clearing the hand removes every card.
+     */
+    @Test
+    void clearsAllCards() {
+        player.addCard(new SwitchCard());
+        player.addCard(new JackpotCard());
+
+        player.clearCards();
+
+        assertTrue(player.getCards().isEmpty());
+    }
+
+    /**
+     * The hand handed out is a copy, changing it doesn't change the player's cards.
+     */
+    @Test
+    void cardsCannotBeChangedFromOutside() {
+        player.addCard(new SwitchCard());
+
+        assertThrows(UnsupportedOperationException.class, () -> player.getCards().clear());
+        assertEquals(1, player.getCards().size());
     }
 
     /**

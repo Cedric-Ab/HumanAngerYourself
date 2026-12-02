@@ -7,7 +7,6 @@ import ch.zhaw.it.pm.humanangeryourself.domain.model.Piece;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Tile;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -41,9 +40,16 @@ class MovementRulesTest {
      * Puts a single piece of the given color on a tile and returns its possible moves.
      */
     private List<MovePiece> movesFor(PlayerColor color, int tileId, int roll) {
+        return movesFor(color, tileId, roll, 0);
+    }
+
+    /**
+     * Like {@link #movesFor(PlayerColor, int, int)}, but for a player with the given amount of money.
+     */
+    private List<MovePiece> movesFor(PlayerColor color, int tileId, int roll, long money) {
         Piece piece = new Piece(0, board.getHomeTiles(color).getFirst());
         piece.moveTo(board.getTileById(tileId));
-        Player player = new Player("Test", color, 0, List.of(piece));
+        Player player = new Player("Test", color, money, List.of(piece));
         return rules.getPossibleMoves(player, roll);
     }
 
@@ -181,7 +187,6 @@ class MovementRulesTest {
     /**
      * Rolling too high makes the piece bounce back from the finish.
      */
-    @Disabled("Bug: the piece bounces back one tile too far, see issue 115")
     @Test
     void bouncesBackWhenRollTooHigh() {
         assertEquals(List.of(new MovePiece(113, 111)), movesFor(PlayerColor.RED, 113, 6));
@@ -190,7 +195,6 @@ class MovementRulesTest {
     /**
      * Bouncing back also works from the very last staircase tile.
      */
-    @Disabled("Bug: the piece bounces back one tile too far, see issue 115")
     @Test
     void bouncesBackFromLastTile() {
         assertEquals(List.of(new MovePiece(114, 110)), movesFor(PlayerColor.RED, 114, 6));
@@ -199,10 +203,80 @@ class MovementRulesTest {
     /**
      * Rolls above 6 bounce back from the finish like any other roll.
      */
-    @Disabled("Bug: the piece bounces back one tile too far, see issue 115")
     @Test
     void bouncesBackWithHighRoll() {
         assertEquals(List.of(new MovePiece(107, 111)), movesFor(PlayerColor.RED, 107, 12));
+    }
+
+    /**
+     * Bouncing back also works when the piece starts on the first staircase tile.
+     */
+    @ParameterizedTest
+    @CsvSource({
+            "105, 11, 114",
+            "105, 12, 113",
+            "105, 14, 111"
+    })
+    void bouncesBackStaircase(int current, int roll, int expected) {
+        assertEquals(List.of(new MovePiece(current, expected)), movesFor(PlayerColor.RED, current, roll));
+    }
+
+    /**
+     * High rolls from the track lead through the staircase, into the finish or back from it.
+     */
+    @ParameterizedTest
+    @CsvSource({
+            "RED,    50, 20, 114",
+            "RED,    55, 16, 100",
+            "RED,    58, 13, 100",
+            "RED,    55, 20, 111",
+            "RED,    58, 20, 108",
+            "RED,    60, 12, 114",
+            "YELLOW, 10, 20, 211",
+            "BLUE,   25, 16, 100",
+            "GREEN,  40, 20, 411"
+    })
+    void highRoll(PlayerColor color, int current, int roll, int expected) {
+        assertEquals(List.of(new MovePiece(current, expected)), movesFor(color, current, roll));
+    }
+
+    /**
+     * A player in debt still moves normally on the track and can leave home.
+     */
+    @ParameterizedTest
+    @CsvSource({
+            "101, 6, 1",
+            "50,  6, 56",
+            "58,  2, 60"
+    })
+    void inDebtMovesNormallyOnTrack(int current, int roll, int expected) {
+        assertEquals(List.of(new MovePiece(current, expected)), movesFor(PlayerColor.RED, current, roll, -1));
+    }
+
+    /**
+     * A player in debt can't enter the staircase, the piece stops on its first tile instead.
+     */
+    @ParameterizedTest
+    @CsvSource({
+            "58, 3",
+            "58, 6",
+            "50, 20"
+    })
+    void inDebtStopsAtStartOfStaircase(int current, int roll) {
+        assertEquals(List.of(new MovePiece(current, 105)), movesFor(PlayerColor.RED, current, roll, -1));
+    }
+
+    /**
+     * A player in debt can't move pieces on the staircase, not even into the finish.
+     */
+    @ParameterizedTest
+    @CsvSource({
+            "105, 3",
+            "113, 2",
+            "114, 6"
+    })
+    void inDebtCannotMoveOnStaircase(int current, int roll) {
+        assertTrue(movesFor(PlayerColor.RED, current, roll, -1).isEmpty());
     }
 
     /**

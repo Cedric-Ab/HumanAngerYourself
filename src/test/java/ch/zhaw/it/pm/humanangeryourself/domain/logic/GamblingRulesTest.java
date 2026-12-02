@@ -5,6 +5,7 @@ import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.GambleR
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.GambleResult.CardResult;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.GambleResult.MoneyResult;
 import ch.zhaw.it.pm.humanangeryourself.config.GamblingConfig;
+import ch.zhaw.it.pm.humanangeryourself.domain.card.ActionModifier.GambleModifier;
 import org.junit.jupiter.api.Test;
 
 import java.util.Set;
@@ -55,15 +56,28 @@ class GamblingRulesTest {
     }
 
     /**
-     * A guaranteed win pays out, even if normal spins are always lost.
+     * With only the win weight set, every spin pays out within the limits.
      */
     @Test
-    void spinWinAlwaysPays() {
-        GamblingRules rules = new GamblingRules(new GamblingConfig(0, 100, 0, 500L, 10L));
+    void onlyWinWeightAlwaysPays() {
+        GamblingRules rules = new GamblingRules(new GamblingConfig(1, 0, 0, 500L, 10L));
 
         for (int i = 0; i < 1000; i++) {
-            long amount = rules.spinWin().amount();
+            long amount = assertInstanceOf(MoneyResult.class, rules.spin()).amount();
             assertTrue(amount >= 10 && amount < 500, "amount out of range: " + amount);
+        }
+    }
+
+    /**
+     * With only the loss weight set, every spin costs money within the limits.
+     */
+    @Test
+    void onlyLossWeightAlwaysCosts() {
+        GamblingRules rules = new GamblingRules(new GamblingConfig(0, 1, 0, 500L, 10L));
+
+        for (int i = 0; i < 1000; i++) {
+            long amount = assertInstanceOf(MoneyResult.class, rules.spin()).amount();
+            assertTrue(amount <= -10 && amount > -500, "amount out of range: " + amount);
         }
     }
 
@@ -72,12 +86,41 @@ class GamblingRulesTest {
      */
     @Test
     void everyCardCanBeDrawn() {
-        GamblingRules rules = new GamblingRules();
+        GamblingRules rules = new GamblingRules(new GamblingConfig(0, 0, 1, 500L, 10L));
 
-        Set<CardType> drawn = Stream.generate(() -> rules.spinCard().cardType())
+        Set<CardType> drawn = Stream.generate(() -> assertInstanceOf(CardResult.class, rules.spin()).cardType())
                 .limit(1000)
                 .collect(Collectors.toSet());
 
-        assertEquals(Set.of(CardType.values()), drawn);
+        assertEquals(Set.copyOf(CardType.all()), drawn);
+    }
+
+    /**
+     * A modifier replaces the configuration of the spin and can change its result.
+     */
+    @Test
+    void modifierChangesConfigAndResult() {
+        GamblingRules rules = new GamblingRules(new GamblingConfig(0, 1, 0, 500L, 10L));
+        GambleModifier onlyWinsTimesTen = new GambleModifier() {
+            @Override
+            public GamblingConfig getGamblingConfig(GamblingConfig currentConfig) {
+                return new GamblingConfig(1, 0, 0, currentConfig.amountUpperBound(), currentConfig.amountLowerBound());
+            }
+
+            @Override
+            public GambleResult modifyResult(GambleResult result) {
+                return new MoneyResult(((MoneyResult) result).amount() * 10);
+            }
+
+            @Override
+            public CardType type() {
+                return CardType.MONEY_TIGER;
+            }
+        };
+
+        for (int i = 0; i < 1000; i++) {
+            long amount = assertInstanceOf(MoneyResult.class, rules.spin(onlyWinsTimesTen)).amount();
+            assertTrue(amount >= 100 && amount < 5_000 && amount % 10 == 0, "unexpected amount: " + amount);
+        }
     }
 }

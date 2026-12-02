@@ -1,44 +1,57 @@
 package ch.zhaw.it.pm.humanangeryourself.domain.card;
 
 import ch.zhaw.it.pm.humanangeryourself.api.CardType;
+import ch.zhaw.it.pm.humanangeryourself.api.action.Gamble;
+import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.GambleResult;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.GambleResult.CardResult;
+import ch.zhaw.it.pm.humanangeryourself.config.GamblingConfig;
+import ch.zhaw.it.pm.humanangeryourself.domain.card.types.TryAgainCard;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 /**
  * Tests for {@link TryAgainCard}.
  */
-class TryAgainCardTest extends CardTestBase {
+class TryAgainCardTest {
 
     private final TryAgainCard card = new TryAgainCard();
 
     /**
-     * The player receives the drawn card, the others nothing.
+     * The card forces the player to gamble.
      */
     @Test
-    void addsDrawnCardToHand() {
-        when(gamblingRules.spinCard()).thenReturn(new CardResult(CardType.SWITCH));
-
-        play(card, red);
-
-        assertEquals(List.of(CardType.SWITCH), red.getCards().stream().map(Card::type).toList());
-        assertTrue(yellow.getCards().isEmpty());
+    void forcesGamble() {
+        assertInstanceOf(Gamble.class, card.forcedAction());
     }
 
     /**
-     * The turn shows the drawn card as result.
+     * The modified spin always gives a card, and the amount limits stay the same.
      */
     @Test
-    void storesDrawnCardAsResult() {
-        when(gamblingRules.spinCard()).thenReturn(new CardResult(CardType.SWITCH));
+    void spinAlwaysGivesCard() {
+        GamblingConfig current = new GamblingConfig(48, 32, 20, 500L, 10L);
 
-        play(card, red);
+        assertEquals(new GamblingConfig(0, 0, 1, 500L, 10L), card.getGamblingConfig(current));
+    }
 
-        assertEquals(new CardResult(CardType.SWITCH), game.getTurn().getPrimaryActionResult());
+    /**
+     * The drawn card is kept as it is.
+     */
+    @Test
+    void keepsDrawnCard() {
+        GambleResult result = new CardResult(CardType.SWITCH);
+
+        assertSame(result, card.modifyResult(result));
+    }
+
+    /**
+     * The card knows its type.
+     */
+    @Test
+    void hasTryAgainType() {
+        assertEquals(CardType.TRY_AGAIN, card.type());
     }
 }
