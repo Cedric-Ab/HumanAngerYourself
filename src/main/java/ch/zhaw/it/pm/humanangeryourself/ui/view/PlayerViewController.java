@@ -22,13 +22,20 @@ import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.RollRes
 import ch.zhaw.it.pm.humanangeryourself.ui.viewmodel.GameViewModel;
 
 import javafx.fxml.FXML;
+import javafx.geometry.Pos;
 import javafx.scene.control.Button;
+import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
-import javafx.scene.layout.HBox;
+import javafx.scene.control.Tooltip;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.TilePane;
 import javafx.scene.layout.VBox;
 
+import java.util.Arrays;
 import java.util.Comparator;
+import java.util.Locale;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * Controller of the player area. Shows whose turn it is, the money and cards of
@@ -43,6 +50,7 @@ import java.util.Optional;
  */
 public class PlayerViewController {
     private static final String CHOOSE_ACTION_MESSAGE = "Choose an available action.";
+    private static final String DISCARD_MESSAGE = "Too many cards! Click a card to discard it.";
 
     @FXML
     private Label turnLabel;
@@ -51,7 +59,7 @@ public class PlayerViewController {
     @FXML
     private Label resultLabel;
     @FXML
-    private HBox cardsBox;
+    private TilePane cardsBox;
     @FXML
     private VBox offersBox;
     @FXML
@@ -108,6 +116,9 @@ public class PlayerViewController {
         if (snapshot.winner() != null) {
             return "Winner: " + playerName(snapshot, snapshot.winner());
         }
+        if (findAction(snapshot, DiscardCard.class).isPresent()) {
+            return DISCARD_MESSAGE;
+        }
         if (snapshot.primaryActionResult() != null) {
             return describe(snapshot.primaryActionResult());
         }
@@ -124,16 +135,68 @@ public class PlayerViewController {
     }
 
     /**
-     * Shows a button for every card of the viewer. A card can be clicked if it may
+     * Shows a card for every card of the viewer. A card can be clicked if it may
      * be played or discarded.
      */
     private void renderCards(GameSnapshot snapshot) {
         cardsBox.getChildren().clear();
         for (CardType card : snapshot.viewerCards()) {
-            Button button = new Button(card.toString());
-            bindButton(button, findCardAction(snapshot, card));
-            cardsBox.getChildren().add(button);
+            cardsBox.getChildren().add(createCard(card, findCardAction(snapshot, card)));
         }
+    }
+
+    /**
+     * Creates a card showing its name and its description.
+     * The card is a button, so it is disabled like every other action without a matching action.
+     * The tooltip tells whether clicking the card plays or discards it.
+     */
+    private Button createCard(CardType card, Optional<Action> action) {
+        Label title = new Label(cardName(card));
+        title.getStyleClass().add("card-title");
+        title.setWrapText(true);
+
+        Label description = new Label(cardDescription(card));
+        description.getStyleClass().add("card-description");
+        description.setWrapText(true);
+        description.setMaxHeight(Double.MAX_VALUE);
+        VBox.setVgrow(description, Priority.ALWAYS);
+
+        VBox content = new VBox(2, title, description);
+        content.setAlignment(Pos.TOP_CENTER);
+
+        Button button = new Button();
+        button.setGraphic(content);
+        button.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
+        button.getStyleClass().add("card");
+        String hint = action.map(a -> a instanceof DiscardCard ? "\nClick to discard" : "\nClick to play").orElse("");
+        button.setTooltip(new Tooltip(cardName(card) + "\n" + cardDescription(card) + hint));
+        bindButton(button, action);
+        return button;
+    }
+
+    /**
+     * Turns the card type into a readable name, e.g. SPEED_BOOST into "Speed Boost".
+     */
+    private static String cardName(CardType card) {
+        return Arrays.stream(card.name().split("_"))
+                .map(word -> word.charAt(0) + word.substring(1).toLowerCase(Locale.ROOT))
+                .collect(Collectors.joining(" "));
+    }
+
+    /**
+     * Returns the effect of the card as shown to the player. Taken from the documentation of {@link CardType}.
+     */
+    private static String cardDescription(CardType card) {
+        return switch (card) {
+            case DOUBLE_IT -> "Your debt is doubled and passed to the next player. Your balance is set to zero.";
+            case TRY_AGAIN -> "Your next gamble is guaranteed to give you an action card.";
+            case MONEY_TIGER -> "Your next gamble is guaranteed to pay out, and the payout is doubled.";
+            case BLOCK -> "Blocks a counterable card played by another player.";
+            case SPEED_BOOST -> "Doubles the number you roll for your next move.";
+            case SWITCH -> "Swap one of your pieces with a piece of another player.";
+            case JACKPOT -> "You win the jackpot. Takes effect instantly.";
+            case CHARITY -> "You have to pay money. Takes effect instantly.";
+        };
     }
 
     /**
