@@ -135,6 +135,8 @@ public class PlayerViewController {
         viewModel.snapshotProperty().addListener((observable, oldSnapshot, newSnapshot) -> update(newSnapshot));
         viewModel.selectedTileProperty()
                 .addListener((observable, oldTile, newTile) -> renderOffers(viewModel.snapshotProperty().get()));
+        viewModel.selectedTileProperty()
+                .addListener((observable, oldTile, newTile) -> renderOffers(viewModel.snapshotProperty().get()));
         viewModel.errorMessageProperty().addListener((observable, oldMessage, newMessage) -> showError(newMessage));
         update(viewModel.snapshotProperty().get());
     }
@@ -197,6 +199,12 @@ public class PlayerViewController {
      * matching action.
      * The tooltip tells whether clicking the card plays or discards it.
      * Creates a card showing its name.
+     * The card is a button, so it is disabled like every other action without a
+     * matching action.
+     * The tooltip shows the description and tells whether clicking the card plays
+     * or discards it.
+     * It is installed on a wrapper, because JavaFX does not show tooltips of
+     * disabled controls.
      * The card is a button, so it is disabled like every other action without a
      * matching action.
      * The tooltip shows the description and tells whether clicking the card plays
@@ -280,6 +288,10 @@ public class PlayerViewController {
      * selected,
      * and for sizes the player cannot afford, because those are not offered by the
      * game.
+     * The buttons buy on the selected tile. They are disabled if no buyable tile is
+     * selected,
+     * and for sizes the player cannot afford, because those are not offered by the
+     * game.
      */
     private void renderPropertyButtons(GameSnapshot snapshot) {
         if (findAction(snapshot, BuyProperty.class).isEmpty()) {
@@ -291,6 +303,29 @@ public class PlayerViewController {
             bindButton(button, findPropertyAction(snapshot, size));
             offersBox.getChildren().add(button);
         }
+    }
+
+    /**
+     * Returns the button label of an action shown in the offers area.
+     *
+     * @return the label, or empty if the action is not shown as an offer
+     */
+    private static Optional<String> offerLabel(GameSnapshot snapshot, Action action) {
+        return switch (action) {
+            case BuyCard buyCard -> Optional.of(buyCardLabel(snapshot, buyCard));
+            default -> Optional.empty();
+        };
+    }
+
+    /**
+     * Creates the label for buying a card from an NPC, e.g. "Buy SWITCH from Grumpy
+     * old Woman (40000)".
+     */
+    private static String buyCardLabel(GameSnapshot snapshot, BuyCard buyCard) {
+        NpcInfo npc = snapshot.npcAt(buyCard.tile()).orElseThrow();
+        CardOffer offer = npc.offerFor(buyCard.card()).orElseThrow();
+
+        return "Buy " + buyCard.card() + " from " + npc.name() + " (" + offer.price() + ")";
     }
 
     private void bindButton(Button button, Optional<? extends Action> action) {
