@@ -55,6 +55,9 @@ public class StartScreenViewController {
         nameFields.put(PlayerColor.YELLOW, yellowPlayerField);
         nameFields.put(PlayerColor.BLUE, bluePlayerField);
         nameFields.put(PlayerColor.GREEN, greenPlayerField);
+
+        redPlayerField.setText("Ursula");
+        yellowPlayerField.setText("Hans");
     }
 
     /**
