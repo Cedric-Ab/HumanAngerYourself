@@ -12,10 +12,21 @@
     -fx-background-color: white;
 }
 
-.red    { -player-color: -color-red; }
-.yellow { -player-color: -color-yellow; }
-.green  { -player-color: -color-green; }
-.blue   { -player-color: -color-blue; }
+.red {
+    -player-color: -color-red;
+}
+
+.yellow {
+    -player-color: -color-yellow;
+}
+
+.green {
+    -player-color: -color-green;
+}
+
+.blue {
+    -player-color: -color-blue;
+}
 
 .panel {
     -fx-border-color: black;
