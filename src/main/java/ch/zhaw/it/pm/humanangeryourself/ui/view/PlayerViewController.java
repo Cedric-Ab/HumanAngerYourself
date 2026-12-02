@@ -22,12 +22,11 @@ import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.RollRes
 import ch.zhaw.it.pm.humanangeryourself.ui.viewmodel.GameViewModel;
 
 import javafx.fxml.FXML;
-import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tooltip;
-import javafx.scene.layout.Priority;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.TilePane;
 import javafx.scene.layout.VBox;
 
@@ -164,13 +163,11 @@ public class PlayerViewController {
         if (snapshot.winner() != null) {
             return "Winner: " + playerName(snapshot, snapshot.winner());
         }
+        String result = snapshot.primaryActionResult() != null ? describe(snapshot.primaryActionResult()) : null;
         if (findAction(snapshot, DiscardCard.class).isPresent()) {
-            return DISCARD_MESSAGE;
+            return result != null ? result + "\n" + DISCARD_MESSAGE : DISCARD_MESSAGE;
         }
-        if (snapshot.primaryActionResult() != null) {
-            return describe(snapshot.primaryActionResult());
-        }
-        return CHOOSE_ACTION_MESSAGE;
+        return result != null ? result : CHOOSE_ACTION_MESSAGE;
     }
 
     private String describe(PrimaryActionResult result) {
@@ -199,29 +196,35 @@ public class PlayerViewController {
      * The card is a button, so it is disabled like every other action without a
      * matching action.
      * The tooltip tells whether clicking the card plays or discards it.
+     * Creates a card showing its name.
+     * The card is a button, so it is disabled like every other action without a
+     * matching action.
+     * The tooltip shows the description and tells whether clicking the card plays
+     * or discards it.
+     * It is installed on a wrapper, because JavaFX does not show tooltips of
+     * disabled controls.
      */
-    private Button createCard(CardType card, Optional<Action> action) {
+    private StackPane createCard(CardType card, Optional<Action> action) {
         Label title = new Label(cardName(card));
         title.getStyleClass().add("card-title");
         title.setWrapText(true);
 
-        Label description = new Label(cardDescription(card));
-        description.getStyleClass().add("card-description");
-        description.setWrapText(true);
-        description.setMaxHeight(Double.MAX_VALUE);
-        VBox.setVgrow(description, Priority.ALWAYS);
-
-        VBox content = new VBox(2, title, description);
-        content.setAlignment(Pos.TOP_CENTER);
-
         Button button = new Button();
-        button.setGraphic(content);
+        button.setGraphic(title);
         button.setContentDisplay(ContentDisplay.GRAPHIC_ONLY);
         button.getStyleClass().add("card");
-        String hint = action.map(a -> a instanceof DiscardCard ? "\nClick to discard" : "\nClick to play").orElse("");
-        button.setTooltip(new Tooltip(cardName(card) + "\n" + cardDescription(card) + hint));
         bindButton(button, action);
-        return button;
+
+        StackPane wrapper = new StackPane(button);
+        // A disabled button is skipped when picking the node under the mouse, and a
+        // region without a
+        // background is not hit, so the wrapper has to be picked on its bounds to get
+        // the mouse events.
+        wrapper.setPickOnBounds(true);
+        String blockable = card.isBlockable() ? " Can be blocked." : "";
+        String hint = action.map(a -> a instanceof DiscardCard ? "\nClick to discard" : "\nClick to play").orElse("");
+        Tooltip.install(wrapper, new Tooltip(cardName(card) + "\n" + cardDescription(card) + blockable + hint));
+        return wrapper;
     }
 
     /**
@@ -243,7 +246,7 @@ public class PlayerViewController {
             case DOUBLE_IT -> "Your debt is doubled and passed to the next player. Your balance is set to zero.";
             case TRY_AGAIN -> "Your next gamble is guaranteed to give you an action card.";
             case MONEY_TIGER -> "Your next gamble is guaranteed to pay out, and the payout is doubled.";
-            case BLOCK -> "Blocks a counterable card played by another player.";
+            case BLOCK -> "Blocks a blockable card played by another player.";
             case SPEED_BOOST -> "Doubles the number you roll for your next move.";
             case SWITCH -> "Swap one of your pieces with a piece of another player.";
             case JACKPOT -> "You win the jackpot. Takes effect instantly.";

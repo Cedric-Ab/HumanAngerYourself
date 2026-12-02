@@ -96,6 +96,7 @@
 
 .card:disabled {
     -fx-opacity: 0.6;
+    -fx-cursor: default;
 }
 
 .card-title {
@@ -103,12 +104,6 @@
     -fx-font-weight: bold;
     -fx-text-alignment: center;
     -fx-alignment: center;
-}
-
-.card-description {
-    -fx-font-size: 8.5;
-    -fx-text-fill: #333333;
-    -fx-text-alignment: center;
 }
 
 .tile {
