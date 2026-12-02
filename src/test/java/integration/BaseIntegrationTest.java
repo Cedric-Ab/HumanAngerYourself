@@ -11,8 +11,8 @@ import ch.zhaw.it.pm.humanangeryourself.api.snapshot.DecisionInfo;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.GameSnapshot;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PlayerInfo;
 import ch.zhaw.it.pm.humanangeryourself.config.GameConfig;
+import ch.zhaw.it.pm.humanangeryourself.domain.card.ActionModifier;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
-import ch.zhaw.it.pm.humanangeryourself.domain.logic.MovementRules;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Piece;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Tile;
@@ -27,6 +27,8 @@ import java.util.List;
 public abstract class BaseIntegrationTest {
     private final RiggedController controller = new RiggedController();
 
+    // region First Level: Getters
+
     protected GameSnapshot getSnapshot(PlayerColor viewer) {
         return controller.getSnapshot(viewer);
     }
@@ -39,24 +41,6 @@ public abstract class BaseIntegrationTest {
         return controller.getDecision();
     }
 
-    /**
-     * Sets the result of the die roll to a specific value for testing purposes.
-     *
-     * @param result the desired result of the die roll,
-     *               should be between 1 and 6 inclusive according to {@link MovementRules#rollDie()}
-     */
-    protected void setRollDieResult(int result) {
-        controller.setRollDieResult(result);
-    }
-
-    protected void setGambleResult(long money) {
-        controller.setGambleResult(money);
-    }
-
-    protected void setGambleResult(CardType cardType) {
-        controller.setGambleResult(cardType);
-    }
-
     protected Game getGame() {
         return controller.getGame();
     }
@@ -65,24 +49,37 @@ public abstract class BaseIntegrationTest {
         return controller.getConfig();
     }
 
-    protected PlayerColor decider() {
-        return getDecision().decider();
+    // endregion
+
+    // region First Level: Methods for rigging
+
+    protected void setRollDieResult(int result) {
+        controller.setRollDieResult(result);
     }
 
-    protected List<? extends Action> availableActions() {
-        return getDecision().availableActions();
+    protected void setRollDieResult(int result, Class<? extends ActionModifier.RollModifier> modifier) {
+        controller.setRollDieResult(result, modifier);
     }
 
-    protected PlayerInfo getPlayerInfo(PlayerColor color) {
-        return getSnapshot().players().stream()
-                .filter(playerInfo -> playerInfo.color() == color)
-                .findFirst()
-                .orElseThrow();
+    protected void setGambleResult(long money) {
+        controller.setGambleResult(money);
     }
 
-    protected PlayerInfo getDeciderInfo() {
-        return getPlayerInfo(decider());
+    protected void setGambleResult(long money, Class<? extends ActionModifier.GambleModifier> modifier) {
+        controller.setGambleResult(money, modifier);
     }
+
+    protected void setGambleResult(CardType cardType) {
+        controller.setGambleResult(cardType);
+    }
+
+    protected void setGambleResult(CardType cardType, Class<? extends ActionModifier.GambleModifier> modifier) {
+        controller.setGambleResult(cardType, modifier);
+    }
+
+    // endregion
+
+    // region First Level: Submit
 
     /**
      * Submits an action to the game controller.
@@ -109,23 +106,46 @@ public abstract class BaseIntegrationTest {
         controller.submit(decider(), action);
     }
 
-    /**
-     * Rushes through a primary action by setting the gamble result to 0 and submitting a Gamble action.
-     */
-    protected void rushThroughPrimaryAction() {
-        gamble(0);
+    // endregion
+
+    // region Second Level: Helper Methods for accessing Snapshot etc.
+
+    protected PlayerColor decider() {
+        return getDecision().decider();
     }
 
-    /**
-     * Rushes through a turn by setting the gamble result to 0 and submitting a Gamble and EndTurn action.
-     * <p>
-     * This method is used to quickly progress through a turn in the game for testing purposes.
-     * Use this method when you want to skip the details of a turn and move on to the next player's turn.
-     */
-    protected void rushThroughTurn() {
-        rushThroughPrimaryAction();
-        endTurn();
+    protected List<? extends Action> availableActions() {
+        return getDecision().availableActions();
     }
+
+    protected PlayerInfo getPlayerInfo(PlayerColor color) {
+        return getSnapshot().players().stream()
+                .filter(playerInfo -> playerInfo.color() == color)
+                .findFirst()
+                .orElseThrow();
+    }
+
+    protected PlayerInfo getDeciderInfo() {
+        return getPlayerInfo(decider());
+    }
+
+    protected List<MovePiece> getMoveActions() {
+        return availableActions().stream()
+                .filter(MovePiece.class::isInstance)
+                .map(MovePiece.class::cast)
+                .toList();
+    }
+
+    protected MovePiece getMoveAction(int startTile) {
+        return getMoveActions().stream()
+                .filter(move -> move.startTile() == startTile)
+                .findFirst()
+                .orElseThrow();
+    }
+
+    // endregion
+
+    // region Second Level: Helper Methods for submitting actions
 
     protected void rollNumber(int roll) {
         setRollDieResult(roll);
@@ -146,6 +166,31 @@ public abstract class BaseIntegrationTest {
         submitChecked(new EndTurn());
     }
 
+    /**
+     * Rushes through a primary action by setting the gamble result to 0 and submitting a Gamble action.
+     */
+    protected void rushThroughPrimaryAction() {
+        gamble(0);
+    }
+
+    /**
+     * Rushes through a turn by setting the gamble result to 0 and submitting a Gamble and EndTurn action.
+     * <p>
+     * This method is used to quickly progress through a turn in the game for testing purposes.
+     * Use this method when you want to skip the details of a turn and move on to the next player's turn.
+     */
+    protected void rushThroughTurn() {
+        rushThroughPrimaryAction();
+        endTurn();
+    }
+
+    protected void rollAndMoveFromTile(int startTile, int roll) {
+        setPieceOntoTile(getFirstPiece(), startTile);
+        rollNumber(roll);
+        submitChecked(getMoveAction(startTile));
+    }
+
+    // endregion
 
     protected Player getCurrentPlayer() {
         return getGame().getPlayer(decider());
@@ -166,25 +211,5 @@ public abstract class BaseIntegrationTest {
     protected void setPieceOntoTile(Piece piece, int tileID) {
         Tile tile = getGame().getBoard().getTileById(tileID);
         piece.moveTo(tile);
-    }
-
-    protected List<MovePiece> getMoveActions() {
-        return availableActions().stream()
-                .filter(MovePiece.class::isInstance)
-                .map(MovePiece.class::cast)
-                .toList();
-    }
-
-    protected MovePiece getMoveAction(int startTile) {
-        return getMoveActions().stream()
-                .filter(move -> move.startTile() == startTile)
-                .findFirst()
-                .orElseThrow();
-    }
-
-    protected void rollAndMoveFromTile(int startTile, int roll) {
-        setPieceOntoTile(getFirstPiece(), startTile);
-        rollNumber(roll);
-        submitChecked(getMoveAction(startTile));
     }
 }

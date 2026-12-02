@@ -1,34 +1,27 @@
 package ch.zhaw.it.pm.humanangeryourself.domain.card.types;
 
 import ch.zhaw.it.pm.humanangeryourself.api.CardType;
-import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.GambleResult.CardResult;
-import ch.zhaw.it.pm.humanangeryourself.domain.card.ApplicableCard;
-import ch.zhaw.it.pm.humanangeryourself.domain.card.Card;
-import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
-import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
+import ch.zhaw.it.pm.humanangeryourself.config.GamblingConfig;
+import ch.zhaw.it.pm.humanangeryourself.domain.card.ActionModifier;
 
 /**
  * Hand card that performs a gambling spin for a new card instead of money.
  */
-public class TryAgainCard implements ApplicableCard {
+public class TryAgainCard implements ActionModifier.GambleModifier {
 
     /**
-     * Spins for a card, adds the won card
-     * to the player's hand and records the result as the turn's primary action result.
+     * Returns the type of this card.
      *
-     * @param game   the game in which the card is played
-     * @param player the player who receives the won card
+     * @return {@link CardType#TRY_AGAIN}
      */
-    @Override
-    public void apply(Game game, Player player) {
-        CardType cardType = game.getGamblingRules().spinCard().cardType();
-        player.addCard(Card.fromType(cardType));
-
-        game.getTurn().setPrimaryActionResult(new CardResult(cardType));
-    }
-
     @Override
     public CardType type() {
         return CardType.TRY_AGAIN;
+    }
+
+    @Override
+    public GamblingConfig getGamblingConfig(GamblingConfig currentConfig) {
+        return new GamblingConfig(0, 0, 1,
+                currentConfig.amountUpperBound(), currentConfig.amountLowerBound());
     }
 }

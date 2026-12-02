@@ -4,6 +4,7 @@ import ch.zhaw.it.pm.humanangeryourself.api.action.Action;
 import ch.zhaw.it.pm.humanangeryourself.api.action.InvalidActionException;
 import ch.zhaw.it.pm.humanangeryourself.api.action.MovePiece;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.RollResult;
+import ch.zhaw.it.pm.humanangeryourself.domain.card.ActionModifier.RollModifier;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Piece;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
@@ -36,7 +37,13 @@ public class ChooseMovePhase extends GamePhaseBase {
      */
     @Override
     public @NotNull PhaseOutcome process() {
-        int roll = getGame().getMovementRules().rollDie();
+        int roll;
+        if (getGame().getTurn().getActionModifier() instanceof RollModifier modifier) {
+            roll = getGame().getMovementRules().rollDie(modifier);
+            getGame().getTurn().clearActionModifier();
+        } else {
+            roll = getGame().getMovementRules().rollDie();
+        }
 
         getGame().getTurn().setPrimaryActionResult(new RollResult(roll));
 

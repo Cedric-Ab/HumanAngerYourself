@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * Interface for cards that require a target to be played.
  */
-public interface Targeted<T extends Action> extends Card {
+public interface Targeted<T extends Action> {
     /**
      * Determines whether the card requires further targeting based on the current game state and player.
      *
@@ -18,7 +18,7 @@ public interface Targeted<T extends Action> extends Card {
      * @return true if the card requires further targeting, false otherwise
      */
     default boolean requiresFurtherTarget(Game game, Player player) {
-        return getPossibleTargets(game, player).isEmpty();
+        return !getPossibleTargets(game, player).isEmpty();
     }
 
     /**
@@ -33,7 +33,9 @@ public interface Targeted<T extends Action> extends Card {
     /**
      * Sets a target for the card.
      *
+     * @param game   the current game instance
+     * @param player the player who is playing the card
      * @param target the target to set for the card
      */
-    void setTarget(Action target);
+    void setTarget(Game game, Player player, Action target);
 }

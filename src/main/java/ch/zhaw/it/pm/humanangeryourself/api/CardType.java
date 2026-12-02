@@ -6,7 +6,7 @@ import java.util.List;
  * Types of action cards.
  * <p>
  * Each type has three properties: whether it is played instantly when drawn, whether it needs a
- * target player, and whether other players can counter it.
+ * target player, and whether other players can block it.
  */
 public enum CardType {
     /**
@@ -22,7 +22,7 @@ public enum CardType {
      */
     MONEY_TIGER(false, false, false),
     /**
-     * Blocks a counterable card played by a player.
+     * Blocks a blockable card played by a player.
      */
     BLOCK(false, false, false),
     /**
@@ -30,7 +30,7 @@ public enum CardType {
      */
     SPEED_BOOST(false, false, false),
     /**
-     * Swaps the position of one of the player’s pieces with a piece of another player. Can be countered.
+     * Swaps the position of one of the player’s pieces with a piece of another player. Can be blocked.
      */
     SWITCH(false, true, true),
     /**
@@ -44,7 +44,7 @@ public enum CardType {
 
     private final boolean instant;
     private final boolean targeting;
-    private final boolean counterable;
+    private final boolean blockable;
 
     private static final List<CardType> VALUES = List.of(values());
 
@@ -53,12 +53,12 @@ public enum CardType {
      *
      * @param isInstant     whether the card takes effect immediately when it is drawn
      * @param needsTarget   whether the player has to choose a target when playing the card
-     * @param isCounterable whether other players can counter the card
+     * @param isBlockable whether other players can block the card
      */
-    CardType(boolean isInstant, boolean needsTarget, boolean isCounterable) {
+    CardType(boolean isInstant, boolean needsTarget, boolean isBlockable) {
         instant = isInstant;
         targeting = needsTarget;
-        counterable = isCounterable;
+        blockable = isBlockable;
     }
 
     /**
@@ -89,12 +89,12 @@ public enum CardType {
     }
 
     /**
-     * Returns whether other players can counter the card after it has been played.
+     * Returns whether other players can block the card after it has been played.
      *
-     * @return {@code true} if the card can be countered
+     * @return {@code true} if the card can be blocked
      */
-    public boolean isCounterable() {
-        return counterable;
+    public boolean isBlockable() {
+        return blockable;
     }
 
 }

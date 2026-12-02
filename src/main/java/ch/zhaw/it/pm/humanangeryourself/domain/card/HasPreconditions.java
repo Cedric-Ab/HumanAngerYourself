@@ -6,7 +6,7 @@ import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
 /**
  * Interface for cards that have preconditions to be applied in the game.
  */
-public interface HasPreconditions extends Card {
+public interface HasPreconditions {
     /**
      * Checks if the card can be applied in the current game state for the given player.
      *
@@ -14,7 +14,7 @@ public interface HasPreconditions extends Card {
      * @param player the player attempting to apply the card
      * @return true if the card can be applied, false otherwise
      */
-    boolean isApplyable(Game game, Player player);
+    boolean isApplicable(Game game, Player player);
 
     /**
      * Asserts that the card can be applied in the current game state for the given player.
@@ -22,10 +22,10 @@ public interface HasPreconditions extends Card {
      * @param game   the game on which the card is being applied
      * @param player the player attempting to apply the card
      * @throws IllegalStateException if the card cannot be applied
-     * @see #isApplyable(Game, Player)
+     * @see #isApplicable(Game, Player)
      */
-    default void assertApplyable(Game game, Player player) {
-        if (!isApplyable(game, player)) {
+    default void assertApplicable(Game game, Player player) {
+        if (!isApplicable(game, player)) {
             throw new IllegalStateException("Card cannot be applied because preconditions are not met.");
         }
     }

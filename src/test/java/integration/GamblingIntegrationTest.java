@@ -1,6 +1,5 @@
 package integration;
 
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -82,8 +81,6 @@ public class GamblingIntegrationTest extends BaseIntegrationTest {
                     "Expected Hand Card to be present in Players Hand Cards");
         }
 
-        // TODO: enable this test once discard is implemented
-        @Disabled
         @Test
         @DisplayName("Exceding Hand Limit triggers Hand Card Discard")
         void handCardDiscard() {
@@ -100,7 +97,7 @@ public class GamblingIntegrationTest extends BaseIntegrationTest {
 
             assertTrue(availableActions().contains(new DiscardCard(CardType.SWITCH)),
                     "Expected Hand Card Discard to be available when Hand Limit is exceeded");
-            assertTrue(availableActions().stream().noneMatch(DiscardCard.class::isInstance),
+            assertTrue(availableActions().stream().allMatch(DiscardCard.class::isInstance),
                     "Expected Hand Card Discard to be the only available action when Hand Limit is exceeded");
         }
     }
@@ -119,8 +116,6 @@ public class GamblingIntegrationTest extends BaseIntegrationTest {
                     "Expected Gambling Outcome to be present in PrimaryActionResult");
         }
 
-        // TODO: enable this test once cards are implemented
-        @Disabled
         @Test
         @DisplayName("Instant Card is triggered")
         void instantCardIsTriggered() {
