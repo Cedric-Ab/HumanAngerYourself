@@ -70,6 +70,53 @@ public class PlayerViewController {
     }
 
     /**
+     * Returns the button label of an action shown in the offers area.
+     *
+     * @return the label, or empty if the action is not shown as an offer
+     */
+    private static Optional<String> offerLabel(GameSnapshot snapshot, Action action) {
+        return switch (action) {
+            case BuyCard buyCard -> Optional.of(buyCardLabel(snapshot, buyCard));
+            default -> Optional.empty();
+        };
+    }
+
+    /**
+     * Creates the label for buying a card from an NPC, e.g. "Buy SWITCH from Grumpy old Woman (40000)".
+     */
+    private static String buyCardLabel(GameSnapshot snapshot, BuyCard buyCard) {
+        NpcInfo npc = snapshot.npcAt(buyCard.tile()).orElseThrow();
+        CardOffer offer = npc.offerFor(buyCard.card()).orElseThrow();
+
+        return "Buy " + buyCard.card() + " from " + npc.name() + " (" + offer.price() + ")";
+    }
+
+    private static Optional<Action> findCardAction(GameSnapshot snapshot, CardType card) {
+        return snapshot.decision().availableActions().stream()
+                .filter(action -> action instanceof PlayCard play && play.card() == card
+                        || action instanceof DiscardCard discard && discard.card() == card)
+                .findFirst()
+                .map(Action.class::cast);
+    }
+
+    private static <A extends Action> Optional<A> findAction(GameSnapshot snapshot, Class<A> type) {
+        return snapshot.decision().availableActions().stream()
+                .filter(type::isInstance)
+                .map(type::cast)
+                .findFirst();
+    }
+
+    private static Optional<PlayerInfo> findPlayer(GameSnapshot snapshot, PlayerColor color) {
+        return snapshot.players().stream()
+                .filter(player -> player.color() == color)
+                .findFirst();
+    }
+
+    private static String playerName(GameSnapshot snapshot, PlayerColor color) {
+        return findPlayer(snapshot, color).map(PlayerInfo::name).orElse(String.valueOf(color));
+    }
+
+    /**
      * Connects the player area to the view model and updates it after every change
      * of the game state.
      *
@@ -173,39 +220,9 @@ public class PlayerViewController {
         }
     }
 
-    /**
-     * Returns the button label of an action shown in the offers area.
-     *
-     * @return the label, or empty if the action is not shown as an offer
-     */
-    private static Optional<String> offerLabel(GameSnapshot snapshot, Action action) {
-        return switch (action) {
-            case BuyCard buyCard -> Optional.of(buyCardLabel(snapshot, buyCard));
-            default -> Optional.empty();
-        };
-    }
-
-    /**
-     * Creates the label for buying a card from an NPC, e.g. "Buy SWITCH from Grumpy old Woman (40000)".
-     */
-    private static String buyCardLabel(GameSnapshot snapshot, BuyCard buyCard) {
-        NpcInfo npc = snapshot.npcAt(buyCard.tile()).orElseThrow();
-        CardOffer offer = npc.offerFor(buyCard.card()).orElseThrow();
-
-        return "Buy " + buyCard.card() + " from " + npc.name() + " (" + offer.price() + ")";
-    }
-
     private void bindButton(Button button, Optional<? extends Action> action) {
         button.setDisable(action.isEmpty());
         button.setOnAction(event -> action.ifPresent(viewModel::submit));
-    }
-
-    private static Optional<Action> findCardAction(GameSnapshot snapshot, CardType card) {
-        return snapshot.decision().availableActions().stream()
-                .filter(action -> action instanceof PlayCard play && play.card() == card
-                        || action instanceof DiscardCard discard && discard.card() == card)
-                .findFirst()
-                .map(Action.class::cast);
     }
 
     private Optional<BuyProperty> findPropertyAction(GameSnapshot snapshot, PropertySize size) {
@@ -219,22 +236,5 @@ public class PlayerViewController {
     private boolean isSelected(int tile) {
         Integer selectedTile = viewModel.selectedTileProperty().get();
         return selectedTile != null && selectedTile == tile;
-    }
-
-    private static <A extends Action> Optional<A> findAction(GameSnapshot snapshot, Class<A> type) {
-        return snapshot.decision().availableActions().stream()
-                .filter(type::isInstance)
-                .map(type::cast)
-                .findFirst();
-    }
-
-    private static Optional<PlayerInfo> findPlayer(GameSnapshot snapshot, PlayerColor color) {
-        return snapshot.players().stream()
-                .filter(player -> player.color() == color)
-                .findFirst();
-    }
-
-    private static String playerName(GameSnapshot snapshot, PlayerColor color) {
-        return findPlayer(snapshot, color).map(PlayerInfo::name).orElse(String.valueOf(color));
     }
 }
