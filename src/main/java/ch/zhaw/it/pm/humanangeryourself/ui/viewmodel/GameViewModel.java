@@ -1,18 +1,18 @@
 package ch.zhaw.it.pm.humanangeryourself.ui.viewmodel;
 
-import ch.zhaw.it.pm.humanangeryourself.api.GameListener;
-import ch.zhaw.it.pm.humanangeryourself.api.GameService;
-import ch.zhaw.it.pm.humanangeryourself.api.action.Action;
-import ch.zhaw.it.pm.humanangeryourself.api.action.InvalidActionException;
-import ch.zhaw.it.pm.humanangeryourself.api.action.MovePiece;
-import ch.zhaw.it.pm.humanangeryourself.api.snapshot.GameSnapshot;
-
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.ReadOnlyObjectProperty;
 import javafx.beans.property.ReadOnlyStringProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
+
+import ch.zhaw.it.pm.humanangeryourself.api.GameListener;
+import ch.zhaw.it.pm.humanangeryourself.api.GameService;
+import ch.zhaw.it.pm.humanangeryourself.api.action.Action;
+import ch.zhaw.it.pm.humanangeryourself.api.action.InvalidActionException;
+import ch.zhaw.it.pm.humanangeryourself.api.action.MovePiece;
+import ch.zhaw.it.pm.humanangeryourself.api.snapshot.GameSnapshot;
 
 import java.util.Objects;
 

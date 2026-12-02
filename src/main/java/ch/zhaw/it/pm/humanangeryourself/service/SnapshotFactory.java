@@ -8,11 +8,11 @@ import ch.zhaw.it.pm.humanangeryourself.api.snapshot.NpcInfo;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PieceInfo;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PlayerInfo;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PropertyInfo;
+import ch.zhaw.it.pm.humanangeryourself.domain.card.Card;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.GameController;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Board;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
-import ch.zhaw.it.pm.humanangeryourself.domain.card.Card;
 
 import java.util.List;
 import java.util.Objects;

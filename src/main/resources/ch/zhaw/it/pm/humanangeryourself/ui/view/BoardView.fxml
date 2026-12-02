@@ -1,13 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.layout.Pane?>
-<?import javafx.scene.layout.StackPane?>
-<?import javafx.scene.shape.Rectangle?>
-
 <!--
   Every location a piece can stand on has the fx:id "tile" + domain tile id (see Board.java),
   so the controller can map tile ids from the snapshot directly to their rectangle.
 -->
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
 <StackPane fx:id="boardRoot" prefHeight="790" prefWidth="790" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
            fx:controller="ch.zhaw.it.pm.humanangeryourself.ui.view.BoardViewController">
 

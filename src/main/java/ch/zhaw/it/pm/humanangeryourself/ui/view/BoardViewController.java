@@ -1,18 +1,5 @@
 package ch.zhaw.it.pm.humanangeryourself.ui.view;
 
-import ch.zhaw.it.pm.humanangeryourself.api.PlayerColor;
-import ch.zhaw.it.pm.humanangeryourself.api.PropertySize;
-import ch.zhaw.it.pm.humanangeryourself.api.action.Action;
-import ch.zhaw.it.pm.humanangeryourself.api.action.BuyCard;
-import ch.zhaw.it.pm.humanangeryourself.api.action.BuyProperty;
-import ch.zhaw.it.pm.humanangeryourself.api.action.MovePiece;
-import ch.zhaw.it.pm.humanangeryourself.api.action.TargetPiece;
-import ch.zhaw.it.pm.humanangeryourself.api.snapshot.GameSnapshot;
-import ch.zhaw.it.pm.humanangeryourself.api.snapshot.NpcInfo;
-import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PieceInfo;
-import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PropertyInfo;
-import ch.zhaw.it.pm.humanangeryourself.ui.viewmodel.GameViewModel;
-
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.NumberBinding;
 import javafx.fxml.FXML;
@@ -27,6 +14,19 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.shape.Shape;
+
+import ch.zhaw.it.pm.humanangeryourself.api.PlayerColor;
+import ch.zhaw.it.pm.humanangeryourself.api.PropertySize;
+import ch.zhaw.it.pm.humanangeryourself.api.action.Action;
+import ch.zhaw.it.pm.humanangeryourself.api.action.BuyCard;
+import ch.zhaw.it.pm.humanangeryourself.api.action.BuyProperty;
+import ch.zhaw.it.pm.humanangeryourself.api.action.MovePiece;
+import ch.zhaw.it.pm.humanangeryourself.api.action.TargetPiece;
+import ch.zhaw.it.pm.humanangeryourself.api.snapshot.GameSnapshot;
+import ch.zhaw.it.pm.humanangeryourself.api.snapshot.NpcInfo;
+import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PieceInfo;
+import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PropertyInfo;
+import ch.zhaw.it.pm.humanangeryourself.ui.viewmodel.GameViewModel;
 
 import java.util.EnumMap;
 import java.util.HashMap;

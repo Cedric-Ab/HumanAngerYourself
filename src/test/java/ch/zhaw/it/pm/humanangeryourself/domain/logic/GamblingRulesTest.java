@@ -1,12 +1,13 @@
 package ch.zhaw.it.pm.humanangeryourself.domain.logic;
 
+import org.junit.jupiter.api.Test;
+
 import ch.zhaw.it.pm.humanangeryourself.api.CardType;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.GambleResult;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.GambleResult.CardResult;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.GambleResult.MoneyResult;
 import ch.zhaw.it.pm.humanangeryourself.config.GamblingConfig;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.ActionModifier.GambleModifier;
-import org.junit.jupiter.api.Test;
 
 import java.util.Set;
 import java.util.stream.Collectors;

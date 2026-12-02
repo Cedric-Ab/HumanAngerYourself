@@ -1,12 +1,12 @@
 package ch.zhaw.it.pm.humanangeryourself.ui.view;
 
-import ch.zhaw.it.pm.humanangeryourself.api.PlayerColor;
-import ch.zhaw.it.pm.humanangeryourself.api.PlayerSetup;
-
 import javafx.event.Event;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.TextField;
+
+import ch.zhaw.it.pm.humanangeryourself.api.PlayerColor;
+import ch.zhaw.it.pm.humanangeryourself.api.PlayerSetup;
 
 import java.util.LinkedHashMap;
 import java.util.List;
