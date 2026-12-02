@@ -1,7 +1,5 @@
 package ch.zhaw.it.pm.humanangeryourself.domain.logic;
 
-import org.junit.jupiter.api.Test;
-
 import ch.zhaw.it.pm.humanangeryourself.api.CardType;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.GambleResult;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.GambleResult.CardResult;
@@ -9,13 +7,13 @@ import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.GambleR
 import ch.zhaw.it.pm.humanangeryourself.config.GamblingConfig;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.ActionModifier.GambleModifier;
 
+import org.junit.jupiter.api.Test;
+
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Tests for {@link GamblingRules}.

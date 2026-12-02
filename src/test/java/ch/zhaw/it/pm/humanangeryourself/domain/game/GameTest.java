@@ -44,17 +44,17 @@ class GameTest {
     private Game game;
 
     /**
-     * Creates a game directly with the given players and the mocked rules and board.
-     */
-    private Game gameWith(Player... players) {
-        return new Game(config, movementRules, gamblingRules, economy, board, List.of(players));
-    }
-
-    /**
      * Creates a player with the given color, no money and no pieces.
      */
     private static Player player(PlayerColor color) {
         return new Player(color.name(), color, 0, List.of());
+    }
+
+    /**
+     * Creates a game directly with the given players and the mocked rules and board.
+     */
+    private Game gameWith(Player... players) {
+        return new Game(config, movementRules, gamblingRules, economy, board, List.of(players));
     }
 
     @BeforeEach
