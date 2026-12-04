@@ -26,6 +26,7 @@ import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.GambleR
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.GambleResult.MoneyResult;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.RollResult;
 import ch.zhaw.it.pm.humanangeryourself.ui.viewmodel.GameViewModel;
+
 import java.util.Comparator;
 import java.util.Optional;
 
