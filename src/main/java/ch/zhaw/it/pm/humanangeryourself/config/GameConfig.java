@@ -7,11 +7,10 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Immutable game settings that control the economy and the card limits.
+ * Immutable game settings for the game.
  *
  * @param startMoney              money each player starts with
  * @param debtLimit               maximum debt before a player is reset
- * @param maxHandSize             maximum number of cards a player can hold
  * @param maxPropertiesPerQuarter maximum number of properties per board quarter
  * @param gambling                gambling settings
  * @param cards                   ActionCard settings
@@ -21,7 +20,6 @@ import java.util.Objects;
 public record GameConfig(
         long startMoney,
         long debtLimit,
-        int maxHandSize,
         int maxPropertiesPerQuarter,
         GamblingConfig gambling,
         CardConfig cards,
@@ -37,7 +35,7 @@ public record GameConfig(
         Objects.requireNonNull(gambling, "gambling must be present");
         Objects.requireNonNull(cards, "cards must be present");
         propertyPrices = Map.copyOf(propertyPrices);
-        if (startMoney < 0 || debtLimit < 0 || maxHandSize < 1 || maxPropertiesPerQuarter < 1) {
+        if (startMoney < 0 || debtLimit < 0 || maxPropertiesPerQuarter < 1) {
             throw new IllegalArgumentException("GameConfig invalid");
         }
         if (npcs.stream().map(NpcConfig::tile).distinct().count() != npcs.size()) {
@@ -56,7 +54,7 @@ public record GameConfig(
                 PropertySize.MEDIUM, new PropertySizeConfiguration(100_000, 25_000),
                 PropertySize.LARGE, new PropertySizeConfiguration(300_000, 100_000));
 
-        return new GameConfig(100_000, 200_000, 10, 5,
+        return new GameConfig(100_000, 200_000, 5,
                 GamblingConfig.defaults(), CardConfig.defaults(), propertyPrices, NpcConfig.defaults());
     }
 }

@@ -1,5 +1,8 @@
 package integration;
 
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
 import ch.zhaw.it.pm.humanangeryourself.api.CardType;
 import ch.zhaw.it.pm.humanangeryourself.api.action.BuyCard;
 import ch.zhaw.it.pm.humanangeryourself.api.action.DiscardCard;
@@ -8,10 +11,6 @@ import ch.zhaw.it.pm.humanangeryourself.api.action.InvalidActionException;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.CardOffer;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.NpcInfo;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.Card;
-import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
-
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.Optional;
@@ -170,7 +169,7 @@ class NPCIntegrationTest extends BaseIntegrationTest {
     @DisplayName("Buying an eleventh card forces the player to discard one before ending the turn.")
     void buyingEleventhCardRequiresDiscardingOne() {
         setPieceOntoTile(getFirstPiece(), GRUMPY_OLD_WOMAN_TILE);
-        for (int i = 0; i < getGame().getConfig().maxHandSize(); i++) {
+        for (int i = 0; i < getGame().getConfig().cards().maxHandSize(); i++) {
             getCurrentPlayer().addCard(Card.fromType(CardType.TRY_AGAIN));
         }
         rushThroughPrimaryAction();
@@ -182,7 +181,7 @@ class NPCIntegrationTest extends BaseIntegrationTest {
 
         submitChecked(new DiscardCard(CardType.TRY_AGAIN));
 
-        assertEquals(getGame().getConfig().maxHandSize(), getDeciderInfo().cardCount());
+        assertEquals(getGame().getConfig().cards().maxHandSize(), getDeciderInfo().cardCount());
         assertTrue(availableActions().contains(new EndTurn()));
         assertFalse(availableActions().stream().anyMatch(BuyCard.class::isInstance));
     }

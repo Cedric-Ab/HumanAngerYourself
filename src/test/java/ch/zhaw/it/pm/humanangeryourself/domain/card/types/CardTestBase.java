@@ -40,7 +40,7 @@ abstract class CardTestBase {
     protected void useCardConfig(CardConfig cards) {
         GameConfig defaults = GameConfig.defaults();
         when(game.getConfig()).thenReturn(new GameConfig(defaults.startMoney(), defaults.debtLimit(),
-                defaults.maxHandSize(), defaults.maxPropertiesPerQuarter(), defaults.gambling(), cards,
+                defaults.maxPropertiesPerQuarter(), defaults.gambling(), cards,
                 defaults.propertyPrices(), defaults.npcs()));
     }
 

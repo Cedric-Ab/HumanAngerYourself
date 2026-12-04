@@ -51,7 +51,7 @@ class EconomyTest {
     @BeforeEach
     void setUp() {
         GameConfig defaults = GameConfig.defaults();
-        config = new GameConfig(1_000, 100, 10, 2, defaults.gambling(), defaults.cards(), Map.of(
+        config = new GameConfig(1_000, 100, 2, defaults.gambling(), defaults.cards(), Map.of(
                 PropertySize.SMALL, new PropertySizeConfiguration(100, 10),
                 PropertySize.MEDIUM, new PropertySizeConfiguration(200, 20),
                 PropertySize.LARGE, new PropertySizeConfiguration(500, 50)), List.of());
@@ -511,7 +511,7 @@ class EconomyTest {
         @ParameterizedTest
         @CsvSource({"-1, true", "0, false", "1, false"})
         void zeroDebtLimitUsesThreshold(long balance, boolean expected) {
-            GameConfig noDebt = new GameConfig(config.startMoney(), 0, config.maxHandSize(),
+            GameConfig noDebt = new GameConfig(config.startMoney(), 0,
                     config.maxPropertiesPerQuarter(), config.gambling(), config.cards(), config.propertyPrices(), config.npcs());
             economy = new Economy(noDebt);
             setMoney(balance);
