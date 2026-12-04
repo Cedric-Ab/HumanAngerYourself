@@ -7,7 +7,9 @@ import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
  */
 public class InvalidActionException extends RuntimeException {
 
+    /** The player who submitted the invalid action. */
     private final Player player;
+    /** The action that caused the exception. */
     private final Action action;
 
     /**

@@ -27,7 +27,6 @@ import java.util.Optional;
  * <p>The card can only be played if {@link #isApplicable(Game, Player)} returns {@code true}.</p>
  */
 public class SwitchCard implements ApplicableCard, HasPreconditions, Targeted<TargetPiece> {
-
     /**
      * Number of pieces that have to be selected before the card can be applied.
      */
@@ -38,6 +37,11 @@ public class SwitchCard implements ApplicableCard, HasPreconditions, Targeted<Ta
      * the piece of another player second.
      */
     private final List<TargetPiece> selectedPieces = new ArrayList<>();
+
+    /**
+     * Creates a new switch card. The selected pieces are empty at first.
+     */
+    public SwitchCard() { }
 
     /**
      * Returns whether the piece may be switched. Pieces on safe tiles (home, staircase,

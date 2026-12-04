@@ -129,7 +129,6 @@ public class Economy {
      *     <li>removing all the player's properties from the board</li>
      *     <li>removing all the player's cards</li>
      * </ul>
-     * </p>
      *
      * @param board  the board the player is playing on
      * @param player the player who goes bankrupt
