@@ -13,7 +13,7 @@ public class InvalidActionException extends RuntimeException {
     private final Action action;
 
     /**
-     * Create a new exception
+     * Create a new exception.
      *
      * @param player  the player who submitted the invalid action
      * @param action  the invalid action
@@ -26,7 +26,7 @@ public class InvalidActionException extends RuntimeException {
     }
 
     /**
-     * Create a new exception
+     * Create a new exception.
      *
      * @param action  the invalid action
      * @param message error message
@@ -36,7 +36,7 @@ public class InvalidActionException extends RuntimeException {
     }
 
     /**
-     * Create a new exception
+     * Create a new exception.
      *
      * @param player  the player who submitted the invalid action
      * @param message error message
@@ -46,7 +46,7 @@ public class InvalidActionException extends RuntimeException {
     }
 
     /**
-     * Create a new exception
+     * Create a new exception.
      *
      * @param message error message
      */

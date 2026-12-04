@@ -87,7 +87,8 @@ public class ChooseMovePhase extends GamePhaseBase {
 
         piece.moveTo(endTile);
 
-        List<Piece> piecesToSendBackHome = getMovementRules().piecesToSendBackHome(piece, player, getGame().getPlayers());
+        List<Piece> piecesToSendBackHome = getMovementRules()
+                .piecesToSendBackHome(piece, player, getGame().getPlayers());
         piecesToSendBackHome.forEach(Piece::sendHome);
 
         if (getMovementRules().areAllPiecesInFinishArea(getCurrentPlayer())) {

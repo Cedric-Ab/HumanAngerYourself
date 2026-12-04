@@ -261,6 +261,7 @@ public class Economy {
      * @param quarter the quarter to check
      * @param board   the board
      * @return true if the quarter can have no more properties, false otherwise
+     * @throws IllegalArgumentException if the quarter is not in the range 0-4
      */
     private boolean isQuarterFull(int quarter, Board board) {
         if (quarter < 0 || quarter >= 4) {

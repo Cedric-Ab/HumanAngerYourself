@@ -62,6 +62,7 @@ public class GameController {
      *
      * @param color  the color of the player submitting the action
      * @param action the action being submitted
+     * @throws InvalidActionException if the action is invalid for the current game state or player
      */
     public void submit(PlayerColor color, Action action) {
         Player player = game.getPlayer(color);
@@ -99,6 +100,7 @@ public class GameController {
      * Follows phase outcomes until a decision is required or the game finishes.
      *
      * @param outcome the outcome to process
+     * @throws IllegalStateException if a phase transition is attempted before a forced action is applied
      */
     private void advance(PhaseOutcome outcome) {
         while (true) {

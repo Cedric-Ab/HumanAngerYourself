@@ -52,15 +52,15 @@ public class GameViewModel implements GameListener {
      * Replaces the stored snapshot with the new game state.
      * The selected tile is cleared when the next player's turn starts.
      *
-     * @param snapshot the new snapshot of the game
+     * @param newSnapshot the new snapshot of the game
      */
     @Override
-    public void onGameChanged(GameSnapshot snapshot) {
-        Objects.requireNonNull(snapshot, "snapshot");
-        if (this.snapshot.get().currentPlayer() != snapshot.currentPlayer()) {
+    public void onGameChanged(GameSnapshot newSnapshot) {
+        Objects.requireNonNull(newSnapshot, "snapshot");
+        if (this.snapshot.get().currentPlayer() != newSnapshot.currentPlayer()) {
             selectedTile.set(null);
         }
-        this.snapshot.set(snapshot);
+        this.snapshot.set(newSnapshot);
     }
 
     /**

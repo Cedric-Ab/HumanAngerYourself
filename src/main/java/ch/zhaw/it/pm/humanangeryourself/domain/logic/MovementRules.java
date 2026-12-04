@@ -55,7 +55,7 @@ public class MovementRules {
     /**
      * Creates a new instance of {@code MovementRules} with the given game board.
      *
-     * @param board  the game board used to determine piece positions and movement
+     * @param board the game board used to determine piece positions and movement
      */
     public MovementRules(Board board) {
         this.board = board;
@@ -74,7 +74,8 @@ public class MovementRules {
      * Simulates a die roll with the modifier's multiplier.
      *
      * @param modifier the modifier applied to the roll
-     * @return a new RollResult with the die roll and effective roll equal to the die roll multiplied by the modifier's factor
+     * @return a new RollResult with the die roll
+     *         and effective roll equal to the die roll multiplied by the modifier's factor
      */
     public RollResult rollDie(RollModifier modifier) {
         return rollDie().applyFactor(modifier.factor());
