@@ -6,6 +6,8 @@ import ch.zhaw.it.pm.humanangeryourself.domain.card.ActionModifier.GambleModifie
 import ch.zhaw.it.pm.humanangeryourself.domain.card.ApplicableCard;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.Card;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
+import ch.zhaw.it.pm.humanangeryourself.domain.game.Turn;
+import ch.zhaw.it.pm.humanangeryourself.domain.logic.GamblingRules;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
 
 import org.jetbrains.annotations.NotNull;
@@ -31,14 +33,17 @@ public class GamblingPhase extends GamePhaseBase {
      */
     @Override
     public @NotNull PhaseOutcome process() {
+        GamblingRules gamblingRules = getGamblingRules();
+        Turn turn = getTurn();
+
         GambleResult result;
-        if (getGame().getTurn().getActionModifier() instanceof GambleModifier modifier) {
-            result = getGame().getGamblingRules().spin(modifier);
+        if (turn.getActionModifier() instanceof GambleModifier modifier) {
+            result = gamblingRules.spin(modifier);
         } else {
-            result = getGame().getGamblingRules().spin();
+            result = gamblingRules.spin();
         }
 
-        getGame().getTurn().setPrimaryActionResult(result);
+        turn.setPrimaryActionResult(result);
 
         GamePhase nextPhase = switch (result) {
             case GambleResult.MoneyResult m -> {

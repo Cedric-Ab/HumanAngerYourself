@@ -4,7 +4,13 @@ import ch.zhaw.it.pm.humanangeryourself.api.action.Action;
 import ch.zhaw.it.pm.humanangeryourself.api.action.InvalidActionException;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.DecisionInfo;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
+import ch.zhaw.it.pm.humanangeryourself.domain.game.Turn;
+import ch.zhaw.it.pm.humanangeryourself.domain.logic.Economy;
+import ch.zhaw.it.pm.humanangeryourself.domain.logic.GamblingRules;
+import ch.zhaw.it.pm.humanangeryourself.domain.logic.MovementRules;
+import ch.zhaw.it.pm.humanangeryourself.domain.model.Board;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
+import ch.zhaw.it.pm.humanangeryourself.domain.model.Tile;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -41,14 +47,74 @@ public abstract class GamePhaseBase implements GamePhase {
         return game;
     }
 
+    // region Convenience methods for subclasses
+
+    /**
+     * Returns the MovementRules instance associated with the game.
+     *
+     * @return the MovementRules instance
+     */
+    protected @NotNull MovementRules getMovementRules() {
+        return getGame().getMovementRules();
+    }
+
+    /**
+     * Returns the GamblingRules instance associated with the game.
+     *
+     * @return the GamblingRules instance
+     */
+    protected GamblingRules getGamblingRules() {
+        return getGame().getGamblingRules();
+    }
+
+    /**
+     * Returns the Economy instance associated with the game.
+     *
+     * @return the Economy instance
+     */
+    protected Economy getEconomy() {
+        return getGame().getEconomy();
+    }
+
+    /**
+     * Returns the Board instance associated with the game.
+     *
+     * @return the Board instance
+     */
+    protected Board getBoard() {
+        return getGame().getBoard();
+    }
+
+    /**
+     * Returns the Tile instance associated with the specified tile ID in the game.
+     *
+     * @param tileId the ID of the tile to retrieve
+     * @return the Tile instance corresponding to the specified tile ID
+     * @see Board#getTileById(int)
+     */
+    protected Tile getTileById(int tileId) {
+        return getBoard().getTileById(tileId);
+    }
+
+    /**
+     * Returns the Turn instance associated with the game.
+     *
+     * @return the Turn instance
+     */
+    protected Turn getTurn() {
+        return getGame().getTurn();
+    }
+
     /**
      * Returns the current player whose turn it is in the game.
      *
      * @return the current player
      */
     protected @NotNull Player getCurrentPlayer() {
-        return getGame().getTurn().getPlayer();
+        return getTurn().getPlayer();
     }
+
+    // endregion
 
     /**
      * Returns the decision information the player must make in this game phase.

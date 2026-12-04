@@ -120,7 +120,7 @@ public class ActionCardPhase extends NonFlowGamePhase {
         }
 
         if (actionCard instanceof ActionModifier modifier) {
-            getGame().getTurn().setActionModifier(modifier);
+            getTurn().setActionModifier(modifier);
             return new PhaseOutcome.Transition(getNextPhase(), executingPlayer, modifier.forcedAction());
         } else {
             return new PhaseOutcome.Transition(getNextPhase());

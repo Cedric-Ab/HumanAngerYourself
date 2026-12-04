@@ -6,6 +6,8 @@ import ch.zhaw.it.pm.humanangeryourself.api.action.MovePiece;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.RollResult;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.ActionModifier.RollModifier;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
+import ch.zhaw.it.pm.humanangeryourself.domain.game.Turn;
+import ch.zhaw.it.pm.humanangeryourself.domain.logic.MovementRules;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Piece;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Tile;
@@ -37,18 +39,20 @@ public class ChooseMovePhase extends GamePhaseBase {
      */
     @Override
     public @NotNull PhaseOutcome process() {
+        MovementRules movementRules = getMovementRules();
+        Turn turn = getTurn();
+
         RollResult rollResult;
-        if (getGame().getTurn().getActionModifier() instanceof RollModifier modifier) {
-            rollResult = getGame().getMovementRules().rollDie(modifier);
-            getGame().getTurn().clearActionModifier();
+        if (turn.getActionModifier() instanceof RollModifier modifier) {
+            rollResult = movementRules.rollDie(modifier);
+            turn.clearActionModifier();
         } else {
-            rollResult = getGame().getMovementRules().rollDie();
+            rollResult = movementRules.rollDie();
         }
 
-        getGame().getTurn().setPrimaryActionResult(rollResult);
+        turn.setPrimaryActionResult(rollResult);
 
-        List<MovePiece> possibleMoves = getGame().getMovementRules()
-                .getPossibleMoves(getCurrentPlayer(), rollResult);
+        List<MovePiece> possibleMoves = movementRules.getPossibleMoves(getCurrentPlayer(), rollResult);
         if (possibleMoves.isEmpty()) {
             return new PhaseOutcome.Transition(new EndOfTurnPhase(getGame()));
         }
@@ -76,21 +80,21 @@ public class ChooseMovePhase extends GamePhaseBase {
             throw new InvalidActionException(action, "Action is not available in this phase.");
         }
 
-        Tile startTile = getGame().getBoard().getTileById(startTileID);
-        Tile endTile = getGame().getBoard().getTileById(targetTileID);
+        Tile startTile = getTileById(startTileID);
+        Tile endTile = getTileById(targetTileID);
 
         Piece piece = player.getPiece(startTile).orElseThrow();
 
         piece.moveTo(endTile);
 
-        List<Piece> piecesToSendBackHome = getGame().getMovementRules().piecesToSendBackHome(piece, player, getGame().getPlayers());
+        List<Piece> piecesToSendBackHome = getMovementRules().piecesToSendBackHome(piece, player, getGame().getPlayers());
         piecesToSendBackHome.forEach(Piece::sendHome);
 
-        if (getGame().getMovementRules().areAllPiecesInFinishArea(getCurrentPlayer())) {
+        if (getMovementRules().areAllPiecesInFinishArea(getCurrentPlayer())) {
             return new PhaseOutcome.Transition(new GameOverPhase(getGame(), getCurrentPlayer()));
         }
 
-        if (!(getGame().getTurn().getPrimaryActionResult() instanceof RollResult rollResult)) {
+        if (!(getTurn().getPrimaryActionResult() instanceof RollResult rollResult)) {
             throw new IllegalStateException("There is no RollResult even though the player just moved");
         }
         if (rollResult.dieRoll() == 6) {
