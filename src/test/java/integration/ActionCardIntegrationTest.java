@@ -4,19 +4,22 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import ch.zhaw.it.pm.humanangeryourself.api.CardType;
 import ch.zhaw.it.pm.humanangeryourself.api.PlayerColor;
 import ch.zhaw.it.pm.humanangeryourself.api.action.Gamble;
 import ch.zhaw.it.pm.humanangeryourself.api.action.PlayCard;
+import ch.zhaw.it.pm.humanangeryourself.api.action.Roll;
 import ch.zhaw.it.pm.humanangeryourself.api.action.TargetPiece;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.GambleResult.CardResult;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.GambleResult.MoneyResult;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.RollResult;
+import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.RollResult;
 import ch.zhaw.it.pm.humanangeryourself.config.GameConfig;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.Card;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.types.MoneyTigerCard;
-import ch.zhaw.it.pm.humanangeryourself.domain.card.types.SpeedBoostCard;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.types.TryAgainCard;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Piece;
 
@@ -94,21 +97,6 @@ public class ActionCardIntegrationTest extends BaseIntegrationTest {
     @DisplayName("Hand Cards")
     class HandCards {
         @Test
-        @DisplayName("Speed Boost doubles next movement")
-        void speedBoost() {
-            giveCurrentPlayerCard(CardType.SPEED_BOOST);
-            setRollDieResult(10, SpeedBoostCard.class);
-
-            playCard(CardType.SPEED_BOOST);
-
-            assertEquals(10, ((RollResult) getSnapshot().primaryActionResult()).dieRoll(),
-                    "Expected Speed Boost to result in a die roll of 10 (the value set by the test rig)");
-
-            assertFalse(getSnapshot().viewerCards().contains(CardType.SPEED_BOOST),
-                    "Expected Speed Boost card to be consumed after use");
-        }
-
-        @Test
         @DisplayName("Try Again guarantees gambling card result")
         void tryAgain() {
             giveCurrentPlayerCard(CardType.TRY_AGAIN);
@@ -126,6 +114,103 @@ public class ActionCardIntegrationTest extends BaseIntegrationTest {
 
             assertFalse(getSnapshot().viewerCards().contains(CardType.TRY_AGAIN),
                     "Expected Try Again card to be consumed after use");
+        }
+
+        @Nested
+        @DisplayName("Speed Boost")
+        class SpeedBoost {
+            @Test
+            @DisplayName("Speed Boost doubles next movement")
+            void speedBoost() {
+                giveCurrentPlayerCard(CardType.SPEED_BOOST);
+                setRollDieResult(5);
+
+                playCard(CardType.SPEED_BOOST);
+
+                assertEquals(new RollResult(5, 10), getSnapshot().primaryActionResult(),
+                        "Expected Speed Boost to double the die roll");
+            }
+
+            @ParameterizedTest
+            @ValueSource(ints = {5, 6})
+            @DisplayName("Get out of home with Speed Boost")
+            void getOutOfHomeWithSpeedBoost(int roll) {
+                giveCurrentPlayerCard(CardType.SPEED_BOOST);
+                setRollDieResult(roll);
+
+                playCard(CardType.SPEED_BOOST);
+
+                assertEquals(new RollResult(roll, roll * 2), getSnapshot().primaryActionResult(),
+                        "Expected Speed Boost to double the die roll");
+                assertFalse(getMoveActions().isEmpty(),
+                        "Expected Speed Boost to allow moving out of home with a die roll of %d*2 (=%d)"
+                                .formatted(roll, roll * 2));
+            }
+
+            @ParameterizedTest
+            @ValueSource(ints = {1, 2, 3, 4})
+            @DisplayName("Cannot get out of home with Speed Boost")
+            void cannotGetOutOfHomeWithSpeedBoost(int roll) {
+                giveCurrentPlayerCard(CardType.SPEED_BOOST);
+                setRollDieResult(roll);
+
+                playCard(CardType.SPEED_BOOST);
+
+                assertEquals(new RollResult(roll, roll * 2), getSnapshot().primaryActionResult(),
+                        "Expected Speed Boost to double the die roll");
+                assertTrue(getMoveActions().isEmpty(),
+                        "Expected Speed Boost to not allow moving out of home with a die roll of %d*2 (=%d)"
+                                .formatted(roll, roll * 2));
+            }
+
+            @Test
+            @DisplayName("Roll again with Speed Boost with Roll 6")
+            void rollAgainWithSpeedBoost6() {
+                setPieceOntoTile(getFirstPiece(), 3);
+                giveCurrentPlayerCard(CardType.SPEED_BOOST);
+                setRollDieResult(6);
+
+                playCard(CardType.SPEED_BOOST);
+
+                submitChecked(getMoveActions().getFirst());
+
+                assertEquals(6, ((RollResult) getSnapshot().primaryActionResult()).dieRoll(),
+                        "Expected Speed Boost to result in a die roll of 6 (the value set by the test rig)");
+                assertTrue(availableActions().contains(new Roll()),
+                        "Expected Speed Boost to allow rolling again with a die roll of 6");
+            }
+
+            @ParameterizedTest
+            @ValueSource(ints = {1, 2, 3, 4, 5})
+            @DisplayName("No Roll again with Speed Boost with non 6 Roll")
+            void noRollAgainWithSpeedBoost3(int roll) {
+                setPieceOntoTile(getFirstPiece(), 3);
+                giveCurrentPlayerCard(CardType.SPEED_BOOST);
+                setRollDieResult(roll);
+
+                playCard(CardType.SPEED_BOOST);
+
+                submitChecked(getMoveActions().getFirst());
+
+                assertEquals(roll, ((RollResult) getSnapshot().primaryActionResult()).dieRoll(),
+                        "Expected Speed Boost to result in a die roll of %d (the value set by the test rig)"
+                                .formatted(roll));
+                assertFalse(availableActions().contains(new Roll()),
+                        "Expected Speed Boost to not allow rolling again with a die roll of %d*2 (=%d)"
+                                .formatted(roll, roll * 2));
+            }
+
+            @Test
+            @DisplayName("Speed Boost is consumed after use")
+            void isConsumedAfterUse() {
+                giveCurrentPlayerCard(CardType.SPEED_BOOST);
+                setRollDieResult(3);
+
+                playCard(CardType.SPEED_BOOST);
+
+                assertFalse(getSnapshot().viewerCards().contains(CardType.SPEED_BOOST),
+                        "Expected Speed Boost card to be consumed after use");
+            }
         }
 
         @Nested

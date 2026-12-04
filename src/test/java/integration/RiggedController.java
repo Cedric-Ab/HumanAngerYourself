@@ -99,18 +99,21 @@ public class RiggedController extends GameController {
         return getSnapshot(PlayerColor.RED);
     }
 
-    public void setRollDieResult(int result) {
+    public void setRollDieResult(PrimaryActionResult.RollResult result) {
         doReturn(result)
                 .when(movementRules).rollDie();
-        doThrow(new IllegalStateException("Movement rules were called with an unexpected modifier"))
-                .when(movementRules).rollDie(any());
     }
 
-    public void setRollDieResult(int result, Class<? extends ActionModifier.RollModifier> modifier) {
-        doReturn(result)
-                .when(movementRules).rollDie(any(modifier));
-        doThrow(new IllegalStateException("Movement rules were called without the expected modifier"))
-                .when(movementRules).rollDie();
+    public void setRollDieResult(int result) {
+        PrimaryActionResult.RollResult rollResult;
+        if (result <= 6) {
+            rollResult = new PrimaryActionResult.RollResult(result);
+        } else {
+            // it is assumed that no special cases are triggered by a die roll of 2
+            rollResult = new PrimaryActionResult.RollResult(2, result);
+        }
+
+        setRollDieResult(rollResult);
     }
 
     public void setGambleResult(PrimaryActionResult.GambleResult result) {

@@ -26,7 +26,6 @@ import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.GambleR
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.GambleResult.MoneyResult;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.RollResult;
 import ch.zhaw.it.pm.humanangeryourself.ui.viewmodel.GameViewModel;
-
 import java.util.Comparator;
 import java.util.Optional;
 
@@ -163,7 +162,8 @@ public class PlayerViewController {
 
     private String describe(PrimaryActionResult result) {
         return switch (result) {
-            case RollResult roll -> "You rolled a " + roll.dieRoll();
+            case RollResult roll when roll.dieRoll() == roll.effectiveRoll() -> "You rolled a " + roll.dieRoll();
+            case RollResult(int die, int effective) -> "You rolled a %d which turned into %d".formatted(die, effective);
             case MoneyResult money when money.amount() > 0 -> "Hurray, you won %,d$".formatted(money.amount());
             case MoneyResult money -> "Oh no, you lost %,d$".formatted(-money.amount());
             case CardResult card -> "You received " + card.cardType();

@@ -58,10 +58,6 @@ public abstract class BaseIntegrationTest {
         controller.setRollDieResult(result);
     }
 
-    protected void setRollDieResult(int result, Class<? extends ActionModifier.RollModifier> modifier) {
-        controller.setRollDieResult(result, modifier);
-    }
-
     protected void setGambleResult(long money) {
         controller.setGambleResult(money);
     }
