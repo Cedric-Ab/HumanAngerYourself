@@ -11,7 +11,7 @@ repositories {
 
 val junitVersion = "5.14.+"
 val mockitoVersion = "5.23.+"
-// Official fix required for loading of mockito agent; see (1) below
+// Official fix required for loading of Mockito agent; see (1) below
 // https://javadoc.io/static/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 val mockitoAgent = configurations.create("mockitoAgent")
 
@@ -28,7 +28,7 @@ dependencies {
     // (1) Add mockito-core to mockitoAgent configuration
     mockitoAgent("org.mockito:mockito-core:${mockitoVersion}") { isTransitive = false }
     // Jackson dependencies
-    testImplementation("com.fasterxml.jackson.core:jackson-databind:2.18.2")
+    testImplementation("com.fasterxml.jackson.core:jackson-databind:2.18.12")
     testImplementation("com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.18.2")
 
     testImplementation("com.fasterxml.jackson.datatype:jackson-datatype-jdk8:2.18.2")

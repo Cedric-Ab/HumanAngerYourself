@@ -9,18 +9,11 @@ import java.util.Optional;
 
 /**
  * A non-player character on the board that sells action cards.
+ *
+ * @param name   Name of the NPC, must not be {@code null}.
+ * @param offers Unmodifiable list of cards this NPC sells and their prices, must not be {@code null}.
  */
-public class Npc {
-    /**
-     * Name of the NPC.
-     */
-    private final String name;
-
-    /**
-     * Cards this NPC sells, with their prices.
-     */
-    private final List<CardOffer> offers;
-
+public record Npc(String name, List<CardOffer> offers) {
     /**
      * Creates a new NPC with the given offers.
      *
@@ -34,32 +27,14 @@ public class Npc {
     }
 
     /**
-     * Returns the cards this NPC sells.
-     *
-     * @return unmodifiable list of offers
-     */
-    public List<CardOffer> getOffers() {
-        return offers;
-    }
-
-    /**
      * Returns the offer of this NPC for the given card type.
      *
      * @param cardType type of the card to look for
      * @return the offer, or an empty Optional if this NPC does not sell the card
      */
     public Optional<CardOffer> findOffer(CardType cardType) {
-        return offers.stream()
+        return offers().stream()
                 .filter(offer -> offer.cardType() == cardType)
                 .findFirst();
-    }
-
-    /**
-     * Returns the name of the NPC.
-     *
-     * @return the NPC's name, never {@code null}
-     */
-    public String getName() {
-        return name;
     }
 }

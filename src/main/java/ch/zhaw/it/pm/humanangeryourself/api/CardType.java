@@ -42,17 +42,16 @@ public enum CardType {
      */
     CHARITY(true, false, false);
 
+    private static final List<CardType> VALUES = List.of(values());
     private final boolean instant;
     private final boolean targeting;
     private final boolean blockable;
 
-    private static final List<CardType> VALUES = List.of(values());
-
     /**
      * Creates a card type with the given properties.
      *
-     * @param isInstant     whether the card takes effect immediately when it is drawn
-     * @param needsTarget   whether the player has to choose a target when playing the card
+     * @param isInstant   whether the card takes effect immediately when it is drawn
+     * @param needsTarget whether the player has to choose a target when playing the card
      * @param isBlockable whether other players can block the card
      */
     CardType(boolean isInstant, boolean needsTarget, boolean isBlockable) {

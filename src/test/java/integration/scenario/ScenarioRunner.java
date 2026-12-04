@@ -1,14 +1,14 @@
 package integration.scenario;
 
-import integration.RiggedController;
-import integration.scenario.data.Scenario;
-import integration.scenario.data.ScenarioStep;
-import integration.scenario.data.StepInput;
-
 import ch.zhaw.it.pm.humanangeryourself.api.PlayerColor;
 import ch.zhaw.it.pm.humanangeryourself.api.action.Action;
 import ch.zhaw.it.pm.humanangeryourself.api.action.EndTurn;
 import ch.zhaw.it.pm.humanangeryourself.api.action.Gamble;
+
+import integration.RiggedController;
+import integration.scenario.data.Scenario;
+import integration.scenario.data.ScenarioStep;
+import integration.scenario.data.StepInput;
 
 public class ScenarioRunner {
 

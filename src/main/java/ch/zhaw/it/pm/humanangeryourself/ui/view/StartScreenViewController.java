@@ -1,12 +1,12 @@
 package ch.zhaw.it.pm.humanangeryourself.ui.view;
 
-import ch.zhaw.it.pm.humanangeryourself.api.PlayerColor;
-import ch.zhaw.it.pm.humanangeryourself.api.PlayerSetup;
-
 import javafx.event.Event;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.TextField;
+
+import ch.zhaw.it.pm.humanangeryourself.api.PlayerColor;
+import ch.zhaw.it.pm.humanangeryourself.api.PlayerSetup;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -25,6 +25,9 @@ public class StartScreenViewController {
     /** Style class of a name field that has to be filled in. */
     private static final String INVALID_STYLE = "invalid";
 
+    /** Name field of every color, in the order the fields are shown. */
+    private final Map<PlayerColor, TextField> nameFields = new LinkedHashMap<>();
+
     @FXML
     private TextField redPlayerField;
     @FXML
@@ -33,9 +36,6 @@ public class StartScreenViewController {
     private TextField bluePlayerField;
     @FXML
     private TextField greenPlayerField;
-
-    /** Name field of every color, in the order the fields are shown. */
-    private final Map<PlayerColor, TextField> nameFields = new LinkedHashMap<>();
 
     /** Called with the entered players when the game is started. */
     private Consumer<List<PlayerSetup>> onGameStart;

@@ -1,5 +1,6 @@
 package ch.zhaw.it.pm.humanangeryourself.domain.card;
 
+import ch.zhaw.it.pm.humanangeryourself.api.CardType;
 import ch.zhaw.it.pm.humanangeryourself.api.action.Action;
 import ch.zhaw.it.pm.humanangeryourself.api.action.Gamble;
 import ch.zhaw.it.pm.humanangeryourself.api.action.Roll;
@@ -11,6 +12,9 @@ import ch.zhaw.it.pm.humanangeryourself.config.GamblingConfig;
  * for example by changing the gambling odds or the values of a roll.
  */
 public sealed interface ActionModifier extends Card {
+    @Override
+    CardType type();
+
     /**
      * Returns the action that is forced to be executed next by this modifier.
      *

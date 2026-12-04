@@ -1,12 +1,13 @@
 package ch.zhaw.it.pm.humanangeryourself.domain.logic;
 
+import org.junit.jupiter.api.Test;
+
 import ch.zhaw.it.pm.humanangeryourself.api.CardType;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.GambleResult;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.GambleResult.CardResult;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.GambleResult.MoneyResult;
 import ch.zhaw.it.pm.humanangeryourself.config.GamblingConfig;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.ActionModifier.GambleModifier;
-import org.junit.jupiter.api.Test;
 
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -47,8 +48,8 @@ class GamblingRulesTest {
 
         for (int i = 0; i < 1000; i++) {
             GambleResult result = rules.spin();
-            won |= result instanceof MoneyResult money && money.amount() > 0;
-            lost |= result instanceof MoneyResult money && money.amount() < 0;
+            won |= result instanceof MoneyResult(long amount) && amount > 0;
+            lost |= result instanceof MoneyResult(long amount) && amount < 0;
             drewCard |= result instanceof CardResult;
         }
 
