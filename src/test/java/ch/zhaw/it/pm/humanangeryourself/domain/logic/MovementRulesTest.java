@@ -8,6 +8,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import ch.zhaw.it.pm.humanangeryourself.api.PlayerColor;
 import ch.zhaw.it.pm.humanangeryourself.api.action.MovePiece;
+import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Board;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Piece;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
@@ -51,7 +52,10 @@ class MovementRulesTest {
         Piece piece = new Piece(0, board.getHomeTiles(color).getFirst());
         piece.moveTo(board.getTileById(tileId));
         Player player = new Player("Test", color, money, List.of(piece));
-        return rules.getPossibleMoves(player, roll);
+        PrimaryActionResult.RollResult rollResult =
+                roll <= 6 ? new PrimaryActionResult.RollResult(roll) :
+                        new PrimaryActionResult.RollResult(3, roll);
+        return rules.getPossibleMoves(player, rollResult);
     }
 
     /**
@@ -59,9 +63,13 @@ class MovementRulesTest {
      */
     @Test
     void rollsOneToSix() {
-        Set<Integer> rolls = Stream.generate(rules::rollDie).limit(1000).collect(Collectors.toSet());
+        Set<PrimaryActionResult.RollResult> rolls = Stream.generate(rules::rollDie)
+                .limit(1000)
+                .collect(Collectors.toSet());
 
-        assertEquals(Set.of(1, 2, 3, 4, 5, 6), rolls);
+        for (int i = 1; i <= 6; i++) {
+            assertTrue(rolls.contains(new PrimaryActionResult.RollResult(i)));
+        }
     }
 
     /**
