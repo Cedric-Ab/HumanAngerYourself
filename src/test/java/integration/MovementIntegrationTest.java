@@ -15,6 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+@SuppressWarnings("SameParameterValue")
 @DisplayName("Movement Integration Tests")
 public class MovementIntegrationTest extends BaseIntegrationTest {
 

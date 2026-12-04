@@ -192,7 +192,7 @@ class GameTest {
      */
     @Test
     void rejectsTooFewPlayers() {
-        assertThrows(IllegalArgumentException.class, () -> gameWith());
+        assertThrows(IllegalArgumentException.class, this::gameWith);
         assertThrows(IllegalArgumentException.class, () -> gameWith(red));
     }
 

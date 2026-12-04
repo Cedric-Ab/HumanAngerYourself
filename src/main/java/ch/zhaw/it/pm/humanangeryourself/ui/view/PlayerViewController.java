@@ -220,6 +220,7 @@ public class PlayerViewController {
         }
     }
 
+    @SuppressWarnings("OptionalUsedAsFieldOrParameterType")
     private void bindButton(Button button, Optional<? extends Action> action) {
         button.setDisable(action.isEmpty());
         button.setOnAction(event -> action.ifPresent(viewModel::submit));
@@ -227,8 +228,8 @@ public class PlayerViewController {
 
     private Optional<BuyProperty> findPropertyAction(GameSnapshot snapshot, PropertySize size) {
         return snapshot.decision().availableActions().stream()
-                .filter(action -> action instanceof BuyProperty buyProperty
-                        && buyProperty.size() == size && isSelected(buyProperty.tile()))
+                .filter(action -> action instanceof BuyProperty(int tile, PropertySize size1)
+                        && size1 == size && isSelected(tile))
                 .map(BuyProperty.class::cast)
                 .findFirst();
     }
