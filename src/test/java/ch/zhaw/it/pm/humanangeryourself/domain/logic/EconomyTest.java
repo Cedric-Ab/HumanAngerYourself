@@ -32,6 +32,7 @@ import ch.zhaw.it.pm.humanangeryourself.domain.model.TileType;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -42,12 +43,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.mock;
 
 @SuppressWarnings({"unused", "UnusedReturnValue"})
 class EconomyTest {
     private GameConfig config;
-    private BankruptcyConfig bankruptcyConfig;
     private Economy economy;
     private Board board;
     private Player player;
@@ -55,9 +54,8 @@ class EconomyTest {
 
     @BeforeEach
     void setUp() {
-        bankruptcyConfig = mock(BankruptcyConfig.class);
         config = new GameConfig(1_000, 100, 2,
-                GamblingConfig.defaults(), CardConfig.defaults(), bankruptcyConfig,
+                GamblingConfig.defaults(), CardConfig.defaults(), BankruptcyConfig.defaults(),
                 Map.of(
                         PropertySize.SMALL, new PropertySizeConfiguration(100, 10),
                         PropertySize.MEDIUM, new PropertySizeConfiguration(200, 20),
@@ -529,14 +527,20 @@ class EconomyTest {
 
     @Nested
     class Bankrupt {
+        private void configureBankruptcy(BankruptcyConfig bankruptcy) {
+            economy = new Economy(config.withBankruptcyConfig(bankruptcy));
+        }
+
         @BeforeEach
         void setUp() {
+            configureBankruptcy(new BankruptcyConfig(Optional.empty(), true, true, 3, Set.of(TileType.SAFE)));
             getTileById(1).setProperty(new Property(player, PropertySize.SMALL));
             getTileById(16).setProperty(new Property(player, PropertySize.LARGE));
             getTileById(2).setProperty(new Property(otherPlayer, PropertySize.MEDIUM));
             movePiece(0, 1);
             movePiece(1, 16);
             movePiece(2, 31);
+            movePiece(3, 5);
             movePiece(otherPlayer, 0, 21);
         }
 
@@ -547,7 +551,9 @@ class EconomyTest {
 
             economy.bankrupt(board, player);
 
-            player.getPieces().forEach(piece -> assertSame(piece.getHomeTile(), piece.getCurrentTile()));
+            player.getPieces().stream().limit(3)
+                    .forEach(piece -> assertSame(piece.getHomeTile(), piece.getCurrentTile()));
+            assertSame(getTileById(5), getPiece(3).getCurrentTile());
         }
 
         @ParameterizedTest
@@ -604,6 +610,68 @@ class EconomyTest {
             economy.bankrupt(board, player);
 
             assertSame(otherProperty, otherPropertyTile.getProperty().orElseThrow());
+        }
+
+        @Test
+        void bankruptUsesConfiguredBalance() {
+            configureBankruptcy(new BankruptcyConfig(Optional.of(250L), true, true, 0, Set.of()));
+            setMoney(-300);
+
+            economy.bankrupt(board, player);
+
+            assertEquals(250, getMoney());
+        }
+
+        @ParameterizedTest
+        @ValueSource(booleans = {true, false})
+        void bankruptClearsCardsOnlyWhenConfigured(boolean clearCards) {
+            configureBankruptcy(new BankruptcyConfig(Optional.empty(), clearCards, true, 0, Set.of()));
+            Card card = Card.fromType(CardType.TRY_AGAIN);
+            Card otherCard = Card.fromType(CardType.SWITCH);
+            player.addCard(card);
+            otherPlayer.addCard(otherCard);
+
+            economy.bankrupt(board, player);
+
+            assertEquals(clearCards ? List.of() : List.of(card), getCards());
+            assertEquals(List.of(otherCard), getCards(otherPlayer));
+        }
+
+        @Test
+        void bankruptKeepsPropertiesWhenConfigured() {
+            configureBankruptcy(new BankruptcyConfig(Optional.empty(), true, false, 0, Set.of()));
+            Property first = getTileById(1).getProperty().orElseThrow();
+            Property second = getTileById(16).getProperty().orElseThrow();
+
+            economy.bankrupt(board, player);
+
+            assertSame(first, getTileById(1).getProperty().orElseThrow());
+            assertSame(second, getTileById(16).getProperty().orElseThrow());
+        }
+
+        @ParameterizedTest
+        @CsvSource({"0, 0", "1, 1", "2, 2", "3, 3", "4, 4", "10, 4"})
+        void bankruptResetsAtMostConfiguredNumberOfPieces(int limit, int expected) {
+            configureBankruptcy(new BankruptcyConfig(Optional.empty(), true, true, limit, Set.of()));
+
+            economy.bankrupt(board, player);
+
+            assertEquals(expected, player.getPieces().stream()
+                    .filter(piece -> piece.getCurrentTile() == piece.getHomeTile()).count());
+        }
+
+        @ParameterizedTest
+        @ValueSource(booleans = {true, false})
+        void bankruptRespectsExcludedTileTypes(boolean excludeSafe) {
+            configureBankruptcy(new BankruptcyConfig(Optional.empty(), true, true, 4,
+                    excludeSafe ? Set.of(TileType.SAFE) : Set.of()));
+
+            economy.bankrupt(board, player);
+
+            assertSame(getPiece(0).getHomeTile(), getPiece(0).getCurrentTile());
+            assertSame(getPiece(1).getHomeTile(), getPiece(1).getCurrentTile());
+            assertSame(getPiece(2).getHomeTile(), getPiece(2).getCurrentTile());
+            assertSame(excludeSafe ? getTileById(5) : getPiece(3).getHomeTile(), getPiece(3).getCurrentTile());
         }
     }
 }
