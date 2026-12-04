@@ -14,6 +14,7 @@ import java.util.Objects;
  * @param maxPropertiesPerQuarter maximum number of properties per board quarter
  * @param gambling                gambling settings
  * @param cards                   ActionCard settings
+ * @param bankruptcy              bankruptcy settings
  * @param propertyPrices          purchase price and rent for each size of property
  * @param npcs                    NPC shops on the board
  */
@@ -23,6 +24,7 @@ public record GameConfig(
         int maxPropertiesPerQuarter,
         GamblingConfig gambling,
         CardConfig cards,
+        BankruptcyConfig bankruptcy,
         Map<PropertySize, PropertySizeConfiguration> propertyPrices,
         List<NpcConfig> npcs
 ) {
@@ -55,6 +57,7 @@ public record GameConfig(
                 PropertySize.LARGE, new PropertySizeConfiguration(300_000, 100_000));
 
         return new GameConfig(100_000, 200_000, 5,
-                GamblingConfig.defaults(), CardConfig.defaults(), propertyPrices, NpcConfig.defaults());
+                GamblingConfig.defaults(), CardConfig.defaults(), BankruptcyConfig.defaults(),
+                propertyPrices, NpcConfig.defaults());
     }
 }
