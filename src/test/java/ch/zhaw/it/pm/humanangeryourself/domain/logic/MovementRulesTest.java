@@ -49,7 +49,7 @@ class MovementRulesTest {
      * Like {@link #movesFor(PlayerColor, int, int)}, but for a player with the given amount of money.
      */
     private List<MovePiece> movesFor(PlayerColor color, int tileId, int roll, long money) {
-        Piece piece = new Piece(0, board.getHomeTiles(color).getFirst());
+        Piece piece = new Piece(board.getHomeTiles(color).getFirst());
         piece.moveTo(board.getTileById(tileId));
         Player player = new Player("Test", color, money, List.of(piece));
         PrimaryActionResult.RollResult rollResult =
@@ -181,8 +181,8 @@ class MovementRulesTest {
     @Test
     void allPiecesMustBeInFinish() {
         Tile finish = board.getTileById(100);
-        Piece first = new Piece(0, board.getTileById(101));
-        Piece second = new Piece(1, board.getTileById(102));
+        Piece first = new Piece(board.getTileById(101));
+        Piece second = new Piece(board.getTileById(102));
         Player player = new Player("Test", PlayerColor.RED, 0, List.of(first, second));
         assertFalse(rules.areAllPiecesInFinishArea(player));
 
@@ -301,8 +301,8 @@ class MovementRulesTest {
      */
     @Test
     void safeTileSendsNobodyHome() {
-        Piece moved = new Piece(0, board.getTileById(101));
-        Piece other = new Piece(1, board.getTileById(301));
+        Piece moved = new Piece(board.getTileById(101));
+        Piece other = new Piece(board.getTileById(301));
         List.of(moved, other).forEach(piece -> piece.moveTo(board.getTileById(5)));
         Player mover = new Player("Mover", PlayerColor.RED, 0, List.of(moved));
         Player opponent = new Player("Opponent", PlayerColor.BLUE, 0, List.of(other));
@@ -315,9 +315,9 @@ class MovementRulesTest {
      */
     @Test
     void sendsOnlyOpponentsHome() {
-        Piece moved = new Piece(0, board.getTileById(101));
-        Piece own = new Piece(1, board.getTileById(102));
-        Piece other = new Piece(2, board.getTileById(301));
+        Piece moved = new Piece(board.getTileById(101));
+        Piece own = new Piece(board.getTileById(102));
+        Piece other = new Piece(board.getTileById(301));
         List.of(moved, own, other).forEach(piece -> piece.moveTo(board.getTileById(7)));
         Player mover = new Player("Mover", PlayerColor.RED, 0, List.of(moved, own));
         Player opponent = new Player("Opponent", PlayerColor.BLUE, 0, List.of(other));

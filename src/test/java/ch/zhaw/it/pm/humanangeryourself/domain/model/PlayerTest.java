@@ -168,7 +168,7 @@ class PlayerTest {
     void findsPieceOnTile() {
         Tile home = new Tile(101, TileType.HOME, 0, null);
         Tile track = new Tile(11, TileType.TRACK, 0, null);
-        Piece piece = new Piece(0, home);
+        Piece piece = new Piece(home);
         Player withPiece = new Player("Bob", PlayerColor.BLUE, 0, List.of(piece));
 
         assertTrue(withPiece.getPiece(track).isEmpty());
@@ -182,9 +182,9 @@ class PlayerTest {
     @Test
     void findsAllPiecesOnTile() {
         Tile track = new Tile(11, TileType.TRACK, 0, null);
-        Piece first = new Piece(0, new Tile(101, TileType.HOME, 0, null));
-        Piece second = new Piece(1, new Tile(102, TileType.HOME, 0, null));
-        Piece atHome = new Piece(2, new Tile(103, TileType.HOME, 0, null));
+        Piece first = new Piece(new Tile(101, TileType.HOME, 0, null));
+        Piece second = new Piece(new Tile(102, TileType.HOME, 0, null));
+        Piece atHome = new Piece(new Tile(103, TileType.HOME, 0, null));
         first.moveTo(track);
         second.moveTo(track);
         Player withPieces = new Player("Bob", PlayerColor.BLUE, 0, List.of(first, second, atHome));

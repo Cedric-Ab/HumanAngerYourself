@@ -17,7 +17,7 @@ class PieceTest {
 
     @BeforeEach
     void setUp() {
-        piece = new Piece(0, home);
+        piece = new Piece(home);
     }
 
     /**
@@ -65,6 +65,6 @@ class PieceTest {
      */
     @Test
     void homeTileIsRequired() {
-        assertThrows(NullPointerException.class, () -> new Piece(0, null));
+        assertThrows(NullPointerException.class, () -> new Piece(null));
     }
 }
