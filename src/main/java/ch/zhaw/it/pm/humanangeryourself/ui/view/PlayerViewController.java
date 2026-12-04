@@ -1,5 +1,12 @@
 package ch.zhaw.it.pm.humanangeryourself.ui.view;
 
+import javafx.fxml.FXML;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.input.KeyEvent;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.VBox;
+
 import ch.zhaw.it.pm.humanangeryourself.api.CardType;
 import ch.zhaw.it.pm.humanangeryourself.api.PlayerColor;
 import ch.zhaw.it.pm.humanangeryourself.api.PropertySize;
@@ -21,11 +28,7 @@ import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.GambleR
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.RollResult;
 import ch.zhaw.it.pm.humanangeryourself.ui.viewmodel.GameViewModel;
 
-import javafx.fxml.FXML;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.VBox;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.Comparator;
 import java.util.Optional;
@@ -44,6 +47,8 @@ import java.util.Optional;
 public class PlayerViewController {
     private static final String CHOOSE_ACTION_MESSAGE = "Choose an available action.";
 
+    @FXML
+    private VBox root;
     @FXML
     private Label turnLabel;
     @FXML
@@ -67,6 +72,48 @@ public class PlayerViewController {
      * Creates the controller. Called by the FXML loader.
      */
     public PlayerViewController() {
+    }
+
+    @FXML
+    public void initialize() {
+        addOnKeyPressed("G", () -> gambleButton.fire());
+        addOnKeyPressed("R", () -> rollButton.fire());
+        addOnKeyPressed("F", () -> endTurnButton.fire());
+        addOnKeyPressed("B", () -> offersBox.requestFocus());
+        addOnKeyPressed("S", fireBuyProperty("SMALL"));
+        addOnKeyPressed("M", fireBuyProperty("MEDIUM"));
+        addOnKeyPressed("L", fireBuyProperty("LARGE"));
+        root.addEventHandler(KeyEvent.KEY_PRESSED, event -> {
+            if (event.getCode().isDigitKey() && offersBox.isFocused()) {
+                int index = Integer.parseInt(event.getText()) - 1;
+                if (index >= 0 && index < offersBox.getChildren().size()) {
+                    ((Button) offersBox.getChildren().get(index)).fire();
+                }
+                event.consume();
+            }
+        });
+    }
+
+    private void addOnKeyPressed(String key, Runnable action) {
+        root.addEventHandler(KeyEvent.KEY_PRESSED, event -> {
+            if (event.getCode().getChar().matches(key)) {
+                action.run();
+                event.consume();
+            }
+        });
+    }
+
+    private @NotNull Runnable fireBuyProperty(String size) {
+        return () -> {
+            if (offersBox.isFocused()) {
+                offersBox.getChildren().stream()
+                        .filter(Button.class::isInstance)
+                        .map(Button.class::cast)
+                        .filter(button -> button.getText().contains(size))
+                        .findFirst()
+                        .ifPresent(Button::fire);
+            }
+        };
     }
 
     /**
@@ -93,6 +140,10 @@ public class PlayerViewController {
         bindButton(rollButton, findAction(snapshot, Roll.class));
         bindButton(gambleButton, findAction(snapshot, Gamble.class));
         bindButton(endTurnButton, findAction(snapshot, EndTurn.class));
+
+        if (!rollButton.isDisabled()) {
+            rollButton.requestFocus();
+        }
 
         renderCards(snapshot);
         renderOffers(snapshot);
