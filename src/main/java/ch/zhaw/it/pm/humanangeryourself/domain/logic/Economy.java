@@ -14,11 +14,14 @@ import ch.zhaw.it.pm.humanangeryourself.domain.model.Piece;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Property;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Tile;
+import ch.zhaw.it.pm.humanangeryourself.domain.model.TileType;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Random;
 import java.util.stream.Stream;
 
 /**
@@ -65,22 +68,36 @@ public class Economy {
      * @param player the player who goes bankrupt
      */
     public void bankrupt(Board board, Player player) {
-        player.getPieces().forEach(Piece::sendHome);
+        sendPlayersPiecesBackHome(player);
+        resetBalance(player);
 
-        player.resetBalanceToZero();
-        player.changeBalanceBy(config.startMoney());
-
-        player.clearCards();
-
-        removePlayersProperties(player, board);
+        if (config.bankruptcy().clearCards()) {
+            player.clearCards();
+        }
+        if (config.bankruptcy().clearProperties()) {
+            removePlayersProperties(player, board);
+        }
     }
 
-    /**
-     * Removes all properties owned by the given player from the board.
-     *
-     * @param player the player whose properties should be removed
-     * @param board  the board the player is playing on
-     */
+    private void sendPlayersPiecesBackHome(Player player) {
+        List<Piece> piecesToSendBackHome = new ArrayList<>(
+                player.getPieces().stream()
+                        .filter(piece -> piece.getCurrentTile().getType() != TileType.HOME)
+                        .filter(piece -> config.bankruptcy().isTileTypeResettable(piece.getCurrentTile().getType()))
+                        .toList()
+        );
+        for (int i = 0; i < config.bankruptcy().numPiecesToSendBackHome() && !piecesToSendBackHome.isEmpty(); i++) {
+            int index = new Random().nextInt(piecesToSendBackHome.size());
+            piecesToSendBackHome.get(index).sendHome();
+            piecesToSendBackHome.remove(index);
+        }
+    }
+
+    private void resetBalance(Player player) {
+        player.resetBalanceToZero();
+        player.changeBalanceBy(config.bankruptcy().getResetMoneyToOrDefault(config.startMoney()));
+    }
+
     private void removePlayersProperties(Player player, Board board) {
         board.getTiles().stream()
                 .filter(tile -> tile.getProperty().isPresent())
