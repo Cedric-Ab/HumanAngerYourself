@@ -3,7 +3,7 @@ package ch.zhaw.it.pm.humanangeryourself.domain.model;
 import ch.zhaw.it.pm.humanangeryourself.api.PlayerColor;
 import ch.zhaw.it.pm.humanangeryourself.api.PropertySize;
 import ch.zhaw.it.pm.humanangeryourself.config.GameConfig;
-import ch.zhaw.it.pm.humanangeryourself.config.PropertyPrice;
+import ch.zhaw.it.pm.humanangeryourself.config.PropertySizeConfiguration;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -24,7 +24,7 @@ class PropertyTest {
     /**
      * Creates a game configuration with the given property prices.
      */
-    private static GameConfig configWith(Map<PropertySize, PropertyPrice> prices) {
+    private static GameConfig configWith(Map<PropertySize, PropertySizeConfiguration> prices) {
         GameConfig defaults = GameConfig.defaults();
         return new GameConfig(defaults.startMoney(), defaults.debtLimit(), defaults.maxHandSize(),
                 defaults.maxPropertiesPerQuarter(), defaults.gambling(), defaults.cards(), prices, List.of());
@@ -41,9 +41,9 @@ class PropertyTest {
     })
     void priceAndRentBySize(PropertySize size, long price, long rent) {
         GameConfig config = configWith(Map.of(
-                PropertySize.SMALL, new PropertyPrice(100, 10),
-                PropertySize.MEDIUM, new PropertyPrice(200, 20),
-                PropertySize.LARGE, new PropertyPrice(500, 50)));
+                PropertySize.SMALL, new PropertySizeConfiguration(100, 10),
+                PropertySize.MEDIUM, new PropertySizeConfiguration(200, 20),
+                PropertySize.LARGE, new PropertySizeConfiguration(500, 50)));
         Property property = new Property(alice, size);
 
         assertEquals(price, property.getPrice(config));
@@ -55,7 +55,7 @@ class PropertyTest {
      */
     @Test
     void missingPriceFails() {
-        GameConfig config = configWith(Map.of(PropertySize.SMALL, new PropertyPrice(1, 1)));
+        GameConfig config = configWith(Map.of(PropertySize.SMALL, new PropertySizeConfiguration(1, 1)));
         Property property = new Property(alice, PropertySize.LARGE);
 
         assertThrows(IllegalStateException.class, () -> property.getPrice(config));

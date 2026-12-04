@@ -7,7 +7,7 @@ import ch.zhaw.it.pm.humanangeryourself.api.action.BuyProperty;
 import ch.zhaw.it.pm.humanangeryourself.api.action.InvalidActionException;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.CardOffer;
 import ch.zhaw.it.pm.humanangeryourself.config.GameConfig;
-import ch.zhaw.it.pm.humanangeryourself.config.PropertyPrice;
+import ch.zhaw.it.pm.humanangeryourself.config.PropertySizeConfiguration;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.Card;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Board;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Piece;
@@ -190,7 +190,7 @@ public class Economy {
      */
     public List<BuyProperty> getBuyableProperties(Player player, Board board) {
         long budget = player.getMoney();
-        Map<PropertySize, PropertyPrice> propertyPrices = config.propertyPrices();
+        Map<PropertySize, PropertySizeConfiguration> propertyPrices = config.propertyPrices();
 
         if (budget < propertyPrices.get(PropertySize.SMALL).price()) {
             // the player can afford nothing

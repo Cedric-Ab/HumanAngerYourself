@@ -17,7 +17,7 @@ import ch.zhaw.it.pm.humanangeryourself.api.action.BuyCard;
 import ch.zhaw.it.pm.humanangeryourself.api.action.BuyProperty;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.CardOffer;
 import ch.zhaw.it.pm.humanangeryourself.config.GameConfig;
-import ch.zhaw.it.pm.humanangeryourself.config.PropertyPrice;
+import ch.zhaw.it.pm.humanangeryourself.config.PropertySizeConfiguration;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.Card;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Board;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Npc;
@@ -52,9 +52,9 @@ class EconomyTest {
     void setUp() {
         GameConfig defaults = GameConfig.defaults();
         config = new GameConfig(1_000, 100, 10, 2, defaults.gambling(), defaults.cards(), Map.of(
-                PropertySize.SMALL, new PropertyPrice(100, 10),
-                PropertySize.MEDIUM, new PropertyPrice(200, 20),
-                PropertySize.LARGE, new PropertyPrice(500, 50)), List.of());
+                PropertySize.SMALL, new PropertySizeConfiguration(100, 10),
+                PropertySize.MEDIUM, new PropertySizeConfiguration(200, 20),
+                PropertySize.LARGE, new PropertySizeConfiguration(500, 50)), List.of());
         economy = new Economy(config);
         board = new Board(Map.of());
         player = createPlayer(PlayerColor.RED, 1_000);

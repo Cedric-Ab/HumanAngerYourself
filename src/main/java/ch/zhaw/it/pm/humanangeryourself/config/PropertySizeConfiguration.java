@@ -6,16 +6,15 @@ package ch.zhaw.it.pm.humanangeryourself.config;
  * @param price cost to buy the property
  * @param rent  amount another player pays when landing on the property
  */
-public record PropertyPrice(long price, long rent) {
-
+public record PropertySizeConfiguration(long price, long rent) {
     /**
      * Validates the values.
      *
      * @throws IllegalArgumentException if a value is negative
      */
-    public PropertyPrice {
+    public PropertySizeConfiguration {
         if (price < 0 || rent < 0) {
-            throw new IllegalArgumentException("Invalid PropertyPrice");
+            throw new IllegalArgumentException("Invalid " + this.getClass().getSimpleName());
         }
     }
 }

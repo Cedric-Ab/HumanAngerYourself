@@ -25,7 +25,7 @@ public record GameConfig(
         int maxPropertiesPerQuarter,
         GamblingConfig gambling,
         CardConfig cards,
-        Map<PropertySize, PropertyPrice> propertyPrices,
+        Map<PropertySize, PropertySizeConfiguration> propertyPrices,
         List<NpcConfig> npcs
 ) {
     /**
@@ -51,10 +51,10 @@ public record GameConfig(
      * @return a new {@code GameConfig} with default values.
      */
     public static GameConfig defaults() {
-        Map<PropertySize, PropertyPrice> propertyPrices = Map.of(
-                PropertySize.SMALL, new PropertyPrice(100_000, 3_000),
-                PropertySize.MEDIUM, new PropertyPrice(200_000, 7_000),
-                PropertySize.LARGE, new PropertyPrice(500_000, 20_000));
+        Map<PropertySize, PropertySizeConfiguration> propertyPrices = Map.of(
+                PropertySize.SMALL, new PropertySizeConfiguration(100_000, 3_000),
+                PropertySize.MEDIUM, new PropertySizeConfiguration(200_000, 7_000),
+                PropertySize.LARGE, new PropertySizeConfiguration(500_000, 20_000));
 
         return new GameConfig(100_000, 50_000, 10, 5,
                 GamblingConfig.defaults(), CardConfig.defaults(), propertyPrices, NpcConfig.defaults());
