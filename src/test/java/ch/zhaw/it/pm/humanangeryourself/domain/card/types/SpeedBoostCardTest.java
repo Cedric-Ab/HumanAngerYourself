@@ -1,11 +1,9 @@
 package ch.zhaw.it.pm.humanangeryourself.domain.card.types;
 
-import ch.zhaw.it.pm.humanangeryourself.api.CardType;
-import ch.zhaw.it.pm.humanangeryourself.api.action.Roll;
-
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
+import ch.zhaw.it.pm.humanangeryourself.api.CardType;
+import ch.zhaw.it.pm.humanangeryourself.api.action.Roll;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -26,12 +24,11 @@ class SpeedBoostCardTest {
     }
 
     /**
-     * Every number of the die is doubled, so only even numbers from 2 to 12 can come up.
+     * Every number of the die is doubled.
      */
     @Test
     void doublesEveryNumberOfTheDie() {
         assertEquals(2, card.factor());
-        assertEquals(List.of(2, 4, 6, 8, 10, 12), card.possibleValues());
     }
 
     /**

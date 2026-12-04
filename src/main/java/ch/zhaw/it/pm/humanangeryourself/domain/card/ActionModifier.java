@@ -6,9 +6,6 @@ import ch.zhaw.it.pm.humanangeryourself.api.action.Roll;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.GambleResult;
 import ch.zhaw.it.pm.humanangeryourself.config.GamblingConfig;
 
-import java.util.List;
-import java.util.stream.Stream;
-
 /**
  * A card that forces the player's next action and modifies how it is carried out,
  * for example by changing the gambling odds or the values of a roll.
@@ -56,17 +53,6 @@ public sealed interface ActionModifier extends Card {
         @Override
         default Action forcedAction() {
             return new Roll();
-        }
-
-        /**
-         * Returns the possible values that can be rolled with this modifier.
-         *
-         * @return the possible values that can be rolled with this modifier
-         */
-        default List<Integer> possibleValues() {
-            return Stream.of(1, 2, 3, 4, 5, 6)
-                    .map(i -> i * factor())
-                    .toList();
         }
 
         /**
