@@ -56,7 +56,7 @@ public record GameConfig(
                 PropertySize.MEDIUM, new PropertySizeConfiguration(100_000, 25_000),
                 PropertySize.LARGE, new PropertySizeConfiguration(300_000, 100_000));
 
-        return new GameConfig(100_000, 50_000, 10, 5,
+        return new GameConfig(100_000, 200_000, 10, 5,
                 GamblingConfig.defaults(), CardConfig.defaults(), propertyPrices, NpcConfig.defaults());
     }
 }
