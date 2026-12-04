@@ -112,12 +112,12 @@ public record Expectations(
 
         public void verify(PrimaryActionResult actual) {
             switch (actual) {
-                case PrimaryActionResult.RollResult(int actualRoll) -> {
+                case PrimaryActionResult.RollResult rollResult -> {
                     if (dieRoll.isEmpty()) {
                         fail("Expected a gamble result but got a roll result");
                     }
 
-                    assertEquals(dieRoll.get(), actualRoll);
+                    assertEquals(dieRoll.get(), rollResult.effectiveRoll());
                 }
 
                 case PrimaryActionResult.GambleResult.MoneyResult(long actualAmount) -> {
