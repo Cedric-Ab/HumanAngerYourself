@@ -17,6 +17,29 @@ import java.util.Optional;
 public class DoubleItCard implements ApplicableCard, HasPreconditions {
 
     /**
+     * Returns the player after the given one in turn order, wrapping around at the end of the list.
+     *
+     * @param game   the game the players belong to
+     * @param player the player whose successor is looked up
+     * @return the next player in turn order
+     */
+    private static Player nextPlayer(Game game, Player player) {
+        List<Player> players = game.getPlayers();
+        int nextPlayerIndex = (players.indexOf(player) + 1) % players.size();
+        return players.get(nextPlayerIndex);
+    }
+
+    /**
+     * Returns the type of this card.
+     *
+     * @return {@link CardType#DOUBLE_IT}
+     */
+    @Override
+    public CardType type() {
+        return CardType.DOUBLE_IT;
+    }
+
+    /**
      * Doubles the player's debt, adds it to the balance of the next player in turn
      * order (wrapping around at the end of the player list), and resets the
      * playing player's balance to zero.
@@ -34,16 +57,6 @@ public class DoubleItCard implements ApplicableCard, HasPreconditions {
     }
 
     /**
-     * Returns the type of this card.
-     *
-     * @return {@link CardType#DOUBLE_IT}
-     */
-    @Override
-    public CardType type() {
-        return CardType.DOUBLE_IT;
-    }
-
-    /**
      * Returns the player who receives the debt and may therefore block the card.
      *
      * @param game   the game in which the card is played
@@ -53,19 +66,6 @@ public class DoubleItCard implements ApplicableCard, HasPreconditions {
     @Override
     public Optional<Player> getDefender(Game game, Player player) {
         return Optional.of(nextPlayer(game, player));
-    }
-
-    /**
-     * Returns the player after the given one in turn order, wrapping around at the end of the list.
-     *
-     * @param game   the game the players belong to
-     * @param player the player whose successor is looked up
-     * @return the next player in turn order
-     */
-    private static Player nextPlayer(Game game, Player player) {
-        List<Player> players = game.getPlayers();
-        int nextPlayerIndex = (players.indexOf(player) + 1) % players.size();
-        return players.get(nextPlayerIndex);
     }
 
     /**

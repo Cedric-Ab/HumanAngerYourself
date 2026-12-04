@@ -1,18 +1,5 @@
 package ch.zhaw.it.pm.humanangeryourself.ui.view;
 
-import ch.zhaw.it.pm.humanangeryourself.api.PlayerColor;
-import ch.zhaw.it.pm.humanangeryourself.api.PropertySize;
-import ch.zhaw.it.pm.humanangeryourself.api.action.Action;
-import ch.zhaw.it.pm.humanangeryourself.api.action.BuyCard;
-import ch.zhaw.it.pm.humanangeryourself.api.action.BuyProperty;
-import ch.zhaw.it.pm.humanangeryourself.api.action.MovePiece;
-import ch.zhaw.it.pm.humanangeryourself.api.action.TargetPiece;
-import ch.zhaw.it.pm.humanangeryourself.api.snapshot.GameSnapshot;
-import ch.zhaw.it.pm.humanangeryourself.api.snapshot.NpcInfo;
-import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PieceInfo;
-import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PropertyInfo;
-import ch.zhaw.it.pm.humanangeryourself.ui.viewmodel.GameViewModel;
-
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.NumberBinding;
 import javafx.fxml.FXML;
@@ -27,6 +14,19 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.shape.Shape;
+
+import ch.zhaw.it.pm.humanangeryourself.api.PlayerColor;
+import ch.zhaw.it.pm.humanangeryourself.api.PropertySize;
+import ch.zhaw.it.pm.humanangeryourself.api.action.Action;
+import ch.zhaw.it.pm.humanangeryourself.api.action.BuyCard;
+import ch.zhaw.it.pm.humanangeryourself.api.action.BuyProperty;
+import ch.zhaw.it.pm.humanangeryourself.api.action.MovePiece;
+import ch.zhaw.it.pm.humanangeryourself.api.action.TargetPiece;
+import ch.zhaw.it.pm.humanangeryourself.api.snapshot.GameSnapshot;
+import ch.zhaw.it.pm.humanangeryourself.api.snapshot.NpcInfo;
+import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PieceInfo;
+import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PropertyInfo;
+import ch.zhaw.it.pm.humanangeryourself.ui.viewmodel.GameViewModel;
 
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -123,6 +123,72 @@ public class BoardViewController {
     }
 
     /**
+     * Returns the tiles of the pieces the deciding player can move with the
+     * available {@link MovePiece} actions, e.g. after rolling the die.
+     */
+    private static Set<Integer> movablePieceTiles(GameSnapshot snapshot) {
+        return availableActions(snapshot, MovePiece.class).stream()
+                .map(MovePiece::startTile)
+                .collect(Collectors.toSet());
+    }
+
+    private static int squareCountOf(PropertySize size) {
+        return switch (size) {
+            case SMALL -> 1;
+            case MEDIUM -> 2;
+            case LARGE -> 3;
+        };
+    }
+
+    /**
+     * Creates a round "$" marker near the short end of the tile opposite of the property squares,
+     * so the shop stays visible next to properties and pieces.
+     */
+    private static Label createNpcMarker(Shape tile) {
+        Bounds bounds = tile.getBoundsInLocal();
+        double inset = NPC_EDGE_INSET + NPC_MARKER_SIZE / 2;
+        Point2D center = bounds.getWidth() >= bounds.getHeight()
+                ? tile.localToParent(bounds.getMaxX() - inset, bounds.getCenterY())
+                : tile.localToParent(bounds.getCenterX(), bounds.getMaxY() - inset);
+
+        Label marker = new Label(NPC_SYMBOL);
+        marker.getStyleClass().add(NPC_STYLE);
+        marker.setAlignment(Pos.CENTER);
+        marker.setMinSize(NPC_MARKER_SIZE, NPC_MARKER_SIZE);
+        marker.setPrefSize(NPC_MARKER_SIZE, NPC_MARKER_SIZE);
+        marker.setMaxSize(NPC_MARKER_SIZE, NPC_MARKER_SIZE);
+        marker.relocate(center.getX() - NPC_MARKER_SIZE / 2, center.getY() - NPC_MARKER_SIZE / 2);
+        return marker;
+    }
+
+    /**
+     * Describes the shop of an NPC with all its offers.
+     */
+    private static String shopDescription(NpcInfo npc) {
+        return npc.name() + npc.offers().stream()
+                .map(offer -> "\n" + offer.cardType() + ": " + offer.price())
+                .collect(Collectors.joining());
+    }
+
+    private static <A extends Action> List<A> availableActions(GameSnapshot snapshot, Class<A> type) {
+        return snapshot.decision().availableActions().stream()
+                .filter(type::isInstance)
+                .map(type::cast)
+                .toList();
+    }
+
+    private static void setStyle(Node node, String styleClass, boolean enabled) {
+        node.getStyleClass().remove(styleClass);
+        if (enabled) {
+            node.getStyleClass().add(styleClass);
+        }
+    }
+
+    private static String styleClassOf(PlayerColor color) {
+        return color.name().toLowerCase(Locale.ROOT);
+    }
+
+    /**
      * Called by the FXML loader. Collects the board locations and scales the board
      * to the available space.
      */
@@ -157,16 +223,6 @@ public class BoardViewController {
         drawNpcs(snapshot.npcs());
         drawPieces(snapshot.pieces(), movablePieceTiles(snapshot), snapshot.decision().decider());
         enableInteractions(snapshot);
-    }
-
-    /**
-     * Returns the tiles of the pieces the deciding player can move with the
-     * available {@link MovePiece} actions, e.g. after rolling the die.
-     */
-    private static Set<Integer> movablePieceTiles(GameSnapshot snapshot) {
-        return availableActions(snapshot, MovePiece.class).stream()
-                .map(MovePiece::startTile)
-                .collect(Collectors.toSet());
     }
 
     private void highlightActiveHome(PlayerColor currentPlayer) {
@@ -246,14 +302,6 @@ public class BoardViewController {
         }
     }
 
-    private static int squareCountOf(PropertySize size) {
-        return switch (size) {
-            case SMALL -> 1;
-            case MEDIUM -> 2;
-            case LARGE -> 3;
-        };
-    }
-
     private void drawNpcs(List<NpcInfo> npcs) {
         npcPane.getChildren().clear();
         for (NpcInfo npc : npcs) {
@@ -261,36 +309,6 @@ public class BoardViewController {
             npcPane.getChildren().add(createNpcMarker(tile));
             Tooltip.install(tile, new Tooltip(shopDescription(npc)));
         }
-    }
-
-    /**
-     * Creates a round "$" marker near the short end of the tile opposite of the property squares,
-     * so the shop stays visible next to properties and pieces.
-     */
-    private static Label createNpcMarker(Shape tile) {
-        Bounds bounds = tile.getBoundsInLocal();
-        double inset = NPC_EDGE_INSET + NPC_MARKER_SIZE / 2;
-        Point2D center = bounds.getWidth() >= bounds.getHeight()
-                ? tile.localToParent(bounds.getMaxX() - inset, bounds.getCenterY())
-                : tile.localToParent(bounds.getCenterX(), bounds.getMaxY() - inset);
-
-        Label marker = new Label(NPC_SYMBOL);
-        marker.getStyleClass().add(NPC_STYLE);
-        marker.setAlignment(Pos.CENTER);
-        marker.setMinSize(NPC_MARKER_SIZE, NPC_MARKER_SIZE);
-        marker.setPrefSize(NPC_MARKER_SIZE, NPC_MARKER_SIZE);
-        marker.setMaxSize(NPC_MARKER_SIZE, NPC_MARKER_SIZE);
-        marker.relocate(center.getX() - NPC_MARKER_SIZE / 2, center.getY() - NPC_MARKER_SIZE / 2);
-        return marker;
-    }
-
-    /**
-     * Describes the shop of an NPC with all its offers.
-     */
-    private static String shopDescription(NpcInfo npc) {
-        return npc.name() + npc.offers().stream()
-                .map(offer -> "\n" + offer.cardType() + ": " + offer.price())
-                .collect(Collectors.joining());
     }
 
     private Circle createPiece(PlayerColor color, double centerX, double centerY, double radius) {
@@ -328,7 +346,7 @@ public class BoardViewController {
                 .flatMap(action -> switch (action) {
                     case BuyProperty buyProperty -> Stream.of(buyProperty.tile());
                     case BuyCard buyCard -> Stream.of(buyCard.tile());
-                    default -> Stream.<Integer>empty();
+                    default -> Stream.empty();
                 })
                 .collect(Collectors.toSet());
 
@@ -367,30 +385,12 @@ public class BoardViewController {
         shape.setOnMouseClicked(event -> action.run());
     }
 
-    private static <A extends Action> List<A> availableActions(GameSnapshot snapshot, Class<A> type) {
-        return snapshot.decision().availableActions().stream()
-                .filter(type::isInstance)
-                .map(type::cast)
-                .toList();
-    }
-
     private Shape tile(int tileId) {
         Shape tile = tiles.get(tileId);
         if (tile == null) {
             throw new IllegalStateException("The board has no location for tile id " + tileId);
         }
         return tile;
-    }
-
-    private static void setStyle(Node node, String styleClass, boolean enabled) {
-        node.getStyleClass().remove(styleClass);
-        if (enabled) {
-            node.getStyleClass().add(styleClass);
-        }
-    }
-
-    private static String styleClassOf(PlayerColor color) {
-        return color.name().toLowerCase(Locale.ROOT);
     }
 
     /**

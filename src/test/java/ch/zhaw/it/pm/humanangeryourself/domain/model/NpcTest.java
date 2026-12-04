@@ -1,8 +1,9 @@
 package ch.zhaw.it.pm.humanangeryourself.domain.model;
 
+import org.junit.jupiter.api.Test;
+
 import ch.zhaw.it.pm.humanangeryourself.api.CardType;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.CardOffer;
-import org.junit.jupiter.api.Test;
 
 import java.util.List;
 

@@ -7,19 +7,6 @@ import ch.zhaw.it.pm.humanangeryourself.api.CardType;
  */
 public sealed interface PrimaryActionResult {
     /**
-     * Represents the result of a die roll.
-     *
-     * @param dieRoll the die roll, must be greater than 0
-     */
-    record RollResult(int dieRoll) implements PrimaryActionResult {
-        public RollResult {
-            if (dieRoll < 1) {
-                throw new IllegalArgumentException("Die roll must be greater than 0, but was " + dieRoll);
-            }
-        }
-    }
-
-    /**
      * Represents the result of gambling.
      */
     sealed interface GambleResult extends PrimaryActionResult {
@@ -36,5 +23,18 @@ public sealed interface PrimaryActionResult {
          * @param cardType the card type (may not be null)
          */
         record CardResult(CardType cardType) implements GambleResult { }
+    }
+
+    /**
+     * Represents the result of a die roll.
+     *
+     * @param dieRoll the die roll, must be greater than 0
+     */
+    record RollResult(int dieRoll) implements PrimaryActionResult {
+        public RollResult {
+            if (dieRoll < 1) {
+                throw new IllegalArgumentException("Die roll must be greater than 0, but was " + dieRoll);
+            }
+        }
     }
 }

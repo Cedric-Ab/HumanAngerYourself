@@ -8,11 +8,11 @@ import ch.zhaw.it.pm.humanangeryourself.api.snapshot.NpcInfo;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PieceInfo;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PlayerInfo;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PropertyInfo;
+import ch.zhaw.it.pm.humanangeryourself.domain.card.Card;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.GameController;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Board;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
-import ch.zhaw.it.pm.humanangeryourself.domain.card.Card;
 
 import java.util.List;
 import java.util.Objects;
@@ -93,7 +93,7 @@ public final class SnapshotFactory {
     private static List<NpcInfo> toNpcInfos(Board board) {
         return board.getTiles().stream()
                 .flatMap(tile -> tile.getNpc().stream()
-                        .map(npc -> new NpcInfo(tile.getId(), npc.getName(), List.copyOf(npc.getOffers()))))
+                        .map(npc -> new NpcInfo(tile.getId(), npc.name(), List.copyOf(npc.offers()))))
                 .toList();
     }
 

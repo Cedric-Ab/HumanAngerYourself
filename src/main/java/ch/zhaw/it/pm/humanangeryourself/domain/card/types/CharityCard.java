@@ -16,6 +16,16 @@ public class CharityCard implements ApplicableCard {
     }
 
     /**
+     * Returns the type of this card.
+     *
+     * @return {@link CardType#CHARITY}
+     */
+    @Override
+    public CardType type() {
+        return CardType.CHARITY;
+    }
+
+    /**
      * Deducts the configured charity amount from the player's balance.
      *
      * @param game   the game in which the card is drawn
@@ -24,15 +34,5 @@ public class CharityCard implements ApplicableCard {
     @Override
     public void apply(Game game, Player player) {
         player.changeBalanceBy(game.getConfig().cards().charity());
-    }
-
-    /**
-     * Returns the type of this card.
-     *
-     * @return {@link CardType#CHARITY}
-     */
-    @Override
-    public CardType type() {
-        return CardType.CHARITY;
     }
 }

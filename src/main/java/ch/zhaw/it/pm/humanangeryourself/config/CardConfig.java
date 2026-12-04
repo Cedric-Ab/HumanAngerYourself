@@ -6,8 +6,8 @@ package ch.zhaw.it.pm.humanangeryourself.config;
  * <p>This is an immutable configuration record. Use {@link #defaults()} to obtain
  * the standard game settings.</p>
  *
- * @param jackpot     the amount awarded when a jackpot card is drawn
- * @param charity     the amount deducted when a charity card is drawn
+ * @param jackpot the amount awarded when a jackpot card is drawn
+ * @param charity the amount deducted when a charity card is drawn
  */
 public record CardConfig(
         int jackpot,
@@ -25,4 +25,3 @@ public record CardConfig(
         return new CardConfig(250000, -150000);
     }
 }
-

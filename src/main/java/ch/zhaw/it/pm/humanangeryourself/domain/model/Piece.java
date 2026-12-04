@@ -7,19 +7,17 @@ import java.util.Objects;
  */
 public class Piece {
     /**
+     * The unique piece ID.
+     */
+    private final int id;
+    /**
      * Tile the piece starts on and returns to when it is sent home.
      */
     private final Tile homeTile;
-
     /**
      * Tile the piece currently stands on.
      */
     private Tile currentTile;
-
-    /**
-     * The unique piece ID.
-     */
-    private final int id;
 
     /**
      * Creates a new piece that is placed on its home tile.

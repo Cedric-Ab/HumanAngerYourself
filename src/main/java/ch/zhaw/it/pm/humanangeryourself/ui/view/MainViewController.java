@@ -1,8 +1,8 @@
 package ch.zhaw.it.pm.humanangeryourself.ui.view;
 
-import ch.zhaw.it.pm.humanangeryourself.ui.viewmodel.GameViewModel;
-
 import javafx.fxml.FXML;
+
+import ch.zhaw.it.pm.humanangeryourself.ui.viewmodel.GameViewModel;
 
 /**
  * Controller for the game screen which combines the board and player views.
