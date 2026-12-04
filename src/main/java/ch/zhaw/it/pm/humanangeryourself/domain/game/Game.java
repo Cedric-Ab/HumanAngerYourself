@@ -188,7 +188,8 @@ public class Game {
      */
     public void nextTurn() {
         if (getWinner().isPresent()) {
-            throw new IllegalStateException("Cannot advance turn: the game has already been won by " + getWinner().get());
+            throw new IllegalStateException("Cannot advance turn: the game has already been won by %s"
+                    .formatted(getWinner().get()));
         }
 
         int prevIndex = getPlayers().indexOf(getTurn().getPlayer());

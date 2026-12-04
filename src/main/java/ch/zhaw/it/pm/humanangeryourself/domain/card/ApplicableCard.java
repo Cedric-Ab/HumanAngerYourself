@@ -1,6 +1,7 @@
 package ch.zhaw.it.pm.humanangeryourself.domain.card;
 
 import ch.zhaw.it.pm.humanangeryourself.api.CardType;
+import ch.zhaw.it.pm.humanangeryourself.api.action.InvalidActionException;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
 
@@ -26,8 +27,7 @@ public non-sealed interface ApplicableCard extends Card {
      *
      * @param game   the game in which the card is played
      * @param player the player who plays the card
-     * @throws ch.zhaw.it.pm.humanangeryourself.api.action.InvalidActionException if the effect
-     *                                                                            cannot be applied in the current game state
+     * @throws InvalidActionException if the effect cannot be applied in the current game state
      */
     void apply(Game game, Player player);
 

@@ -40,7 +40,8 @@ public class ActionCardPhase extends NonFlowGamePhase {
         super(game, nextPhase);
 
         if (!(actionCard instanceof ApplicableCard || actionCard instanceof ActionModifier)) {
-            throw new IllegalArgumentException("Action card must be either an ApplicableCard or an ActionModifier.");
+            throw new IllegalArgumentException(
+                    "Action card must be either an ApplicableCard or an ActionModifier.");
         }
 
         this.player = player;
@@ -83,28 +84,6 @@ public class ActionCardPhase extends NonFlowGamePhase {
     }
 
     /**
-     * Applies the card unless it was blocked.
-     *
-     * @return the next phase
-     */
-    private PhaseOutcome applyCard() {
-        if (blocked) {
-            return new PhaseOutcome.Transition(getNextPhase());
-        }
-
-        if (actionCard instanceof ApplicableCard applicableCard) {
-            applicableCard.apply(getGame(), player);
-        }
-
-        if (actionCard instanceof ActionModifier modifier) {
-            getGame().getTurn().setActionModifier(modifier);
-            return new PhaseOutcome.Transition(getNextPhase(), player, modifier.forcedAction());
-        } else {
-            return new PhaseOutcome.Transition(getNextPhase());
-        }
-    }
-
-    /**
      * Handles the selection of a target for the played card and continues processing.
      *
      * @param player the player making the action, must be the player who has to decide
@@ -124,6 +103,28 @@ public class ActionCardPhase extends NonFlowGamePhase {
         targeted.setTarget(getGame(), player, action);
 
         return process();
+    }
+
+    /**
+     * Applies the card unless it was blocked.
+     *
+     * @return the next phase
+     */
+    private PhaseOutcome applyCard() {
+        if (blocked) {
+            return new PhaseOutcome.Transition(getNextPhase());
+        }
+
+        if (actionCard instanceof ApplicableCard applicableCard) {
+            applicableCard.apply(getGame(), player);
+        }
+
+        if (actionCard instanceof ActionModifier modifier) {
+            getGame().getTurn().setActionModifier(modifier);
+            return new PhaseOutcome.Transition(getNextPhase(), player, modifier.forcedAction());
+        } else {
+            return new PhaseOutcome.Transition(getNextPhase());
+        }
     }
 
     /**

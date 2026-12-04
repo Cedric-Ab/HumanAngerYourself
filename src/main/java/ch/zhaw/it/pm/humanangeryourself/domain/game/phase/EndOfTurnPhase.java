@@ -114,7 +114,8 @@ public class EndOfTurnPhase extends GamePhaseBase {
      * @return a wait outcome with an updated decision
      */
     private PhaseOutcome buyProperty(Player player, BuyProperty buyProperty) {
-        getGame().getEconomy().buyProperty(player, getGame().getBoard().getTileById(buyProperty.tile()), buyProperty.size());
+        Tile tile = getGame().getBoard().getTileById(buyProperty.tile());
+        getGame().getEconomy().buyProperty(player, tile, buyProperty.size());
         return process();
     }
 

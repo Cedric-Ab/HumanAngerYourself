@@ -116,7 +116,8 @@ public class GameController {
             outcome = Objects.requireNonNull(currentPhase.process(), "phase outcome");
             if (transition.forcedAction().isPresent()) {
                 if (!(outcome instanceof PhaseOutcome.Wait)) {
-                    throw new IllegalStateException("Next phase should not be skipped before forced action is applied.");
+                    throw new IllegalStateException(
+                            "Next phase should not be skipped before forced action is applied.");
                 }
                 PhaseOutcome.ForcedAction forcedAction = transition.forcedAction().get();
                 outcome = currentPhase.handle(forcedAction.player(), forcedAction.action());

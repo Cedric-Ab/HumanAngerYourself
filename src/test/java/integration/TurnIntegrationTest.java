@@ -46,13 +46,15 @@ class TurnIntegrationTest extends BaseIntegrationTest {
 
         PlayerColor nextPlayer = getSnapshot().currentPlayer();
 
-        assertNotEquals(nextPlayer, originalPlayer, "Expected the next player to be different from the original player");
+        assertNotEquals(nextPlayer, originalPlayer,
+                "Expected the next player to be different from the original player");
     }
 
     @Test
     @DisplayName("Turn order cycles through all players in the correct sequence")
     void turnOrderCyclesThroughAllPlayers() {
-        List<PlayerColor> expectedOrder = List.of(PlayerColor.RED, PlayerColor.YELLOW, PlayerColor.BLUE, PlayerColor.GREEN);
+        List<PlayerColor> expectedOrder = List.of(
+                PlayerColor.RED, PlayerColor.YELLOW, PlayerColor.BLUE, PlayerColor.GREEN);
 
         for (int i = 1; i <= 20; i++) {
             rushThroughTurn();
