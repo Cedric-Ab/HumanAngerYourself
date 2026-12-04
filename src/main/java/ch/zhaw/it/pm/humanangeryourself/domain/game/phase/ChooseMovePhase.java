@@ -48,7 +48,7 @@ public class ChooseMovePhase extends GamePhaseBase {
         getGame().getTurn().setPrimaryActionResult(rollResult);
 
         List<MovePiece> possibleMoves = getGame().getMovementRules()
-                .getPossibleMoves(getCurrentPlayer(), rollResult.effectiveRoll());
+                .getPossibleMoves(getCurrentPlayer(), rollResult);
         if (possibleMoves.isEmpty()) {
             return new PhaseOutcome.Transition(new EndOfTurnPhase(getGame()));
         }
