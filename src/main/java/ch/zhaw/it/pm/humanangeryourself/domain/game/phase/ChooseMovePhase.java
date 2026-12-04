@@ -37,17 +37,18 @@ public class ChooseMovePhase extends GamePhaseBase {
      */
     @Override
     public @NotNull PhaseOutcome process() {
-        int roll;
+        RollResult rollResult;
         if (getGame().getTurn().getActionModifier() instanceof RollModifier modifier) {
-            roll = getGame().getMovementRules().rollDie(modifier);
+            rollResult = getGame().getMovementRules().rollDie(modifier);
             getGame().getTurn().clearActionModifier();
         } else {
-            roll = getGame().getMovementRules().rollDie();
+            rollResult = getGame().getMovementRules().rollDie();
         }
 
-        getGame().getTurn().setPrimaryActionResult(new RollResult(roll));
+        getGame().getTurn().setPrimaryActionResult(rollResult);
 
-        List<MovePiece> possibleMoves = getGame().getMovementRules().getPossibleMoves(getCurrentPlayer(), roll);
+        List<MovePiece> possibleMoves = getGame().getMovementRules()
+                .getPossibleMoves(getCurrentPlayer(), rollResult.effectiveRoll());
         if (possibleMoves.isEmpty()) {
             return new PhaseOutcome.Transition(new EndOfTurnPhase(getGame()));
         }
@@ -89,10 +90,10 @@ public class ChooseMovePhase extends GamePhaseBase {
             return new PhaseOutcome.Transition(new GameOverPhase(getGame(), getCurrentPlayer()));
         }
 
-        if (!(getGame().getTurn().getPrimaryActionResult() instanceof RollResult(int lastRoll))) {
+        if (!(getGame().getTurn().getPrimaryActionResult() instanceof RollResult rollResult)) {
             throw new IllegalStateException("There is no RollResult even though the player just moved");
         }
-        if (lastRoll == 6 || lastRoll == 12) {
+        if (rollResult.dieRoll() == 6) {
             return new PhaseOutcome.Transition(new RollAgainPhase(getGame()));
         }
 

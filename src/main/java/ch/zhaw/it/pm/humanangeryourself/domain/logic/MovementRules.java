@@ -1,6 +1,7 @@
 package ch.zhaw.it.pm.humanangeryourself.domain.logic;
 
 import ch.zhaw.it.pm.humanangeryourself.api.action.MovePiece;
+import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult;
 import ch.zhaw.it.pm.humanangeryourself.config.GameConfig;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.ActionModifier.RollModifier;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Board;
@@ -75,21 +76,20 @@ public class MovementRules {
     /**
      * Simulates a six-sided die roll.
      *
-     * @return a random number between 1 and 6
+     * @return a new RollResult with the die roll and effective roll equal to the die roll
      */
-    public int rollDie() {
-        return RANDOM.nextInt(1, 7);
+    public PrimaryActionResult.RollResult rollDie() {
+        return new PrimaryActionResult.RollResult(RANDOM.nextInt(1, 7));
     }
 
     /**
      * Simulates a die roll with the modifier's multiplier.
      *
      * @param modifier the modifier applied to the roll
-     * @return the modified die roll
+     * @return a new RollResult with the die roll and effective roll equal to the die roll multiplied by the modifier's factor
      */
-    public int rollDie(RollModifier modifier) {
-        int index = RANDOM.nextInt(modifier.possibleValues().size());
-        return modifier.possibleValues().get(index);
+    public PrimaryActionResult.RollResult rollDie(RollModifier modifier) {
+        return rollDie().applyFactor(modifier.factor());
     }
 
     /**
