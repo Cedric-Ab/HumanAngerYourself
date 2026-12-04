@@ -52,9 +52,9 @@ public record GameConfig(
      */
     public static GameConfig defaults() {
         Map<PropertySize, PropertySizeConfiguration> propertyPrices = Map.of(
-                PropertySize.SMALL, new PropertySizeConfiguration(100_000, 3_000),
-                PropertySize.MEDIUM, new PropertySizeConfiguration(200_000, 7_000),
-                PropertySize.LARGE, new PropertySizeConfiguration(500_000, 20_000));
+                PropertySize.SMALL, new PropertySizeConfiguration(50_000, 10_000),
+                PropertySize.MEDIUM, new PropertySizeConfiguration(100_000, 25_000),
+                PropertySize.LARGE, new PropertySizeConfiguration(300_000, 100_000));
 
         return new GameConfig(100_000, 50_000, 10, 5,
                 GamblingConfig.defaults(), CardConfig.defaults(), propertyPrices, NpcConfig.defaults());
