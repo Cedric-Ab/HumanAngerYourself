@@ -253,7 +253,7 @@ public class Economy {
                 .map(Piece::getCurrentTile)
                 .distinct()
                 .flatMap(tile -> tile.getNpc().stream()
-                        .flatMap(npc -> npc.getOffers().stream())
+                        .flatMap(npc -> npc.offers().stream())
                         .filter(offer -> canBuyCard(player, offer))
                         .map(offer -> new BuyCard(tile.getId(), offer.cardType())))
                 .toList();

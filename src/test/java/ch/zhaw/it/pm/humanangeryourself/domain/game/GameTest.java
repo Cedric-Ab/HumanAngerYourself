@@ -1,5 +1,9 @@
 package ch.zhaw.it.pm.humanangeryourself.domain.game;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+
 import ch.zhaw.it.pm.humanangeryourself.api.PlayerColor;
 import ch.zhaw.it.pm.humanangeryourself.api.PlayerSetup;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.RollResult;
@@ -10,9 +14,6 @@ import ch.zhaw.it.pm.humanangeryourself.domain.logic.MovementRules;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Board;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Piece;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Nested;
-import org.junit.jupiter.api.Test;
 
 import java.util.List;
 import java.util.stream.Stream;
@@ -43,17 +44,17 @@ class GameTest {
     private Game game;
 
     /**
-     * Creates a game directly with the given players and the mocked rules and board.
-     */
-    private Game gameWith(Player... players) {
-        return new Game(config, movementRules, gamblingRules, economy, board, List.of(players));
-    }
-
-    /**
      * Creates a player with the given color, no money and no pieces.
      */
     private static Player player(PlayerColor color) {
         return new Player(color.name(), color, 0, List.of());
+    }
+
+    /**
+     * Creates a game directly with the given players and the mocked rules and board.
+     */
+    private Game gameWith(Player... players) {
+        return new Game(config, movementRules, gamblingRules, economy, board, List.of(players));
     }
 
     @BeforeEach

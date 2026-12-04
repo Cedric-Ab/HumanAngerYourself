@@ -3,9 +3,9 @@ package ch.zhaw.it.pm.humanangeryourself.config;
 /**
  * Settings for gambling.
  *
- * @param winWeight  weight of the outcome "win money"
- * @param lossWeight weight of the outcome "lose money"
- * @param cardWeight weight of the outcome "receive a card"
+ * @param winWeight        weight of the outcome "win money"
+ * @param lossWeight       weight of the outcome "lose money"
+ * @param cardWeight       weight of the outcome "receive a card"
  * @param amountUpperBound exclusive upper bound for money amounts
  * @param amountLowerBound inclusive lower bound for money amounts
  */
@@ -33,7 +33,7 @@ public record GamblingConfig(
     /**
      * Returns the default gambling configuration: a 48% chance to win money, a 32% chance to
      * lose money and a 20% chance to receive a card.
-     * <p>
+     *
      * @return the default configuration
      */
     public static GamblingConfig defaults() {

@@ -1,9 +1,9 @@
 package ch.zhaw.it.pm.humanangeryourself.domain.card.types;
 
+import org.junit.jupiter.api.Test;
+
 import ch.zhaw.it.pm.humanangeryourself.api.CardType;
 import ch.zhaw.it.pm.humanangeryourself.api.action.Roll;
-
-import org.junit.jupiter.api.Test;
 
 import java.util.List;
 

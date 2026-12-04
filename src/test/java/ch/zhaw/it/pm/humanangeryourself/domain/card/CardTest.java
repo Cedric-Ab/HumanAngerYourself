@@ -1,8 +1,9 @@
 package ch.zhaw.it.pm.humanangeryourself.domain.card;
 
-import ch.zhaw.it.pm.humanangeryourself.api.CardType;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+
+import ch.zhaw.it.pm.humanangeryourself.api.CardType;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

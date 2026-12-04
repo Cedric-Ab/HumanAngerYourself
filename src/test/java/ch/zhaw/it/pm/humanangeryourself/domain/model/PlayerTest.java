@@ -1,13 +1,14 @@
 package ch.zhaw.it.pm.humanangeryourself.domain.model;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 import ch.zhaw.it.pm.humanangeryourself.api.CardType;
 import ch.zhaw.it.pm.humanangeryourself.api.PlayerColor;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.Card;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.types.JackpotCard;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.types.SwitchCard;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.types.TryAgainCard;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 
 import java.util.List;
 

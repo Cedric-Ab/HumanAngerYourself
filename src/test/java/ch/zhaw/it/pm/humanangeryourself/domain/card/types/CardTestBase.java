@@ -1,11 +1,12 @@
 package ch.zhaw.it.pm.humanangeryourself.domain.card.types;
 
+import org.junit.jupiter.api.BeforeEach;
+
 import ch.zhaw.it.pm.humanangeryourself.api.PlayerColor;
 import ch.zhaw.it.pm.humanangeryourself.config.CardConfig;
 import ch.zhaw.it.pm.humanangeryourself.config.GameConfig;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
-import org.junit.jupiter.api.BeforeEach;
 
 import java.util.List;
 
