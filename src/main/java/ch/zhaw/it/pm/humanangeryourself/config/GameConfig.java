@@ -60,4 +60,59 @@ public record GameConfig(
                 GamblingConfig.defaults(), CardConfig.defaults(), BankruptcyConfig.defaults(),
                 propertyPrices, NpcConfig.defaults());
     }
+
+    /**
+     * Creates a new configuration with the same values as this one, but with the given debt limit.
+     *
+     * @param debtLimit the new debt limit
+     * @return a new {@code GameConfig} with the same values as this one, but with the given debt limit
+     */
+    public GameConfig withDebtLimit(long debtLimit) {
+        return new GameConfig(startMoney, debtLimit, maxPropertiesPerQuarter,
+                gambling, cards, bankruptcy, propertyPrices, npcs);
+    }
+
+    /**
+     * Creates a new configuration with the same values as this one, but with the given card configuration.
+     *
+     * @param cards the new card configuration
+     * @return a new {@code GameConfig} with the same values as this one, but with the given card configuration
+     */
+    public GameConfig withCardConfig(CardConfig cards) {
+        return new GameConfig(startMoney, debtLimit, maxPropertiesPerQuarter,
+                gambling, cards, bankruptcy, propertyPrices, npcs);
+    }
+
+    /**
+     * Creates a new configuration with the same values as this one, but with the given bankruptcy configuration.
+     *
+     * @param bankruptcy the new bankruptcy configuration
+     * @return a new {@code GameConfig} with the same values as this one, but with the given bankruptcy configuration
+     */
+    public GameConfig withBankruptcyConfig(BankruptcyConfig bankruptcy) {
+        return new GameConfig(startMoney, debtLimit, maxPropertiesPerQuarter,
+                gambling, cards, bankruptcy, propertyPrices, npcs);
+    }
+
+    /**
+     * Creates a new configuration with the same values as this one, but with the given property prices.
+     *
+     * @param propertyPrices the new property prices
+     * @return a new {@code GameConfig} with the same values as this one, but with the given property prices
+     */
+    public GameConfig withPropertyPrices(Map<PropertySize, PropertySizeConfiguration> propertyPrices) {
+        return new GameConfig(startMoney, debtLimit, maxPropertiesPerQuarter,
+                gambling, cards, bankruptcy, propertyPrices, npcs);
+    }
+
+    /**
+     * Creates a new configuration with the same values as this one, but with the given NPCs.
+     *
+     * @param npcs the new NPCs
+     * @return a new {@code GameConfig} with the same values as this one, but with the given NPCs
+     */
+    public GameConfig withNpcs(List<NpcConfig> npcs) {
+        return new GameConfig(startMoney, debtLimit, maxPropertiesPerQuarter,
+                gambling, cards, bankruptcy, propertyPrices, npcs);
+    }
 }

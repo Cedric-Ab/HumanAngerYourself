@@ -26,9 +26,9 @@ class PropertyTest {
      * Creates a game configuration with the given property prices.
      */
     private static GameConfig configWith(Map<PropertySize, PropertySizeConfiguration> prices) {
-        GameConfig defaults = GameConfig.defaults();
-        return new GameConfig(defaults.startMoney(), defaults.debtLimit(), defaults.maxPropertiesPerQuarter(),
-                defaults.gambling(), defaults.cards(), prices, List.of());
+        return GameConfig.defaults()
+                .withPropertyPrices(prices)
+                .withNpcs(List.of());
     }
 
     /**

@@ -16,6 +16,9 @@ import ch.zhaw.it.pm.humanangeryourself.api.PropertySize;
 import ch.zhaw.it.pm.humanangeryourself.api.action.BuyCard;
 import ch.zhaw.it.pm.humanangeryourself.api.action.BuyProperty;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.CardOffer;
+import ch.zhaw.it.pm.humanangeryourself.config.BankruptcyConfig;
+import ch.zhaw.it.pm.humanangeryourself.config.CardConfig;
+import ch.zhaw.it.pm.humanangeryourself.config.GamblingConfig;
 import ch.zhaw.it.pm.humanangeryourself.config.GameConfig;
 import ch.zhaw.it.pm.humanangeryourself.config.PropertySizeConfiguration;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.Card;
@@ -39,10 +42,12 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
 
 @SuppressWarnings({"unused", "UnusedReturnValue"})
 class EconomyTest {
     private GameConfig config;
+    private BankruptcyConfig bankruptcyConfig;
     private Economy economy;
     private Board board;
     private Player player;
@@ -50,11 +55,14 @@ class EconomyTest {
 
     @BeforeEach
     void setUp() {
-        GameConfig defaults = GameConfig.defaults();
-        config = new GameConfig(1_000, 100, 2, defaults.gambling(), defaults.cards(), Map.of(
-                PropertySize.SMALL, new PropertySizeConfiguration(100, 10),
-                PropertySize.MEDIUM, new PropertySizeConfiguration(200, 20),
-                PropertySize.LARGE, new PropertySizeConfiguration(500, 50)), List.of());
+        bankruptcyConfig = mock(BankruptcyConfig.class);
+        config = new GameConfig(1_000, 100, 2,
+                GamblingConfig.defaults(), CardConfig.defaults(), bankruptcyConfig,
+                Map.of(
+                        PropertySize.SMALL, new PropertySizeConfiguration(100, 10),
+                        PropertySize.MEDIUM, new PropertySizeConfiguration(200, 20),
+                        PropertySize.LARGE, new PropertySizeConfiguration(500, 50)),
+                List.of());
         economy = new Economy(config);
         board = new Board(Map.of());
         player = createPlayer(PlayerColor.RED, 1_000);
@@ -511,8 +519,7 @@ class EconomyTest {
         @ParameterizedTest
         @CsvSource({"-1, true", "0, false", "1, false"})
         void zeroDebtLimitUsesThreshold(long balance, boolean expected) {
-            GameConfig noDebt = new GameConfig(config.startMoney(), 0,
-                    config.maxPropertiesPerQuarter(), config.gambling(), config.cards(), config.propertyPrices(), config.npcs());
+            GameConfig noDebt = config.withDebtLimit(0);
             economy = new Economy(noDebt);
             setMoney(balance);
 

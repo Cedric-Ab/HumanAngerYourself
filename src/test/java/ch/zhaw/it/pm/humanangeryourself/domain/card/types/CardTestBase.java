@@ -38,10 +38,7 @@ abstract class CardTestBase {
      * Lets the game use the default configuration, but with the given card amounts.
      */
     protected void useCardConfig(CardConfig cards) {
-        GameConfig defaults = GameConfig.defaults();
-        when(game.getConfig()).thenReturn(new GameConfig(defaults.startMoney(), defaults.debtLimit(),
-                defaults.maxPropertiesPerQuarter(), defaults.gambling(), cards,
-                defaults.propertyPrices(), defaults.npcs()));
+        when(game.getConfig()).thenReturn(GameConfig.defaults().withCardConfig(cards));
     }
 
     /**
