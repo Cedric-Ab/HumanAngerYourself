@@ -169,7 +169,7 @@ class NPCIntegrationTest extends BaseIntegrationTest {
     @DisplayName("Buying an eleventh card forces the player to discard one before ending the turn.")
     void buyingEleventhCardRequiresDiscardingOne() {
         setPieceOntoTile(getFirstPiece(), GRUMPY_OLD_WOMAN_TILE);
-        for (int i = 0; i < getGame().getConfig().maxHandSize(); i++) {
+        for (int i = 0; i < getGame().getConfig().cards().maxHandSize(); i++) {
             getCurrentPlayer().addCard(Card.fromType(CardType.TRY_AGAIN));
         }
         rushThroughPrimaryAction();
@@ -181,7 +181,7 @@ class NPCIntegrationTest extends BaseIntegrationTest {
 
         submitChecked(new DiscardCard(CardType.TRY_AGAIN));
 
-        assertEquals(getGame().getConfig().maxHandSize(), getDeciderInfo().cardCount());
+        assertEquals(getGame().getConfig().cards().maxHandSize(), getDeciderInfo().cardCount());
         assertTrue(availableActions().contains(new EndTurn()));
         assertFalse(availableActions().stream().anyMatch(BuyCard.class::isInstance));
     }
