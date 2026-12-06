@@ -50,6 +50,7 @@ import java.util.stream.Collectors;
  */
 public class PlayerViewController {
     private static final String CHOOSE_ACTION_MESSAGE = "Choose an available action.";
+    private static final String DISCARD_MESSAGE = "Too many cards! Click a card to discard it.";
     private static final String BANKRUPTCY_DETAILS = """
             The debt went over the limit at the end of the turn.
             All pieces were sent home, all properties and cards are lost
@@ -149,8 +150,7 @@ public class PlayerViewController {
     }
 
     /**
-     * Tells the players that the given player went bankrupt, in the result area and
-     * in a popup,
+     * Tells the players that the given player went bankrupt, in the result area and in a popup,
      * so the notice is not missed when the next player's turn starts.
      */
     private void showBankruptcy(GameSnapshot snapshot, PlayerColor bankruptPlayer) {
@@ -238,13 +238,9 @@ public class PlayerViewController {
         bindButton(button, action);
 
         StackPane wrapper = new StackPane(button);
-        /**
-         * A disabled button is skipped when picking the node under the mouse, and a
-         * region
-         * without a background is not hit, so the wrapper has to be picked on its
-         * bounds
-         * to get the mouse events.
-         */
+        // A disabled button is skipped when picking the node under the mouse, and a region
+        // without a background is not hit, so the wrapper has to be picked on its bounds
+        // to get the mouse events.
         wrapper.setPickOnBounds(true);
         String blockable = card.isBlockable() ? " Can be blocked." : "";
         String hint = action.map(a -> a instanceof DiscardCard ? "\nClick to discard" : "\nClick to play").orElse("");
@@ -301,10 +297,8 @@ public class PlayerViewController {
 
     /**
      * Shows a button for every property size if a property can be bought somewhere.
-     * The buttons buy on the selected tile. They are disabled if no buyable tile is
-     * selected,
-     * and for sizes the player cannot afford, because those are not offered by the
-     * game.
+     * The buttons buy on the selected tile. They are disabled if no buyable tile is selected,
+     * and for sizes the player cannot afford, because those are not offered by the game.
      */
     private void renderPropertyButtons(GameSnapshot snapshot) {
         if (findAction(snapshot, BuyProperty.class).isEmpty()) {
