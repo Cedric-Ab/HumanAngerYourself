@@ -238,11 +238,13 @@ public class PlayerViewController {
         bindButton(button, action);
 
         StackPane wrapper = new StackPane(button);
-        // A disabled button is skipped when picking the node under the mouse, and a
-        // region
-        // without a background is not hit, so the wrapper has to be picked on its
-        // bounds
-        // to get the mouse events.
+        /**
+         * A disabled button is skipped when picking the node under the mouse, and a
+         * region
+         * without a background is not hit, so the wrapper has to be picked on its
+         * bounds
+         * to get the mouse events.
+         */
         wrapper.setPickOnBounds(true);
         String blockable = card.isBlockable() ? " Can be blocked." : "";
         String hint = action.map(a -> a instanceof DiscardCard ? "\nClick to discard" : "\nClick to play").orElse("");
