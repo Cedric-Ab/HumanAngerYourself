@@ -1,19 +1,17 @@
 package ch.zhaw.it.pm.humanangeryourself.ui.view;
 
 import javafx.fxml.FXML;
+import javafx.scene.layout.StackPane;
 
 import ch.zhaw.it.pm.humanangeryourself.api.PlayerColor;
 import ch.zhaw.it.pm.humanangeryourself.ui.viewmodel.GameViewModel;
-
-import javafx.scene.layout.StackPane;
 
 import java.util.Arrays;
 import java.util.Locale;
 
 /**
  * Controller for the game screen which combines the board and player views.
- * If enabled in the {@link UiSettings}, it covers the game with a handover
- * screen
+ * If enabled in the {@link UiSettings}, it covers the game with a handover screen
  * in the color of the next player whenever the turn passes on.
  */
 public class MainViewController {
