@@ -287,49 +287,49 @@
     <Rectangle fx:id="redHome" styleClass="home,red" arcHeight="30" arcWidth="30" height="150" width="150" x="40"
                y="40"/>
     <Rectangle fx:id="tile101" styleClass="home-slot,red" arcHeight="10" arcWidth="10" height="30" width="30" x="70"
-               y="90"/>
-    <Rectangle fx:id="tile102" styleClass="home-slot,red" arcHeight="10" arcWidth="10" height="30" width="30" x="135"
-               y="90"/>
+               y="70"/>
+    <Rectangle fx:id="tile102" styleClass="home-slot,red" arcHeight="10" arcWidth="10" height="30" width="30" x="130"
+               y="70"/>
     <Rectangle fx:id="tile103" styleClass="home-slot,red" arcHeight="10" arcWidth="10" height="30" width="30" x="70"
-               y="140"/>
-    <Rectangle fx:id="tile104" styleClass="home-slot,red" arcHeight="10" arcWidth="10" height="30" width="30" x="135"
-               y="140"/>
+               y="130"/>
+    <Rectangle fx:id="tile104" styleClass="home-slot,red" arcHeight="10" arcWidth="10" height="30" width="30" x="130"
+               y="130"/>
 
     <!-- Yellow: bottom-left, home slots ids 201 - 204 -->
     <Rectangle fx:id="yellowHome" styleClass="home,yellow" arcHeight="30" arcWidth="30" height="150" width="150" x="40"
                y="600"/>
     <Rectangle fx:id="tile201" styleClass="home-slot,yellow" arcHeight="10" arcWidth="10" height="30" width="30" x="70"
-               y="650"/>
-    <Rectangle fx:id="tile202" styleClass="home-slot,yellow" arcHeight="10" arcWidth="10" height="30" width="30" x="135"
-               y="650"/>
+               y="630"/>
+    <Rectangle fx:id="tile202" styleClass="home-slot,yellow" arcHeight="10" arcWidth="10" height="30" width="30" x="130"
+               y="630"/>
     <Rectangle fx:id="tile203" styleClass="home-slot,yellow" arcHeight="10" arcWidth="10" height="30" width="30" x="70"
-               y="700"/>
-    <Rectangle fx:id="tile204" styleClass="home-slot,yellow" arcHeight="10" arcWidth="10" height="30" width="30" x="135"
-               y="700"/>
+               y="690"/>
+    <Rectangle fx:id="tile204" styleClass="home-slot,yellow" arcHeight="10" arcWidth="10" height="30" width="30" x="130"
+               y="690"/>
 
     <!-- Green: top-right, home slots ids 401 - 404 -->
     <Rectangle fx:id="greenHome" styleClass="home,green" arcHeight="30" arcWidth="30" height="150" width="150" x="600"
                y="40"/>
     <Rectangle fx:id="tile401" styleClass="home-slot,green" arcHeight="10" arcWidth="10" height="30" width="30" x="630"
-               y="90"/>
-    <Rectangle fx:id="tile402" styleClass="home-slot,green" arcHeight="10" arcWidth="10" height="30" width="30" x="695"
-               y="90"/>
+               y="70"/>
+    <Rectangle fx:id="tile402" styleClass="home-slot,green" arcHeight="10" arcWidth="10" height="30" width="30" x="690"
+               y="70"/>
     <Rectangle fx:id="tile403" styleClass="home-slot,green" arcHeight="10" arcWidth="10" height="30" width="30" x="630"
-               y="140"/>
-    <Rectangle fx:id="tile404" styleClass="home-slot,green" arcHeight="10" arcWidth="10" height="30" width="30" x="695"
-               y="140"/>
+               y="130"/>
+    <Rectangle fx:id="tile404" styleClass="home-slot,green" arcHeight="10" arcWidth="10" height="30" width="30" x="690"
+               y="130"/>
 
     <!-- Blue: bottom-right, home slots ids 301 - 304 -->
     <Rectangle fx:id="blueHome" styleClass="home,blue" arcHeight="30" arcWidth="30" height="150" width="150" x="600"
                y="600"/>
     <Rectangle fx:id="tile301" styleClass="home-slot,blue" arcHeight="10" arcWidth="10" height="30" width="30" x="630"
-               y="650"/>
-    <Rectangle fx:id="tile302" styleClass="home-slot,blue" arcHeight="10" arcWidth="10" height="30" width="30" x="695"
-               y="650"/>
+               y="630"/>
+    <Rectangle fx:id="tile302" styleClass="home-slot,blue" arcHeight="10" arcWidth="10" height="30" width="30" x="690"
+               y="630"/>
     <Rectangle fx:id="tile303" styleClass="home-slot,blue" arcHeight="10" arcWidth="10" height="30" width="30" x="630"
-               y="700"/>
-    <Rectangle fx:id="tile304" styleClass="home-slot,blue" arcHeight="10" arcWidth="10" height="30" width="30" x="695"
-               y="700"/>
+               y="690"/>
+    <Rectangle fx:id="tile304" styleClass="home-slot,blue" arcHeight="10" arcWidth="10" height="30" width="30" x="690"
+               y="690"/>
 
     <!-- Shared finish in the centre, tile id 100 -->
     <Rectangle fx:id="tile100" styleClass="finish-area" arcHeight="10.0" arcWidth="10.0" height="110.0" width="110.0"
