@@ -9,10 +9,12 @@ import javafx.beans.property.StringProperty;
 
 import ch.zhaw.it.pm.humanangeryourself.api.GameListener;
 import ch.zhaw.it.pm.humanangeryourself.api.GameService;
+import ch.zhaw.it.pm.humanangeryourself.api.PlayerColor;
 import ch.zhaw.it.pm.humanangeryourself.api.action.Action;
 import ch.zhaw.it.pm.humanangeryourself.api.action.InvalidActionException;
 import ch.zhaw.it.pm.humanangeryourself.api.action.MovePiece;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.GameSnapshot;
+import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PlayerInfo;
 
 import java.util.Objects;
 
@@ -37,6 +39,9 @@ public class GameViewModel implements GameListener {
     // tile the player selected to buy something on (property or NPC card), null if none is selected
     private final ObjectProperty<Integer> selectedTile = new SimpleObjectProperty<>();
 
+    // player who went bankrupt with the last game change, null if nobody went bankrupt
+    private final ObjectProperty<PlayerColor> bankruptPlayer = new SimpleObjectProperty<>();
+
     /**
      * Creates a view model for the given game service.
      *
@@ -57,10 +62,41 @@ public class GameViewModel implements GameListener {
     @Override
     public void onGameChanged(GameSnapshot snapshot) {
         Objects.requireNonNull(snapshot, "snapshot");
-        if (this.snapshot.get().currentPlayer() != snapshot.currentPlayer()) {
+        GameSnapshot previous = this.snapshot.get();
+        if (previous.currentPlayer() != snapshot.currentPlayer()) {
             selectedTile.set(null);
         }
+        bankruptPlayer.set(null);
         this.snapshot.set(snapshot);
+        bankruptPlayer.set(findBankruptPlayer(previous, snapshot));
+    }
+
+    /**
+     * Detects whether the player whose turn just ended went bankrupt.
+     * <p>
+     * At the end of a turn the player only pays rent, so their money can only decrease.
+     * If it increased instead, the game declared the player bankrupt and reset their money
+     * to the starting balance.
+     * </p>
+     *
+     * @return the color of the bankrupt player, or {@code null} if nobody went bankrupt
+     */
+    private static PlayerColor findBankruptPlayer(GameSnapshot previous, GameSnapshot current) {
+        PlayerColor endingPlayer = previous.currentPlayer();
+        if (endingPlayer == current.currentPlayer()) {
+            return null;
+        }
+        long moneyBefore = moneyOf(previous, endingPlayer);
+        long moneyAfter = moneyOf(current, endingPlayer);
+        return moneyAfter > moneyBefore ? endingPlayer : null;
+    }
+
+    private static long moneyOf(GameSnapshot snapshot, PlayerColor color) {
+        return snapshot.players().stream()
+                .filter(player -> player.color() == color)
+                .mapToLong(PlayerInfo::money)
+                .findFirst()
+                .orElseThrow();
     }
 
     /**
@@ -99,6 +135,15 @@ public class GameViewModel implements GameListener {
      */
     public ReadOnlyObjectProperty<Integer> selectedTileProperty() {
         return selectedTile;
+    }
+
+    /**
+     * Returns the player who went bankrupt with the last game change.
+     *
+     * @return property holding the bankrupt player, holds {@code null} if nobody went bankrupt
+     */
+    public ReadOnlyObjectProperty<PlayerColor> bankruptPlayerProperty() {
+        return bankruptPlayer;
     }
 
     /**

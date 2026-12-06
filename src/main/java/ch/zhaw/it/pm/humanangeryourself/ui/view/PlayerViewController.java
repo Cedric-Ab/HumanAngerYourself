@@ -22,6 +22,7 @@ import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.RollRes
 import ch.zhaw.it.pm.humanangeryourself.ui.viewmodel.GameViewModel;
 
 import javafx.fxml.FXML;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
@@ -50,6 +51,10 @@ import java.util.stream.Collectors;
 public class PlayerViewController {
     private static final String CHOOSE_ACTION_MESSAGE = "Choose an available action.";
     private static final String DISCARD_MESSAGE = "Too many cards! Click a card to discard it.";
+    private static final String BANKRUPTCY_DETAILS = """
+            The debt went over the limit at the end of the turn.
+            All pieces were sent home, all properties and cards are lost
+            and the money was reset to %,d$.""";
 
     @FXML
     private Label turnLabel;
@@ -136,7 +141,29 @@ public class PlayerViewController {
         viewModel.selectedTileProperty()
                 .addListener((observable, oldTile, newTile) -> renderOffers(viewModel.snapshotProperty().get()));
         viewModel.errorMessageProperty().addListener((observable, oldMessage, newMessage) -> showError(newMessage));
+        viewModel.bankruptPlayerProperty().addListener((observable, oldPlayer, newPlayer) -> {
+            if (newPlayer != null) {
+                showBankruptcy(viewModel.snapshotProperty().get(), newPlayer);
+            }
+        });
         update(viewModel.snapshotProperty().get());
+    }
+
+    /**
+     * Tells the players that the given player went bankrupt, in the result area and in a popup,
+     * so the notice is not missed when the next player's turn starts.
+     */
+    private void showBankruptcy(GameSnapshot snapshot, PlayerColor bankruptPlayer) {
+        String name = playerName(snapshot, bankruptPlayer);
+        resultLabel.setText(name + " went bankrupt!");
+
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.initOwner(resultLabel.getScene().getWindow());
+        alert.setTitle("Bankruptcy");
+        alert.setHeaderText(name + " went bankrupt!");
+        alert.setContentText(BANKRUPTCY_DETAILS.formatted(
+                findPlayer(snapshot, bankruptPlayer).map(PlayerInfo::money).orElse(0L)));
+        alert.show();
     }
 
     private void update(GameSnapshot snapshot) {
