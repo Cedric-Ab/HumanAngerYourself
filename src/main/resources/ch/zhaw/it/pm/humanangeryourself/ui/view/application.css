@@ -58,6 +58,10 @@
     -fx-font-size: 18;
 }
 
+.handover-screen {
+    -fx-background-color: -player-color;
+}
+
 .turn-label {
     -fx-font-size: 34;
 }
