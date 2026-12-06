@@ -77,10 +77,7 @@ public class BoardViewController {
 
     /** Diameter of the NPC shop marker. */
     private static final double NPC_MARKER_SIZE = 16;
-    /**
-     * Distance between the NPC marker and the short end of the tile (opposite of
-     * the properties).
-     */
+    /** Distance between the NPC marker and the short end of the tile (opposite of the properties). */
     private static final double NPC_EDGE_INSET = 3;
     /** Symbol shown on the NPC shop marker. */
     private static final String NPC_SYMBOL = "$";
@@ -100,8 +97,7 @@ public class BoardViewController {
     private final Map<Integer, Shape> tiles = new HashMap<>();
 
     /**
-     * Piece the player targeted last while more targets are still needed (e.g. the
-     * own piece
+     * Piece the player targeted last while more targets are still needed (e.g. the own piece
      * chosen for a switch card), null if no target selection is in progress.
      */
     private TargetPiece selectedTarget;
@@ -153,8 +149,7 @@ public class BoardViewController {
     }
 
     /**
-     * Creates a round "$" marker near the short end of the tile opposite of the
-     * property squares,
+     * Creates a round "$" marker near the short end of the tile opposite of the property squares,
      * so the shop stays visible next to properties and pieces.
      */
     private static Label createNpcMarker(Shape tile) {
@@ -225,8 +220,8 @@ public class BoardViewController {
     public void setViewModel(GameViewModel viewModel) {
         this.viewModel = viewModel;
         viewModel.snapshotProperty().addListener((observable, oldSnapshot, newSnapshot) -> render(newSnapshot));
-        viewModel.selectedTileProperty()
-                .addListener((observable, oldTile, newTile) -> enableInteractions(viewModel.snapshotProperty().get()));
+        viewModel.selectedTileProperty().addListener((observable, oldTile, newTile) ->
+                enableInteractions(viewModel.snapshotProperty().get()));
         render(viewModel.snapshotProperty().get());
     }
 
@@ -241,26 +236,14 @@ public class BoardViewController {
     }
 
     /**
-     * Keeps the last targeted piece selected only while the player still has to
-     * choose further
-     * targets. If the targeting is over or the selection was not accepted (the
-     * piece is still
+     * Keeps the last targeted piece selected only while the player still has to choose further
+     * targets. If the targeting is over or the selection was not accepted (the piece is still
      * offered as a target), the selection is cleared.
      */
     private void updateSelectedTarget(Set<TargetPiece> targets) {
         if (selectedTarget != null && (targets.isEmpty() || targets.contains(selectedTarget))) {
             selectedTarget = null;
         }
-    }
-
-    /**
-     * Returns the tiles of the pieces the deciding player can move with the
-     * available {@link MovePiece} actions, e.g. after rolling the die.
-     */
-    private static Set<Integer> movablePieceTiles(GameSnapshot snapshot) {
-        return availableActions(snapshot, MovePiece.class).stream()
-                .map(MovePiece::startTile)
-                .collect(Collectors.toSet());
     }
 
     private void highlightActiveHome(PlayerColor currentPlayer) {
@@ -320,13 +303,10 @@ public class BoardViewController {
     }
 
     /**
-     * Draws a property as 1 (small), 2 (medium) or 3 (large) squares in the owner's
-     * color.
+     * Draws a property as 1 (small), 2 (medium) or 3 (large) squares in the owner's color.
      * <p>
-     * The squares are lined up across the tile near one of its short ends, so they
-     * are not
-     * hidden by the pieces in the middle of the tile. Like the pieces, they are
-     * laid out in the
+     * The squares are lined up across the tile near one of its short ends, so they are not
+     * hidden by the pieces in the middle of the tile. Like the pieces, they are laid out in the
      * tile's own (unrotated) coordinates and rotated together with the tile.
      * </p>
      */
@@ -391,8 +371,7 @@ public class BoardViewController {
     }
 
     /**
-     * Highlights every tile the player can buy a property or an NPC card on and
-     * lets the player
+     * Highlights every tile the player can buy a property or an NPC card on and lets the player
      * select one of them by clicking. The selected tile is highlighted differently.
      */
     private void enableShopSelection(GameSnapshot snapshot) {
