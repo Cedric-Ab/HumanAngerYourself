@@ -42,8 +42,8 @@
     </children>
   </VBox>
 
-  <!-- Settings Button, placeholder until settings are implemented -->
-  <Button disable="true" prefHeight="30.0" prefWidth="150.0" styleClass="settings-button" text="Settings"
+  <!-- Settings Button -->
+  <Button onAction="#openSettings" prefHeight="30.0" prefWidth="150.0" styleClass="settings-button" text="Settings"
           AnchorPane.bottomAnchor="20.0" AnchorPane.rightAnchor="20.0"/>
 
 </AnchorPane>

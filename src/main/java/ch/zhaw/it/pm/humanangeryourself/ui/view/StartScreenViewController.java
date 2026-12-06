@@ -3,6 +3,9 @@ package ch.zhaw.it.pm.humanangeryourself.ui.view;
 import javafx.event.Event;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.Dialog;
 import javafx.scene.control.TextField;
 
 import ch.zhaw.it.pm.humanangeryourself.api.PlayerColor;
@@ -82,6 +85,23 @@ public class StartScreenViewController {
             return;
         }
         onGameStart.accept(playerSetups);
+    }
+
+    /**
+     * Opens the settings dialog, where the handover screen can be switched on or off.
+     */
+    @FXML
+    private void openSettings() {
+        CheckBox handoverCheckBox = new CheckBox("Show handover screen between turns");
+        handoverCheckBox.selectedProperty().bindBidirectional(UiSettings.handoverScreenEnabledProperty());
+
+        Dialog<Void> dialog = new Dialog<>();
+        dialog.setTitle("Settings");
+        dialog.getDialogPane().setContent(handoverCheckBox);
+        dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
+        dialog.showAndWait();
+
+        handoverCheckBox.selectedProperty().unbindBidirectional(UiSettings.handoverScreenEnabledProperty());
     }
 
     /**
