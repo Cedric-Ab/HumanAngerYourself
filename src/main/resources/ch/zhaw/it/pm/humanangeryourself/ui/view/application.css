@@ -171,8 +171,20 @@
     -fx-effect: dropshadow(gaussian, black, 10, 0.6, 0, 0);
 }
 
-.active-home {
+.piece.targetable {
     -fx-stroke: -color-highlight;
+    -fx-stroke-width: 3;
+    -fx-effect: dropshadow(gaussian, black, 10, 0.6, 0, 0);
+}
+
+.piece.selected-target {
+    -fx-stroke: -color-selection;
+    -fx-stroke-width: 3;
+    -fx-effect: dropshadow(gaussian, -color-selection, 10, 0.6, 0, 0);
+}
+
+.active-home {
+    -fx-stroke: black;
     -fx-stroke-width: 6;
     -fx-effect: dropshadow(gaussian, black, 10, 0.6, 0, 0);
 }
