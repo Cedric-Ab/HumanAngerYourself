@@ -40,16 +40,6 @@ public class LocalGameService implements GameService, GameObserver {
     }
 
     /**
-     * Returns the current game state <b> as seen by the player who currently has to decide </b>.
-     *
-     * @return a new snapshot of the game
-     */
-    @Override
-    public GameSnapshot getSnapshot() {
-        return SnapshotFactory.create(controller, currentDecider());
-    }
-
-    /**
      * Submits an action on behalf of the player who currently has to decide.
      *
      * @param action the action chosen in the UI
@@ -74,6 +64,15 @@ public class LocalGameService implements GameService, GameObserver {
         listeners.add(Objects.requireNonNull(listener, "listener"));
     }
 
+    /**
+     * Returns the current game state <b> as seen by the player who currently has to decide </b>.
+     *
+     * @return a new snapshot of the game
+     */
+    @Override
+    public GameSnapshot getSnapshot() {
+        return SnapshotFactory.create(controller, currentDecider());
+    }
 
     /**
      * Called by the {@link GameController} after every state change.

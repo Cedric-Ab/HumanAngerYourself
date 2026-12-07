@@ -38,6 +38,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -82,7 +83,10 @@ public class BoardViewController {
 
     /** Diameter of the NPC shop marker. */
     private static final double NPC_MARKER_SIZE = 16;
-    /** Distance between the NPC marker and the short end of the tile (opposite of the properties). */
+    /**
+     * Distance between the NPC marker and the short end of the tile (opposite of
+     * the properties).
+     */
     private static final double NPC_EDGE_INSET = 3;
     /** Symbol shown on the NPC shop marker. */
     private static final String NPC_SYMBOL = "$";
@@ -96,8 +100,16 @@ public class BoardViewController {
     private static final String BUYABLE_STYLE = "buyable";
     private static final String ACTIVE_HOME_STYLE = "active-home";
     private static final String MOVABLE_PIECE_STYLE = "movable";
+    private static final String TARGETABLE_PIECE_STYLE = "targetable";
+    private static final String SELECTED_TARGET_STYLE = "selected-target";
 
     private final Map<Integer, Shape> tiles = new HashMap<>();
+
+    /**
+     * Piece the player targeted last while more targets are still needed (e.g. the
+     * own piece chosen for a switch card), null if no target selection is in progress.
+     */
+    private TargetPiece selectedTarget;
     private final Map<PlayerColor, Shape> homes = new EnumMap<>(PlayerColor.class);
 
     @FXML
@@ -133,59 +145,6 @@ public class BoardViewController {
     }
 
     /**
-     * Called by the FXML loader. Collects the board locations and scales the board
-     * to the available space.
-     */
-    @FXML
-    public void initialize() {
-        collectTiles();
-        homes.putAll(Map.of(
-                PlayerColor.RED, redHome,
-                PlayerColor.YELLOW, yellowHome,
-                PlayerColor.GREEN, greenHome,
-                PlayerColor.BLUE, blueHome));
-        bindBoardScale();
-    }
-
-    /**
-     * Connects the board to the view model and redraws it after every change of the
-     * game state.
-     *
-     * @param viewModel the view model of the game to display
-     */
-    public void setViewModel(GameViewModel viewModel) {
-        this.viewModel = viewModel;
-        viewModel.snapshotProperty().addListener((observable, oldSnapshot, newSnapshot) -> render(newSnapshot));
-        viewModel.selectedTileProperty().addListener((observable, oldTile, newTile) ->
-                enableInteractions(viewModel.snapshotProperty().get()));
-        render(viewModel.snapshotProperty().get());
-
-        boardRoot.getScene().addEventHandler(KeyEvent.KEY_PRESSED, event -> {
-            if (event.getCode().isDigitKey()) {
-                if (numberPressHandler != null) {
-                    if (numberPressHandler.apply(Integer.parseInt(event.getText()))) {
-                        event.consume();
-                    }
-                }
-            } else if (event.getCode().toString().equals("ENTER") || event.getCode().toString().equals("SPACE")) {
-                if (enterPressHandler != null) {
-                    if (enterPressHandler.get()) {
-                        event.consume();
-                    }
-                }
-            }
-        });
-    }
-
-    private void render(GameSnapshot snapshot) {
-        highlightActiveHome(snapshot.currentPlayer());
-        drawProperties(snapshot.properties());
-        drawNpcs(snapshot.npcs());
-        drawPieces(snapshot.pieces(), movablePieceTiles(snapshot), snapshot.decision().decider());
-        enableInteractions(snapshot);
-    }
-
-    /**
      * Returns the tiles of the pieces the deciding player can move with the
      * available {@link MovePiece} actions, e.g. after rolling the die.
      */
@@ -193,82 +152,6 @@ public class BoardViewController {
         return availableActions(snapshot, MovePiece.class).stream()
                 .map(MovePiece::startTile)
                 .collect(Collectors.toSet());
-    }
-
-    private void highlightActiveHome(PlayerColor currentPlayer) {
-        homes.forEach((color, home) -> setStyle(home, ACTIVE_HOME_STYLE, color == currentPlayer));
-    }
-
-    private void drawPieces(List<PieceInfo> pieces, Set<Integer> movableTiles, PlayerColor decider) {
-        piecePane.getChildren().clear();
-        Map<Integer, List<PieceInfo>> piecesByTile = pieces.stream()
-                .collect(Collectors.groupingBy(PieceInfo::tile, LinkedHashMap::new, Collectors.toList()));
-        piecesByTile.forEach((tileId, piecesOnTile) -> drawPiecesOnTile(tile(tileId), piecesOnTile,
-                piece -> piece.color() == decider && movableTiles.contains(piece.tile())));
-    }
-
-    /**
-     * Draws the pieces of one tile in a square grid centered on the tile and
-     * highlights the pieces that can be moved.
-     * <p>
-     * The grid is laid out in the tile's own (unrotated) coordinates and then
-     * transformed to the board, so rotated tiles (the diagonal track tiles) get
-     * the same piece size as straight ones instead of being measured by their
-     * larger axis-aligned bounding box.
-     * </p>
-     */
-    private void drawPiecesOnTile(Shape tile, List<PieceInfo> piecesOnTile, Predicate<PieceInfo> isMovable) {
-        Bounds bounds = tile.getBoundsInLocal();
-        int gridSize = (int) Math.ceil(Math.sqrt(piecesOnTile.size()));
-        double spacing = Math.min(MAX_PIECE_SPACING,
-                Math.min(bounds.getWidth(), bounds.getHeight()) / (gridSize + 1));
-        double radius = Math.clamp(spacing * RADIUS_TO_SPACING_RATIO, MIN_PIECE_RADIUS, MAX_PIECE_RADIUS);
-        double gridCenter = (gridSize - 1) / 2.0;
-
-        for (int slot = 0; slot < piecesOnTile.size(); slot++) {
-            Point2D center = tile.localToParent(
-                    bounds.getCenterX() + (slot % gridSize - gridCenter) * spacing,
-                    bounds.getCenterY() + (slot / gridSize - gridCenter) * spacing);
-            PieceInfo pieceInfo = piecesOnTile.get(slot);
-            Circle piece = new PieceCircle(pieceInfo, center.getX(), center.getY(), radius, isMovable.test(pieceInfo));
-            piecePane.getChildren().add(piece);
-        }
-    }
-
-    private void drawProperties(List<PropertyInfo> properties) {
-        propertyPane.getChildren().clear();
-        for (PropertyInfo property : properties) {
-            drawProperty(tile(property.tile()), property);
-        }
-    }
-
-    /**
-     * Draws a property as 1 (small), 2 (medium) or 3 (large) squares in the owner's color.
-     * <p>
-     * The squares are lined up across the tile near one of its short ends, so they are not
-     * hidden by the pieces in the middle of the tile. Like the pieces, they are laid out in the
-     * tile's own (unrotated) coordinates and rotated together with the tile.
-     * </p>
-     */
-    private void drawProperty(Shape tile, PropertyInfo property) {
-        Bounds bounds = tile.getBoundsInLocal();
-        boolean horizontal = bounds.getWidth() >= bounds.getHeight();
-        int squareCount = squareCountOf(property.size());
-        double along = (horizontal ? bounds.getMinX() : bounds.getMinY())
-                + PROPERTY_EDGE_INSET + PROPERTY_SQUARE_SIZE / 2;
-        double acrossCenter = horizontal ? bounds.getCenterY() : bounds.getCenterX();
-        double step = PROPERTY_SQUARE_SIZE + PROPERTY_SQUARE_GAP;
-
-        for (int i = 0; i < squareCount; i++) {
-            double across = acrossCenter + (i - (squareCount - 1) / 2.0) * step;
-            Point2D center = horizontal ? tile.localToParent(along, across) : tile.localToParent(across, along);
-            Rectangle square = new Rectangle(
-                    center.getX() - PROPERTY_SQUARE_SIZE / 2, center.getY() - PROPERTY_SQUARE_SIZE / 2,
-                    PROPERTY_SQUARE_SIZE, PROPERTY_SQUARE_SIZE);
-            square.setRotate(tile.getRotate());
-            square.getStyleClass().addAll(PROPERTY_STYLE, styleClassOf(property.owner()));
-            propertyPane.getChildren().add(square);
-        }
     }
 
     private static int squareCountOf(PropertySize size) {
@@ -279,17 +162,9 @@ public class BoardViewController {
         };
     }
 
-    private void drawNpcs(List<NpcInfo> npcs) {
-        npcPane.getChildren().clear();
-        for (NpcInfo npc : npcs) {
-            Shape tile = tile(npc.tile());
-            npcPane.getChildren().add(createNpcMarker(tile));
-            Tooltip.install(tile, new Tooltip(shopDescription(npc)));
-        }
-    }
-
     /**
-     * Creates a round "$" marker near the short end of the tile opposite of the property squares,
+     * Creates a round "$" marker near the short end of the tile opposite of the
+     * property squares,
      * so the shop stays visible next to properties and pieces.
      */
     private static Label createNpcMarker(Shape tile) {
@@ -316,6 +191,186 @@ public class BoardViewController {
         return npc.name() + npc.offers().stream()
                 .map(offer -> "\n" + offer.cardType() + ": " + offer.price())
                 .collect(Collectors.joining());
+    }
+
+    private static <A extends Action> List<A> availableActions(GameSnapshot snapshot, Class<A> type) {
+        return snapshot.decision().availableActions().stream()
+                .filter(type::isInstance)
+                .map(type::cast)
+                .toList();
+    }
+
+    private static void setStyle(Node node, String styleClass, boolean enabled) {
+        node.getStyleClass().remove(styleClass);
+        if (enabled) {
+            node.getStyleClass().add(styleClass);
+        }
+    }
+
+    private static String styleClassOf(PlayerColor color) {
+        return color.name().toLowerCase(Locale.ROOT);
+    }
+
+    /**
+     * Called by the FXML loader. Collects the board locations and scales the board
+     * to the available space.
+     */
+    @FXML
+    public void initialize() {
+        collectTiles();
+        homes.putAll(Map.of(
+                PlayerColor.RED, redHome,
+                PlayerColor.YELLOW, yellowHome,
+                PlayerColor.GREEN, greenHome,
+                PlayerColor.BLUE, blueHome));
+        bindBoardScale();
+    }
+
+    /**
+     * Connects the board to the view model and redraws it after every change of the
+     * game state.
+     *
+     * @param viewModel the view model of the game to display
+     */
+    public void setViewModel(GameViewModel viewModel) {
+        this.viewModel = viewModel;
+        viewModel.snapshotProperty().addListener((observable, oldSnapshot, newSnapshot) -> render(newSnapshot));
+        viewModel.selectedTileProperty()
+                .addListener((observable, oldTile, newTile) -> enableInteractions(viewModel.snapshotProperty().get()));
+        render(viewModel.snapshotProperty().get());
+
+        boardRoot.getScene().addEventHandler(KeyEvent.KEY_PRESSED, event -> {
+            if (event.getCode().isDigitKey()) {
+                if (numberPressHandler != null) {
+                    if (numberPressHandler.apply(Integer.parseInt(event.getText()))) {
+                        event.consume();
+                    }
+                }
+            } else if (event.getCode().toString().equals("ENTER") || event.getCode().toString().equals("SPACE")) {
+                if (enterPressHandler != null) {
+                    if (enterPressHandler.get()) {
+                        event.consume();
+                    }
+                }
+            }
+        });
+    }
+
+    private void render(GameSnapshot snapshot) {
+        highlightActiveHome(snapshot.currentPlayer());
+        drawProperties(snapshot.properties());
+        drawNpcs(snapshot.npcs());
+        Set<TargetPiece> targets = Set.copyOf(availableActions(snapshot, TargetPiece.class));
+        updateSelectedTarget(targets);
+        drawPieces(snapshot.pieces(), movablePieceTiles(snapshot), snapshot.decision().decider(), targets);
+        enableInteractions(snapshot);
+    }
+
+    /**
+     * Keeps the last targeted piece selected only while the player still has to
+     * choose further targets.
+     * If the targeting is over or the selection was not accepted (the piece is still
+     * offered as a target), the selection is cleared.
+     */
+    private void updateSelectedTarget(Set<TargetPiece> targets) {
+        if (selectedTarget != null && (targets.isEmpty() || targets.contains(selectedTarget))) {
+            selectedTarget = null;
+        }
+    }
+
+    private void highlightActiveHome(PlayerColor currentPlayer) {
+        homes.forEach((color, home) -> setStyle(home, ACTIVE_HOME_STYLE, color == currentPlayer));
+    }
+
+    private void drawPieces(List<PieceInfo> pieces, Set<Integer> movableTiles, PlayerColor decider,
+            Set<TargetPiece> targets) {
+        piecePane.getChildren().clear();
+        Map<Integer, List<PieceInfo>> piecesByTile = pieces.stream()
+                .collect(Collectors.groupingBy(PieceInfo::tile, LinkedHashMap::new, Collectors.toList()));
+        piecesByTile.forEach((tileId, piecesOnTile) -> drawPiecesOnTile(tile(tileId), piecesOnTile,
+                (pieceInfo, piece) -> {
+                    TargetPiece asTarget = new TargetPiece(pieceInfo.color(), pieceInfo.tile());
+                    setStyle(piece, MOVABLE_PIECE_STYLE,
+                            pieceInfo.color() == decider && movableTiles.contains(pieceInfo.tile()));
+                    setStyle(piece, TARGETABLE_PIECE_STYLE, targets.contains(asTarget));
+                    setStyle(piece, SELECTED_TARGET_STYLE, asTarget.equals(selectedTarget));
+                }));
+    }
+
+    /**
+     * Draws the pieces of one tile in a square grid centered on the tile and
+     * highlights the pieces the player can interact with.
+     * <p>
+     * The grid is laid out in the tile's own (unrotated) coordinates and then
+     * transformed to the board, so rotated tiles (the diagonal track tiles) get
+     * the same piece size as straight ones instead of being measured by their
+     * larger axis-aligned bounding box.
+     * </p>
+     */
+    private void drawPiecesOnTile(Shape tile, List<PieceInfo> piecesOnTile,
+            BiConsumer<PieceInfo, Circle> highlight) {
+        Bounds bounds = tile.getBoundsInLocal();
+        int gridSize = (int) Math.ceil(Math.sqrt(piecesOnTile.size()));
+        double spacing = Math.min(MAX_PIECE_SPACING,
+                Math.min(bounds.getWidth(), bounds.getHeight()) / (gridSize + 1));
+        double radius = Math.clamp(spacing * RADIUS_TO_SPACING_RATIO, MIN_PIECE_RADIUS, MAX_PIECE_RADIUS);
+        double gridCenter = (gridSize - 1) / 2.0;
+
+        for (int slot = 0; slot < piecesOnTile.size(); slot++) {
+            Point2D center = tile.localToParent(
+                    bounds.getCenterX() + (slot % gridSize - gridCenter) * spacing,
+                    bounds.getCenterY() + (slot / gridSize - gridCenter) * spacing);
+            PieceInfo pieceInfo = piecesOnTile.get(slot);
+            Circle piece = new PieceCircle(pieceInfo, center.getX(), center.getY(), radius, isMovable.test(pieceInfo));
+            highlight.accept(pieceInfo, piece);
+            piecePane.getChildren().add(piece);
+        }
+    }
+
+    private void drawProperties(List<PropertyInfo> properties) {
+        propertyPane.getChildren().clear();
+        for (PropertyInfo property : properties) {
+            drawProperty(tile(property.tile()), property);
+        }
+    }
+
+    /**
+     * Draws a property as 1 (small), 2 (medium) or 3 (large) squares in the owner's
+     * color.
+     * <p>
+     * The squares are lined up across the tile near one of its short ends, so they
+     * are not hidden by the pieces in the middle of the tile. Like the pieces, they are
+     * laid out in the tile's own (unrotated) coordinates and rotated together with the tile.
+     * </p>
+     */
+    private void drawProperty(Shape tile, PropertyInfo property) {
+        Bounds bounds = tile.getBoundsInLocal();
+        boolean horizontal = bounds.getWidth() >= bounds.getHeight();
+        int squareCount = squareCountOf(property.size());
+        double along = (horizontal ? bounds.getMinX() : bounds.getMinY())
+                + PROPERTY_EDGE_INSET + PROPERTY_SQUARE_SIZE / 2;
+        double acrossCenter = horizontal ? bounds.getCenterY() : bounds.getCenterX();
+        double step = PROPERTY_SQUARE_SIZE + PROPERTY_SQUARE_GAP;
+
+        for (int i = 0; i < squareCount; i++) {
+            double across = acrossCenter + (i - (squareCount - 1) / 2.0) * step;
+            Point2D center = horizontal ? tile.localToParent(along, across) : tile.localToParent(across, along);
+            Rectangle square = new Rectangle(
+                    center.getX() - PROPERTY_SQUARE_SIZE / 2, center.getY() - PROPERTY_SQUARE_SIZE / 2,
+                    PROPERTY_SQUARE_SIZE, PROPERTY_SQUARE_SIZE);
+            square.setRotate(tile.getRotate());
+            square.getStyleClass().addAll(PROPERTY_STYLE, styleClassOf(property.owner()));
+            propertyPane.getChildren().add(square);
+        }
+    }
+
+    private void drawNpcs(List<NpcInfo> npcs) {
+        npcPane.getChildren().clear();
+        for (NpcInfo npc : npcs) {
+            Shape tile = tile(npc.tile());
+            npcPane.getChildren().add(createNpcMarker(tile));
+            Tooltip.install(tile, new Tooltip(shopDescription(npc)));
+        }
     }
 
     /**
@@ -377,13 +432,16 @@ public class BoardViewController {
 
     private List<Integer> enableTargetPiece(GameSnapshot snapshot) {
         availableActions(snapshot, TargetPiece.class)
-                .forEach(target -> onClick(tile(target.targetTile()), () -> submit(target)));
+                .forEach(target -> onClick(tile(target.targetTile()), () -> {
+                    selectedTarget = target;
+                    viewModel.submit(target);
+                }));
         return availableActions(snapshot, TargetPiece.class).stream().map(TargetPiece::targetTile).toList();
     }
 
     /**
-     * Highlights every tile the player can buy a property or an NPC card on and lets the player
-     * select one of them by clicking. The selected tile is highlighted differently.
+     * Highlights every tile the player can buy a property or an NPC card on and
+     * lets the player select one of them by clicking. The selected tile is highlighted differently.
      *
      * @return the list of tiles that can be selected for buying a property or an NPC card
      */
@@ -446,30 +504,12 @@ public class BoardViewController {
         shape.setOnMouseClicked(event -> action.run());
     }
 
-    private static <A extends Action> List<A> availableActions(GameSnapshot snapshot, Class<A> type) {
-        return snapshot.decision().availableActions().stream()
-                .filter(type::isInstance)
-                .map(type::cast)
-                .toList();
-    }
-
     private Shape tile(int tileId) {
         Shape tile = tiles.get(tileId);
         if (tile == null) {
             throw new IllegalStateException("The board has no location for tile id " + tileId);
         }
         return tile;
-    }
-
-    private static void setStyle(Node node, String styleClass, boolean enabled) {
-        node.getStyleClass().remove(styleClass);
-        if (enabled) {
-            node.getStyleClass().add(styleClass);
-        }
-    }
-
-    private static String styleClassOf(PlayerColor color) {
-        return color.name().toLowerCase(Locale.ROOT);
     }
 
     /**

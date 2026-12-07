@@ -15,6 +15,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Random;
 
+import static ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.RollResult;
+
 /**
  * Defines the movement rules for pieces on the game board.
  * <p>
@@ -75,21 +77,20 @@ public class MovementRules {
     /**
      * Simulates a six-sided die roll.
      *
-     * @return a random number between 1 and 6
+     * @return a new RollResult with the die roll and effective roll equal to the die roll
      */
-    public int rollDie() {
-        return RANDOM.nextInt(1, 7);
+    public RollResult rollDie() {
+        return new RollResult(RANDOM.nextInt(1, 7));
     }
 
     /**
      * Simulates a die roll with the modifier's multiplier.
      *
      * @param modifier the modifier applied to the roll
-     * @return the modified die roll
+     * @return a new RollResult with the die roll and effective roll equal to the die roll multiplied by the modifier's factor
      */
-    public int rollDie(RollModifier modifier) {
-        int index = RANDOM.nextInt(modifier.possibleValues().size());
-        return modifier.possibleValues().get(index);
+    public RollResult rollDie(RollModifier modifier) {
+        return rollDie().applyFactor(modifier.factor());
     }
 
     /**
@@ -137,16 +138,16 @@ public class MovementRules {
      * when passing its endpoint. Pieces already in the staircase move towards
      * the finish area, with excess steps causing them to move backwards.
      *
-     * @param player the player whose possible moves are calculated
-     * @param roll   the result of the die roll
+     * @param player     the player whose possible moves are calculated
+     * @param rollResult the result of the die roll, including the effective roll after applying any modifiers
      * @return a list of possible move actions
      */
-    public List<MovePiece> getPossibleMoves(Player player, int roll) {
+    public List<MovePiece> getPossibleMoves(Player player, RollResult rollResult) {
         List<MovePiece> possibleActions = new ArrayList<>();
         List<Piece> pieces = player.getPieces();
 
         for (Piece piece : pieces) {
-            getPossibleMoveOfPiece(piece, player, roll).ifPresent(possibleActions::add);
+            getPossibleMoveOfPiece(piece, player, rollResult).ifPresent(possibleActions::add);
         }
         return possibleActions;
     }
@@ -154,16 +155,21 @@ public class MovementRules {
     /**
      * Calculates the possible move of a single piece for a given player and die roll.
      *
-     * @param piece  the piece whose possible move is calculated
-     * @param player the player whose possible moves are calculated
-     * @param roll   the result of the die roll
+     * @param piece      the piece whose possible move is calculated
+     * @param player     the player whose possible moves are calculated
+     * @param rollResult the result of the die roll, including the effective roll after applying any modifiers
      * @return an optional move action, or empty if no move is possible
      */
-    private Optional<MovePiece> getPossibleMoveOfPiece(Piece piece, Player player, int roll) {
+    private Optional<MovePiece> getPossibleMoveOfPiece(Piece piece, Player player, RollResult rollResult) {
+        Optional<MovePiece> moveOutOfHome = canMoveOutOfHome(piece, player, rollResult);
+        if (moveOutOfHome.isPresent()) {
+            return moveOutOfHome;
+        }
+
         int startTile = piece.getCurrentTile().getId();
 
         int intermediateDestination = startTile;
-        int remainingSteps = roll;
+        int remainingSteps = rollResult.effectiveRoll();
         while (remainingSteps > 0) {
             Optional<PartialMove> result = partialMove(intermediateDestination, remainingSteps, player);
             if (result.isEmpty()) {
@@ -175,6 +181,23 @@ public class MovementRules {
         }
 
         return Optional.of(new MovePiece(startTile, intermediateDestination));
+    }
+
+    /**
+     * Checks if a piece can move out of its home area based on the die roll.
+     *
+     * @param piece      the piece whose possible move is calculated
+     * @param player     the player whose possible moves are calculated
+     * @param rollResult the result of the die roll, including the effective roll after applying any modifiers
+     * @return an optional move action, or empty if no move is possible
+     */
+    private Optional<MovePiece> canMoveOutOfHome(Piece piece, Player player, RollResult rollResult) {
+        if (piece.getCurrentTile().getType() != TileType.HOME
+                || (rollResult.dieRoll() != 5 && rollResult.dieRoll() != 6)) {
+            return Optional.empty();
+        }
+
+        return Optional.of(new MovePiece(piece.getCurrentTile().getId(), getStartTileId(player)));
     }
 
     /**
@@ -197,9 +220,7 @@ public class MovementRules {
         TileType currentTileType = board.getTileById(currentTile).getType();
 
         return switch (currentTileType) {
-            case HOME -> (steps == 5 || steps == 6)
-                    ? Optional.of(new PartialMove(getStartTileId(player), 0)) // move onto the track
-                    : Optional.empty(); // stay put
+            case HOME -> Optional.empty(); // any possible moves should have already been handled
             case TRACK, SAFE -> Optional.of(partialMoveOnTrack(currentTile, steps, player));
             case STAIRCASE -> partialMoveOnStaircase(currentTile, steps, player);
             case FINISH_AREA -> Optional.empty(); // no moves allowed from the finish area
