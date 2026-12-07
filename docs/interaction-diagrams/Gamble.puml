@@ -1,0 +1,15 @@
+@startuml
+
+participant GameController
+participant StartOfTurnPhase
+participant GamblingPhase
+participant "PhaseOutcome.Transition" as Transition
+
+GameController -> StartOfTurnPhase : handle(player, Gamble)
+create GamblingPhase
+StartOfTurnPhase -> GamblingPhase : nextPhase = new(game)
+create Transition
+StartOfTurnPhase -> Transition : transition = new(nextPhase)
+StartOfTurnPhase --> GameController : transition
+
+@enduml
