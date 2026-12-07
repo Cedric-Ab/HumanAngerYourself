@@ -12,5 +12,4 @@ import ch.zhaw.it.pm.humanangeryourself.api.CardType;
  * @see Card
  */
 public non-sealed interface Block extends Card {
-
 }

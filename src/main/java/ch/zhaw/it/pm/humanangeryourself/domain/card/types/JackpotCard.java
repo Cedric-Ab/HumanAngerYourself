@@ -16,6 +16,16 @@ public class JackpotCard implements ApplicableCard {
     }
 
     /**
+     * Returns the type of this card.
+     *
+     * @return {@link CardType#JACKPOT}
+     */
+    @Override
+    public CardType type() {
+        return CardType.JACKPOT;
+    }
+
+    /**
      * Adds the configured jackpot amount to the player's balance.
      *
      * @param game   the game in which the card is drawn
@@ -24,15 +34,5 @@ public class JackpotCard implements ApplicableCard {
     @Override
     public void apply(Game game, Player player) {
         player.changeBalanceBy(game.getConfig().cards().jackpot());
-    }
-
-    /**
-     * Returns the type of this card.
-     *
-     * @return {@link CardType#JACKPOT}
-     */
-    @Override
-    public CardType type() {
-        return CardType.JACKPOT;
     }
 }

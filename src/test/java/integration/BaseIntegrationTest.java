@@ -24,6 +24,7 @@ import java.util.List;
  * Base class for integration tests
  * that provides utility methods for interacting with the game controller and game state.
  */
+@SuppressWarnings("SameParameterValue")
 public abstract class BaseIntegrationTest {
     private final RiggedController controller = new RiggedController();
 
@@ -55,10 +56,6 @@ public abstract class BaseIntegrationTest {
 
     protected void setRollDieResult(int result) {
         controller.setRollDieResult(result);
-    }
-
-    protected void setRollDieResult(int result, Class<? extends ActionModifier.RollModifier> modifier) {
-        controller.setRollDieResult(result, modifier);
     }
 
     protected void setGambleResult(long money) {

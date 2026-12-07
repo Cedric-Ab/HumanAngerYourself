@@ -10,6 +10,7 @@ import ch.zhaw.it.pm.humanangeryourself.api.PropertySize;
 import ch.zhaw.it.pm.humanangeryourself.api.action.BuyProperty;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PropertyInfo;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @DisplayName("Property Integration Test")
@@ -49,7 +50,7 @@ public class PropertyIntegrationTest extends BaseIntegrationTest {
         long rentAmount = moneyDebtorBefore - moneyDebtorAfter;
 
         assertTrue(rentAmount > 0, "Debtor should have paid rent, but no money was deducted.");
-        assertTrue(moneyOwnerAfter - moneyOwnerBefore == rentAmount,
+        assertEquals(moneyOwnerAfter - moneyOwnerBefore, rentAmount,
                 "Owner should have received the same amount of money that the debtor paid.");
     }
 

@@ -26,7 +26,7 @@ import java.util.Optional;
  *
  * <p>The card can only be played if {@link #isApplicable(Game, Player)} returns {@code true}.</p>
  */
-public class SwitchCard implements ApplicableCard, Targeted<TargetPiece>, HasPreconditions {
+public class SwitchCard implements ApplicableCard, HasPreconditions, Targeted<TargetPiece> {
 
     /**
      * Number of pieces that have to be selected before the card can be applied.
@@ -40,6 +40,63 @@ public class SwitchCard implements ApplicableCard, Targeted<TargetPiece>, HasPre
     private final List<TargetPiece> selectedPieces = new ArrayList<>();
 
     /**
+     * Returns whether the piece may be switched. Pieces on safe tiles (home, staircase,
+     * finish, safe spaces) are excluded.
+     *
+     * @param piece the piece to check
+     * @return {@code true} if the piece stands on an unsafe tile
+     */
+    private static boolean isSwitchable(Piece piece) {
+        return !piece.getCurrentTile().isSafe();
+    }
+
+    /**
+     * Looks up the piece described by the target and checks that it can be switched.
+     *
+     * @param game   the game the piece belongs to
+     * @param target the selected piece
+     * @return the piece on the target tile
+     * @throws InvalidActionException if the owner has no piece on that tile
+     *                                or the piece stands on a safe tile
+     */
+    private static Piece findSwitchablePiece(Game game, TargetPiece target) {
+        Piece piece = game.getPlayer(target.targetPlayer())
+                .getPiece(game.getBoard().getTileById(target.targetTile()))
+                .orElseThrow(() -> new InvalidActionException(
+                        "no piece of " + target.targetPlayer() + " on tile " + target.targetTile()));
+
+        if (!isSwitchable(piece)) {
+            throw new InvalidActionException(
+                    "piece on tile " + target.targetTile() + " is on a safe tile and cannot be switched");
+        }
+        return piece;
+    }
+
+    /**
+     * Returns whether the player has at least one piece on an unsafe tile.
+     *
+     * @param player the player to check
+     * @return {@code true} if at least one piece of the player can be switched
+     */
+    private static boolean hasSwitchablePiece(Player player) {
+        return player.getPieces().stream().anyMatch(SwitchCard::isSwitchable);
+    }
+
+    /**
+     * Exchanges the current tiles of the two pieces.
+     *
+     * @param first  the first piece
+     * @param second the second piece
+     */
+    private static void swapTiles(Piece first, Piece second) {
+        Tile firstTile = first.getCurrentTile();
+        Tile secondTile = second.getCurrentTile();
+
+        first.moveTo(secondTile);
+        second.moveTo(firstTile);
+    }
+
+    /**
      * Returns the type of this card.
      *
      * @return {@link CardType#SWITCH}
@@ -47,6 +104,59 @@ public class SwitchCard implements ApplicableCard, Targeted<TargetPiece>, HasPre
     @Override
     public CardType type() {
         return CardType.SWITCH;
+    }
+
+    /**
+     * Swaps the tiles of the two selected pieces.
+     *
+     * <p>Both pieces are looked up and validated before anything is moved, so the game
+     * stays unchanged if the action is invalid. The validation is repeated here because the
+     * state of the game may have changed since the pieces were selected.</p>
+     *
+     * @param game   the game in which the card is played
+     * @param player the player who plays the card
+     * @throws InvalidActionException if fewer than two pieces were selected, the first piece does
+     *                                not belong to the player, the second piece belongs to the
+     *                                player, a selected piece does not exist or one of them
+     *                                stands on a safe tile
+     */
+    @Override
+    public void apply(Game game, Player player) {
+        if (requiresFurtherTarget(game, player)) {
+            throw new InvalidActionException("two pieces must be selected before the card can be applied");
+        }
+
+        TargetPiece own = selectedPieces.get(0);
+        TargetPiece other = selectedPieces.get(1);
+
+        if (own.targetPlayer() != player.getColor()) {
+            throw new InvalidActionException("the first piece must belong to the player who plays the card");
+        }
+        if (other.targetPlayer() == player.getColor()) {
+            throw new InvalidActionException("the second piece must belong to another player");
+        }
+
+        Piece first = findSwitchablePiece(game, own);
+        Piece second = findSwitchablePiece(game, other);
+
+        swapTiles(first, second);
+    }
+
+    /**
+     * Returns the player whose piece is switched away and who may therefore block the card:
+     * the owner of the first selected piece that does not belong to the playing player.
+     *
+     * @param game   the game in which the card is played
+     * @param player the player who plays the card
+     * @return the attacked player, or empty if both selected pieces belong to the playing player
+     */
+    @Override
+    public Optional<Player> getDefender(Game game, Player player) {
+        return selectedPieces.stream()
+                .map(TargetPiece::targetPlayer)
+                .filter(color -> color != player.getColor())
+                .findFirst()
+                .map(game::getPlayer);
     }
 
     /**
@@ -132,116 +242,4 @@ public class SwitchCard implements ApplicableCard, Targeted<TargetPiece>, HasPre
 
         selectedPieces.add(targetPiece);
     }
-
-    /**
-     * Swaps the tiles of the two selected pieces.
-     *
-     * <p>Both pieces are looked up and validated before anything is moved, so the game
-     * stays unchanged if the action is invalid. The validation is repeated here because the
-     * state of the game may have changed since the pieces were selected.</p>
-     *
-     * @param game   the game in which the card is played
-     * @param player the player who plays the card
-     * @throws InvalidActionException if fewer than two pieces were selected, the first piece does
-     *                                not belong to the player, the second piece belongs to the
-     *                                player, a selected piece does not exist or one of them
-     *                                stands on a safe tile
-     */
-    @Override
-    public void apply(Game game, Player player) {
-        if (requiresFurtherTarget(game, player)) {
-            throw new InvalidActionException("two pieces must be selected before the card can be applied");
-        }
-
-        TargetPiece own = selectedPieces.get(0);
-        TargetPiece other = selectedPieces.get(1);
-
-        if (own.targetPlayer() != player.getColor()) {
-            throw new InvalidActionException("the first piece must belong to the player who plays the card");
-        }
-        if (other.targetPlayer() == player.getColor()) {
-            throw new InvalidActionException("the second piece must belong to another player");
-        }
-
-        Piece first = findSwitchablePiece(game, own);
-        Piece second = findSwitchablePiece(game, other);
-
-        swapTiles(first, second);
-    }
-
-    /**
-     * Returns whether the piece may be switched. Pieces on safe tiles (home, staircase,
-     * finish, safe spaces) are excluded.
-     *
-     * @param piece the piece to check
-     * @return {@code true} if the piece stands on an unsafe tile
-     */
-    private static boolean isSwitchable(Piece piece) {
-        return !piece.getCurrentTile().isSafe();
-    }
-
-    /**
-     * Looks up the piece described by the target and checks that it can be switched.
-     *
-     * @param game   the game the piece belongs to
-     * @param target the selected piece
-     * @return the piece on the target tile
-     * @throws InvalidActionException if the owner has no piece on that tile
-     *                                or the piece stands on a safe tile
-     */
-    private static Piece findSwitchablePiece(Game game, TargetPiece target) {
-        Piece piece = game.getPlayer(target.targetPlayer())
-                .getPiece(game.getBoard().getTileById(target.targetTile()))
-                .orElseThrow(() -> new InvalidActionException(
-                        "no piece of " + target.targetPlayer() + " on tile " + target.targetTile()));
-
-        if (!isSwitchable(piece)) {
-            throw new InvalidActionException(
-                    "piece on tile " + target.targetTile() + " is on a safe tile and cannot be switched");
-        }
-        return piece;
-    }
-
-    /**
-     * Returns whether the player has at least one piece on an unsafe tile.
-     *
-     * @param player the player to check
-     * @return {@code true} if at least one piece of the player can be switched
-     */
-    private static boolean hasSwitchablePiece(Player player) {
-        return player.getPieces().stream().anyMatch(SwitchCard::isSwitchable);
-    }
-
-    /**
-     * Exchanges the current tiles of the two pieces.
-     *
-     * @param first  the first piece
-     * @param second the second piece
-     */
-    private static void swapTiles(Piece first, Piece second) {
-        Tile firstTile = first.getCurrentTile();
-        Tile secondTile = second.getCurrentTile();
-
-        first.moveTo(secondTile);
-        second.moveTo(firstTile);
-    }
-
-
-    /**
-     * Returns the player whose piece is switched away and who may therefore block the card:
-     * the owner of the first selected piece that does not belong to the playing player.
-     *
-     * @param game   the game in which the card is played
-     * @param player the player who plays the card
-     * @return the attacked player, or empty if both selected pieces belong to the playing player
-     */
-    @Override
-    public Optional<Player> getDefender(Game game, Player player) {
-        return selectedPieces.stream()
-                .map(TargetPiece::targetPlayer)
-                .filter(color -> color != player.getColor())
-                .findFirst()
-                .map(game::getPlayer);
-    }
-
 }

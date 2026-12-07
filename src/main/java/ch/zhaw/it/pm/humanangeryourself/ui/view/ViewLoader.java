@@ -42,6 +42,10 @@ public abstract class ViewLoader<C> {
         }
     }
 
+    private static URL resource(String name) {
+        return Objects.requireNonNull(ViewLoader.class.getResource(name), "Missing resource: " + name);
+    }
+
     /**
      * Returns the controller of the loaded view.
      *
@@ -58,9 +62,5 @@ public abstract class ViewLoader<C> {
      */
     public Scene getScene() {
         return scene;
-    }
-
-    private static URL resource(String name) {
-        return Objects.requireNonNull(ViewLoader.class.getResource(name), "Missing resource: " + name);
     }
 }

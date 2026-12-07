@@ -12,10 +12,21 @@
     -fx-background-color: white;
 }
 
-.red    { -player-color: -color-red; }
-.yellow { -player-color: -color-yellow; }
-.green  { -player-color: -color-green; }
-.blue   { -player-color: -color-blue; }
+.red {
+    -player-color: -color-red;
+}
+
+.yellow {
+    -player-color: -color-yellow;
+}
+
+.green {
+    -player-color: -color-green;
+}
+
+.blue {
+    -player-color: -color-blue;
+}
 
 .panel {
     -fx-border-color: black;
@@ -47,6 +58,10 @@
     -fx-font-size: 18;
 }
 
+.handover-screen {
+    -fx-background-color: -player-color;
+}
+
 .turn-label {
     -fx-font-size: 34;
 }
@@ -57,6 +72,42 @@
 
 .result-label {
     -fx-font-size: 20;
+}
+
+.cards-scroll,
+.cards-scroll > .viewport {
+    -fx-background-color: transparent;
+}
+
+.card {
+    -fx-min-width: 74;
+    -fx-pref-width: 74;
+    -fx-max-width: 74;
+    -fx-min-height: 90;
+    -fx-pref-height: 90;
+    -fx-max-height: 90;
+    -fx-background-color: black, linear-gradient(to bottom, #fff8e1, #ffe7a8);
+    -fx-background-insets: 0, 1.5;
+    -fx-background-radius: 6, 5;
+    -fx-padding: 3;
+    -fx-cursor: hand;
+}
+
+.card:hover {
+    -fx-background-color: -color-highlight, linear-gradient(to bottom, #fffdf3, #ffefc2);
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.4), 8, 0.3, 0, 2);
+}
+
+.card:disabled {
+    -fx-opacity: 0.6;
+    -fx-cursor: default;
+}
+
+.card-title {
+    -fx-font-size: 10.5;
+    -fx-font-weight: bold;
+    -fx-text-alignment: center;
+    -fx-alignment: center;
 }
 
 .tile {
@@ -120,8 +171,20 @@
     -fx-effect: dropshadow(gaussian, black, 10, 0.6, 0, 0);
 }
 
-.active-home {
+.piece.targetable {
     -fx-stroke: -color-highlight;
+    -fx-stroke-width: 3;
+    -fx-effect: dropshadow(gaussian, black, 10, 0.6, 0, 0);
+}
+
+.piece.selected-target {
+    -fx-stroke: -color-selection;
+    -fx-stroke-width: 3;
+    -fx-effect: dropshadow(gaussian, -color-selection, 10, 0.6, 0, 0);
+}
+
+.active-home {
+    -fx-stroke: black;
     -fx-stroke-width: 6;
     -fx-effect: dropshadow(gaussian, black, 10, 0.6, 0, 0);
 }
