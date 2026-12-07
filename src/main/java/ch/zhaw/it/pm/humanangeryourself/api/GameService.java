@@ -13,25 +13,27 @@ import ch.zhaw.it.pm.humanangeryourself.api.snapshot.GameSnapshot;
  */
 public interface GameService {
     /**
-     * Informs the game logic about an action of the player who currently has to decide.
+     * Submits an action for the player who currently has to decide.
      *
-     * @param action performed action
-     * @throws InvalidActionException if the action is not allowed in the current game state
-     *
+     * @param action action to submit; must not be {@code null}
+     * @throws InvalidActionException if there is no current decider or the action is not allowed in the current game
+     *                                state
      */
     void submit(Action action);
 
     /**
-     * Register a listener, which will be informed about changes in game state.
+     * Registers a listener that will be informed about game state changes.
+     * <p>
+     * Repeated registrations of the same listener are distinct registrations and are each notified.
      *
-     * @param listener object to be informed about changes
+     * @param listener object to be informed about changes; must not be {@code null}
      */
     void addListener(GameListener listener);
 
     /**
-     * Return a snapshot representing the current game state.
+     * Returns a snapshot representing the current game state.
      *
-     * @return latest snapshot
+     * @return the latest snapshot, never {@code null}
      */
     GameSnapshot getSnapshot();
 }

@@ -14,7 +14,7 @@ public interface GameListener {
     /**
      * Called after every change of the game state.
      *
-     * @param snapshot the new game state from the view of the current decider
+     * @param snapshot the new game state from the view of the current decider; must not be {@code null}
      */
     void onGameChanged(GameSnapshot snapshot);
 }

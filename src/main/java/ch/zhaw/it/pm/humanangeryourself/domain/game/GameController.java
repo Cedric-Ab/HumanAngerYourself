@@ -14,9 +14,8 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * The public interface of the game controller.
+ * Coordinates game phases, submits player actions to the active phase, and notifies observers after state changes.
  * <p>
- * The game controller is responsible for controlling the game flow and managing the game state.
  * It provides methods for submitting actions, retrieving decisions, and accessing the game instance.
  */
 public class GameController {
@@ -30,17 +29,17 @@ public class GameController {
     /**
      * Creates a new instance of the GameController with the specified game instance.
      *
-     * @param game the game instance to be controlled by this controller
+     * @param game the game instance to be controlled by this controller; must not be {@code null}
      */
     public GameController(Game game) {
-        this.game = game;
+        this.game = Objects.requireNonNull(game, "game must not be null");
         startGame();
     }
 
     /**
      * Registers an observer that is notified after every state change.
      *
-     * @param observer the observer to register
+     * @param observer the observer to register; must not be {@code null}
      */
     public void addObserver(GameObserver observer) {
         observers.add(Objects.requireNonNull(observer, "observer"));
@@ -60,10 +59,14 @@ public class GameController {
     /**
      * Submits an action for the specified player.
      *
-     * @param color  the color of the player submitting the action
-     * @param action the action being submitted
+     * @param color  the color of the player submitting the action; must not be {@code null}
+     * @param action the action being submitted; must not be {@code null}
+     * @throws InvalidActionException   if the action is invalid for the current game state or player
+     * @throws IllegalArgumentException if no player with the specified color exists in the game
      */
     public void submit(PlayerColor color, Action action) {
+        Objects.requireNonNull(color, "color");
+        Objects.requireNonNull(action, "action");
         Player player = game.getPlayer(color);
         if (finished) {
             throw new InvalidActionException(player, action, "Game is over, no further actions are allowed.");
@@ -99,6 +102,7 @@ public class GameController {
      * Follows phase outcomes until a decision is required or the game finishes.
      *
      * @param outcome the outcome to process
+     * @throws IllegalStateException if a phase transition is attempted before a forced action is applied
      */
     private void advance(PhaseOutcome outcome) {
         while (true) {

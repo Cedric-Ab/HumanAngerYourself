@@ -3,6 +3,7 @@ package ch.zhaw.it.pm.humanangeryourself.domain.game.phase;
 import ch.zhaw.it.pm.humanangeryourself.api.CardType;
 import ch.zhaw.it.pm.humanangeryourself.api.action.Action;
 import ch.zhaw.it.pm.humanangeryourself.api.action.Gamble;
+import ch.zhaw.it.pm.humanangeryourself.api.action.InvalidActionException;
 import ch.zhaw.it.pm.humanangeryourself.api.action.PlayCard;
 import ch.zhaw.it.pm.humanangeryourself.api.action.Roll;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.Block;
@@ -11,13 +12,13 @@ import ch.zhaw.it.pm.humanangeryourself.domain.card.HasPreconditions;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
 
-import org.jetbrains.annotations.NotNull;
-
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Game phase at the very start of a turn. The current player can roll the die, gamble or play a card.
+ * Game phase at the very start of a turn.
+ * <p>
+ * The current player can roll the die, gamble or play a card.
  * Rolling continues with the {@link ChooseMovePhase}, gambling with the {@link GamblingPhase}.
  * Playing a card enters the {@link ActionCardPhase}, followed by the {@link PrimaryActionChoicePhase}.
  */
@@ -25,9 +26,9 @@ public class StartOfTurnPhase extends GamePhaseBase {
     /**
      * Creates a new instance of a game phase associated with the specified game.
      *
-     * @param game the game instance this phase belongs to
+     * @param game the game instance this phase belongs to; must not be {@code null}
      */
-    public StartOfTurnPhase(@NotNull Game game) {
+    public StartOfTurnPhase(Game game) {
         super(game);
     }
 
@@ -37,7 +38,7 @@ public class StartOfTurnPhase extends GamePhaseBase {
      * @return a wait outcome for the player's decision
      */
     @Override
-    public @NotNull PhaseOutcome process() {
+    public PhaseOutcome process() {
         List<Action> availableActions = new ArrayList<>();
         availableActions.add(new Roll());
         availableActions.add(new Gamble());
@@ -65,13 +66,15 @@ public class StartOfTurnPhase extends GamePhaseBase {
     /**
      * Handles the player's choice and moves on to the matching phase.
      *
-     * @param player the player who made the decision
-     * @param action the chosen action: {@link Roll}, {@link Gamble} or {@link PlayCard}
+     * @param player the player who made the decision; must not be {@code null}; must be the decision maker
+     * @param action the chosen action; must not be {@code null}; must be {@link Roll}, {@link Gamble}, or
+     *               {@link PlayCard}
      * @return a transition to the phase matching the chosen action
-     * @throws RuntimeException if the action is of an unexpected type
+     * @throws InvalidActionException if the player or action is not allowed in this phase
+     * @throws IllegalStateException if the available action list contains an unsupported action
      */
     @Override
-    public @NotNull PhaseOutcome handle(Player player, Action action) {
+    public PhaseOutcome handle(Player player, Action action) {
         validatePlayer(player);
         validateAction(action);
 
@@ -79,7 +82,7 @@ public class StartOfTurnPhase extends GamePhaseBase {
             case Roll ignored -> new ChooseMovePhase(getGame());
             case Gamble ignored -> new GamblingPhase(getGame());
             case PlayCard(CardType card) -> playCard(player, player.getCard(card));
-            default -> throw new RuntimeException("Unexpected action type: " + action.getClass().getName());
+            default -> throw new IllegalStateException("Unexpected available action type: " + action.getClass().getName());
         };
 
         return new PhaseOutcome.Transition(nextPhase);

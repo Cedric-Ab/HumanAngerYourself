@@ -6,10 +6,12 @@ import ch.zhaw.it.pm.humanangeryourself.config.GamblingConfig;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.ActionModifier.GambleModifier;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Random;
 
 /**
  * Defines the rules for the gambling mechanic.
+ * <p>
  * A spin has one of three outcomes: the player receives a random card, loses a random amount
  * of money, or wins a random amount of money. The probabilities are proportional to the
  * outcome weights in the {@link GamblingConfig}. Win and loss amounts are drawn from the range
@@ -33,14 +35,15 @@ public class GamblingRules {
     /**
      * Creates a new instance of the gambling rules with a custom configuration.
      *
-     * @param config the custom configuration to use
+     * @param config the custom configuration to use; must not be {@code null}
      */
     public GamblingRules(GamblingConfig config) {
-        this.config = config;
+        this.config = Objects.requireNonNull(config, "config must not be null");
     }
 
     /**
      * Simulates a gambling round and determines the outcome.
+     * <p>
      * The outcome is chosen according to the configured weights.
      *
      * @return a {@link GambleResult} containing a random card if the player receives a card,
@@ -54,10 +57,11 @@ public class GamblingRules {
     /**
      * Simulates a gambling round using the configuration supplied by a modifier.
      *
-     * @param modifier the modifier applied to the base configuration
+     * @param modifier the modifier applied to the base configuration; must not be {@code null}
      * @return the result of the modified spin
      */
     public GambleResult spin(GambleModifier modifier) {
+        Objects.requireNonNull(modifier, "modifier must not be null");
         return modifier.modifyResult(spinWithConfig(modifier.getGamblingConfig(config)));
     }
 

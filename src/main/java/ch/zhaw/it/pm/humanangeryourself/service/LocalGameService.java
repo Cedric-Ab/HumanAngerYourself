@@ -13,9 +13,9 @@ import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-
 /**
  * Local (hotseat) implementation of {@link GameService}.
+ * <p>
  * Acts as an adapter between the UI and the domain.
  * <ul>
  *     <li>the UI only knows the {@link GameService} interface</li>
@@ -32,7 +32,7 @@ public class LocalGameService implements GameService, GameObserver {
     /**
      * Creates a service for the given game and registers itself as observer.
      *
-     * @param controller the game controller to adapt
+     * @param controller the game controller to adapt; must not be {@code null}
      */
     public LocalGameService(GameController controller) {
         this.controller = Objects.requireNonNull(controller, "controller");
@@ -42,8 +42,8 @@ public class LocalGameService implements GameService, GameObserver {
     /**
      * Submits an action on behalf of the player who currently has to decide.
      *
-     * @param action the action chosen in the UI
-     * @throws InvalidActionException if the game action is not valid
+     * @param action the action chosen in the UI; must not be {@code null}
+     * @throws InvalidActionException if there is no current decider or the game action is not valid
      */
     @Override
     public void submit(Action action) {
@@ -56,8 +56,10 @@ public class LocalGameService implements GameService, GameObserver {
 
     /**
      * Registers a listener that is informed about every game change.
+     * <p>
+     * Each registration is notified, including repeated registrations of the same listener.
      *
-     * @param listener the listener to add
+     * @param listener the listener to add; must not be {@code null}
      */
     @Override
     public void addListener(GameListener listener) {
@@ -65,9 +67,10 @@ public class LocalGameService implements GameService, GameObserver {
     }
 
     /**
-     * Returns the current game state <b> as seen by the player who currently has to decide </b>.
+     * Returns the current game state as seen by the player who currently has to decide.
      *
-     * @return a new snapshot of the game
+     * @return a new immutable snapshot of the game, never {@code null}; its viewer is {@code null} if nobody has to
+     *         decide
      */
     @Override
     public GameSnapshot getSnapshot() {
@@ -88,12 +91,10 @@ public class LocalGameService implements GameService, GameObserver {
         }
     }
 
-
     /**
      * Returns the player who currently has to decide.
      * <p>
-     * Usually this is the player whose turn it is, but it may be different during a reaction
-     * (the affected player).
+     * Usually this is the player whose turn it is, but it may be different during a reaction (the affected player).
      *
      * @return the deciding player
      */

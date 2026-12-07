@@ -36,9 +36,10 @@ public final class SnapshotFactory {
     /**
      * Creates a snapshot of the game as seen by the given viewer.
      *
-     * @param controller the controller holding the game and the current phase
-     * @param viewer     the player the snapshot is created for, {@code null} if nobody
-     *                   has to decide (e.g. game over); then no cards are shown
+     * @param controller the controller holding the game and the current phase; must not be {@code null}
+     * @param viewer     the player the snapshot is created for, or {@code null} if nobody has to decide (e.g. game
+     *                   over); when non-null, must belong to the controller's game; the viewer's cards are included
+     *                   when non-null
      * @return a new immutable snapshot
      */
     public static GameSnapshot create(GameController controller, PlayerColor viewer) {

@@ -38,14 +38,9 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
- * Controller of the player area. Shows whose turn it is, the money and cards of
- * the deciding player,
- * the result of the last roll or gamble, and offers the available actions as
- * buttons.
+ * Displays player status and available actions, and routes selections through the game view model.
  * <p>
- * Every button submits an action taken from the available actions of the
- * snapshot,
- * buttons without a matching action are disabled.
+ * Shows turn information, money, cards, and the latest roll or gamble result; actions are enabled only when available.
  * </p>
  */
 public class PlayerViewController {
@@ -76,7 +71,9 @@ public class PlayerViewController {
     private GameViewModel viewModel;
 
     /**
-     * Creates the controller. Called by the FXML loader.
+     * Creates the controller.
+     * <p>
+     * Called by the FXML loader.
      */
     public PlayerViewController() {
     }

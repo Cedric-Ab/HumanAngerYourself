@@ -40,14 +40,9 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * Controller of the board. Draws the pieces of the snapshot and lets the
- * deciding player
- * choose one of the available {@link MovePiece} or {@link TargetPiece} actions
- * by clicking on the board.
+ * Renders board state from game snapshots and translates board clicks into available game actions.
  * <p>
- * Every board location has the fx:id {@code "tile" + tile id}, so tile ids from
- * the snapshot
- * are mapped directly to their shape without knowing how the board is numbered.
+ * Highlights movable or targetable pieces and destinations so the deciding player can select them.
  * </p>
  */
 public class BoardViewController {
@@ -98,15 +93,13 @@ public class BoardViewController {
     private static final String SELECTED_TARGET_STYLE = "selected-target";
 
     private final Map<Integer, Shape> tiles = new HashMap<>();
-
+    private final Map<PlayerColor, Shape> homes = new EnumMap<>(PlayerColor.class);
     /**
      * Piece the player targeted last while more targets are still needed (e.g. the
      * own piece
      * chosen for a switch card), null if no target selection is in progress.
      */
     private TargetPiece selectedTarget;
-    private final Map<PlayerColor, Shape> homes = new EnumMap<>(PlayerColor.class);
-
     @FXML
     private StackPane boardRoot;
     @FXML
@@ -129,7 +122,9 @@ public class BoardViewController {
     private GameViewModel viewModel;
 
     /**
-     * Creates the controller. Called by the FXML loader.
+     * Creates the controller.
+     * <p>
+     * Called by the FXML loader.
      */
     public BoardViewController() {
     }
@@ -202,8 +197,9 @@ public class BoardViewController {
     }
 
     /**
-     * Called by the FXML loader. Collects the board locations and scales the board
-     * to the available space.
+     * Called by the FXML loader.
+     * <p>
+     * Collects the board locations and scales the board to the available space.
      */
     @FXML
     public void initialize() {
@@ -258,7 +254,7 @@ public class BoardViewController {
     }
 
     private void drawPieces(List<PieceInfo> pieces, Set<Integer> movableTiles, PlayerColor decider,
-            Set<TargetPiece> targets) {
+                            Set<TargetPiece> targets) {
         piecePane.getChildren().clear();
         Map<Integer, List<PieceInfo>> piecesByTile = pieces.stream()
                 .collect(Collectors.groupingBy(PieceInfo::tile, LinkedHashMap::new, Collectors.toList()));
@@ -283,7 +279,7 @@ public class BoardViewController {
      * </p>
      */
     private void drawPiecesOnTile(Shape tile, List<PieceInfo> piecesOnTile,
-            BiConsumer<PieceInfo, Circle> highlight) {
+                                  BiConsumer<PieceInfo, Circle> highlight) {
         Bounds bounds = tile.getBoundsInLocal();
         int gridSize = (int) Math.ceil(Math.sqrt(piecesOnTile.size()));
         double spacing = Math.min(MAX_PIECE_SPACING,

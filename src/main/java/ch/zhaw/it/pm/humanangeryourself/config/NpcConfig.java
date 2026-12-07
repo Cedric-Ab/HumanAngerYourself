@@ -1,6 +1,5 @@
 package ch.zhaw.it.pm.humanangeryourself.config;
 
-
 import ch.zhaw.it.pm.humanangeryourself.api.CardType;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.CardOffer;
 
@@ -8,21 +7,26 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Settings for one NPC shop, position, which cards it sells and at which price.
+ * Configures an NPC shop's name, board location, and card offers.
  *
- * @param name   name of the NPC
- * @param tile   id of the safe tile the NPC stands on
- * @param offers cards the NPC sells with their prices
+ * @param name   name of the NPC; must not be {@code null}
+ * @param tile   id of the safe tile the NPC stands on; it must identify a safe tile when the game board is created
+ * @param offers cards the NPC sells with their prices; must not be {@code null}; must not contain {@code null}
+ *               elements; must contain at least one offer; each offer must have a non-negative price; each offer must
+ *               have a non-instant card type; card types must be unique
  */
 public record NpcConfig(String name, int tile, List<CardOffer> offers) {
 
-
     /**
-     * Validates the values.
+     * Checks the required name and offer constraints and makes an immutable copy of the offer list.
+     * <p>
+     * Board-specific tile validation is performed when the game board is created.
      *
-     * @throws NullPointerException     if {@code name} or {@code offers} is {@code null}
-     * @throws IllegalArgumentException if there are no offers, a price is negative,
-     *                                  an instant card is offered or a card type is offered twice
+     * @param name   name of the NPC; must not be {@code null}
+     * @param tile   id of the safe tile the NPC stands on; it must identify a safe tile when the game board is created
+     * @param offers cards the NPC sells with their prices; must not be {@code null}; must not contain {@code null}
+     *               elements; must contain at least one offer; each offer must have a non-negative price; each offer
+     *               must have a non-instant card type; card types must be unique
      */
     public NpcConfig {
         Objects.requireNonNull(name, "name must not be null");
@@ -37,7 +41,6 @@ public record NpcConfig(String name, int tile, List<CardOffer> offers) {
             throw new IllegalArgumentException("NPC " + name + " offers a card type more than once");
         }
     }
-
 
     /**
      * Returns the NPC shops, one in the middle of every board quarter.
@@ -60,5 +63,4 @@ public record NpcConfig(String name, int tile, List<CardOffer> offers) {
                         new CardOffer(CardType.BLOCK, 40_000),
                         new CardOffer(CardType.SPEED_BOOST, 25_000))));
     }
-
 }

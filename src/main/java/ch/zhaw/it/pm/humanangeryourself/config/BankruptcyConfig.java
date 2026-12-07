@@ -7,13 +7,15 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Configuration for handling bankruptcy in the game.
+ * Defines settings for handling player bankruptcy.
  *
- * @param resetMoneyTo            the amount of money to reset to, if present else the default starting amount should be used
- * @param clearCards              whether to clear the cards of the player
- * @param clearProperties         whether to clear the properties of the player
- * @param numPiecesToSendBackHome the number of pieces to send back home
- * @param tilesToNotResetPiecesOn on which tile type a piece should not be reset when going bankrupt
+ * @param resetMoneyTo            amount to reset a player's money to; empty to use the default starting amount; must not
+ *                                be {@code null}
+ * @param clearCards              whether bankruptcy clears the player's cards
+ * @param clearProperties         whether bankruptcy clears the player's properties
+ * @param numPiecesToSendBackHome number of pieces to send back home; must be non-negative
+ * @param tilesToNotResetPiecesOn tile types on which pieces are not reset during bankruptcy; must not be {@code null};
+ *                                must not contain {@code null} elements
  */
 public record BankruptcyConfig(
         Optional<Long> resetMoneyTo,
@@ -23,12 +25,18 @@ public record BankruptcyConfig(
         Set<TileType> tilesToNotResetPiecesOn
 ) {
     /**
-     * Constructs a new {@code BankruptcyConfig} with the specified parameters.
+     * Validates the bankruptcy settings and stores an immutable copy of the tile types exempt from piece resets.
      *
-     * @throws IllegalArgumentException if {@code numPiecesToSendBackHome} is negative
+     * @param resetMoneyTo            amount to reset a player's money to; empty to use the default starting amount; must
+     *                                not be {@code null}
+     * @param clearCards              whether bankruptcy clears the player's cards
+     * @param clearProperties         whether bankruptcy clears the player's properties
+     * @param numPiecesToSendBackHome number of pieces to send back home; must be non-negative
+     * @param tilesToNotResetPiecesOn tile types on which pieces are not reset during bankruptcy; must not be
+     *                                {@code null}; must not contain {@code null} elements
      */
     public BankruptcyConfig {
-        Objects.requireNonNull(resetMoneyTo, "resetMoneyTo must be present");
+        Objects.requireNonNull(resetMoneyTo, "resetMoneyTo must not be null");
         if (numPiecesToSendBackHome < 0) {
             throw new IllegalArgumentException("numPiecesToSendBackHome must be non-negative");
         }
@@ -39,7 +47,7 @@ public record BankruptcyConfig(
     /**
      * Creates a configuration with the default values.
      *
-     * @return a new {@code BankruptcyConfig} with default values.
+     * @return a new {@code BankruptcyConfig} with default values
      */
     public static BankruptcyConfig defaults() {
         return new BankruptcyConfig(Optional.empty(), true, true,
@@ -49,7 +57,7 @@ public record BankruptcyConfig(
     /**
      * Returns the amount of money to reset to, or the default starting amount if not specified.
      *
-     * @param defaultStartingAmount the default starting amount to use if resetMoneyTo is not specified
+     * @param defaultStartingAmount the default starting amount to use if {@code resetMoneyTo} is empty
      * @return the amount of money to reset to, or the default starting amount if not specified
      */
     public long getResetMoneyToOrDefault(long defaultStartingAmount) {
@@ -57,13 +65,13 @@ public record BankruptcyConfig(
     }
 
     /**
-     * Whether the given tile type is one of the tile types that require resetting pieces on bankruptcy.
+     * Returns whether pieces on the given tile type are eligible to be sent home during bankruptcy.
      *
-     * @param tileType the tile type to check
-     * @return true if the tile type requires resetting pieces, false otherwise
+     * @param tileType tile type to check; must not be {@code null}
+     * @return {@code true} if pieces on this tile type are eligible to be sent home; {@code false} if they are exempt
      */
     public boolean isTileTypeResettable(TileType tileType) {
-        Objects.requireNonNull(tileType, "tileType must be present");
+        Objects.requireNonNull(tileType, "tileType must not be null");
         return !tilesToNotResetPiecesOn.contains(tileType);
     }
 }

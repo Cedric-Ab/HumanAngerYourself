@@ -460,7 +460,7 @@ public class ActionCardIntegrationTest extends BaseIntegrationTest {
 
             long balanceAfter = getDeciderInfo().money();
 
-            assertEquals(balanceBefore + charityAmount, balanceAfter,
+            assertEquals(balanceBefore - charityAmount, balanceAfter,
                     "Expected Charity to remove " + charityAmount + " money when drawn");
         }
     }
