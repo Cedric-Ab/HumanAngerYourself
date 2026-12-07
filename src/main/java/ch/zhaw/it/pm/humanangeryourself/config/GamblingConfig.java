@@ -3,11 +3,12 @@ package ch.zhaw.it.pm.humanangeryourself.config;
 /**
  * Settings for gambling.
  *
- * @param winWeight        weight of the outcome "win money"
- * @param lossWeight       weight of the outcome "lose money"
- * @param cardWeight       weight of the outcome "receive a card"
- * @param amountUpperBound exclusive upper bound for money amounts
- * @param amountLowerBound inclusive lower bound for money amounts
+ * @param winWeight        relative weight of the outcome "win money"; must be non-negative
+ * @param lossWeight       relative weight of the outcome "lose money"; must be non-negative
+ * @param cardWeight       relative weight of the outcome "receive a card"; must be non-negative
+ * @param amountUpperBound exclusive upper bound for money amounts; must be greater than {@code amountLowerBound}
+ * @param amountLowerBound inclusive lower bound for money amounts; must be non-negative and less than
+ *                         {@code amountUpperBound}
  */
 public record GamblingConfig(
         int winWeight,
@@ -20,7 +21,13 @@ public record GamblingConfig(
     /**
      * Creates a gambling configuration and validates its values.
      *
-     * @throws IllegalArgumentException if weights are negative or all zero, or the amount range is invalid
+     * @param winWeight        relative weight of the outcome "win money"; must be non-negative
+     * @param lossWeight       relative weight of the outcome "lose money"; must be non-negative
+     * @param cardWeight       relative weight of the outcome "receive a card"; must be non-negative, and at least
+     *                         one of the three outcome weights must be greater than zero
+     * @param amountUpperBound exclusive upper bound for money amounts; must be greater than {@code amountLowerBound}
+     * @param amountLowerBound inclusive lower bound for money amounts; must be non-negative and less than
+     *                         {@code amountUpperBound}
      */
     public GamblingConfig {
         if (winWeight < 0 || lossWeight < 0 || cardWeight < 0
@@ -31,8 +38,8 @@ public record GamblingConfig(
     }
 
     /**
-     * Returns the default gambling configuration: a 48% chance to win money, a 32% chance to
-     * lose money and a 20% chance to receive a card.
+     * Returns the default gambling configuration, with relative weights corresponding to a 48% chance to win money,
+     * a 32% chance to lose money and a 20% chance to receive a card.
      *
      * @return the default configuration
      */

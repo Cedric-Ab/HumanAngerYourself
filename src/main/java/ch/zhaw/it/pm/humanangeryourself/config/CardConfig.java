@@ -6,18 +6,29 @@ package ch.zhaw.it.pm.humanangeryourself.config;
  * <p>This is an immutable configuration record. Use {@link #defaults()} to obtain
  * the standard game settings.</p>
  *
- * @param jackpot the amount awarded when a jackpot card is drawn
- * @param charity the amount deducted when a charity card is drawn
+ * @param jackpot the amount awarded when a jackpot card is drawn; must be non-negative
+ * @param charity the amount deducted when a charity card is drawn; must be non-negative
  */
 public record CardConfig(
         int jackpot,
         int charity
 ) {
     /**
-     * Creates a {@code CardConfig} with the default game settings.
+     * Creates card settings.
      *
-     * <p>The defaults are a jackpot of 250,000, a charity of -150,000 and a
-     * maximum hand size of 10 cards.</p>
+     * @param jackpot the amount awarded when a jackpot card is drawn; must be non-negative
+     * @param charity the amount deducted when a charity card is drawn; must be non-negative
+     */
+    public CardConfig {
+        if (jackpot < 0 || charity < 0) {
+            throw new IllegalArgumentException("Card amounts must be non-negative");
+        }
+    }
+
+    /**
+     * Creates a {@code CardConfig} with the default game settings.
+     * <p>
+     * The defaults are a jackpot of 250,000 and a charity deduction of 150,000.
      *
      * @return a new {@code CardConfig} containing the default values
      */

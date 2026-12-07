@@ -48,7 +48,7 @@ public enum CardType {
      * Creates a card type with the given properties.
      *
      * @param isInstant   whether the card takes effect immediately when it is drawn
-     * @param needsTarget whether the player has to choose one or multiple target players when playing the card
+     * @param needsTarget whether the player has to choose one or more targets when playing the card
      * @param isBlockable whether other players can block the card
      */
     CardType(boolean isInstant, boolean needsTarget, boolean isBlockable) {
@@ -58,9 +58,9 @@ public enum CardType {
     }
 
     /**
-     * Returns a list of the CardTypes.
+     * Returns all card types.
      *
-     * @return List of CardType
+     * @return an immutable list containing every card type
      */
     public static List<CardType> all() {
         return VALUES;
@@ -76,7 +76,7 @@ public enum CardType {
     }
 
     /**
-     * Returns whether the player has to choose one or multiple target players when playing the card.
+     * Returns whether the player has to choose one or more targets when playing the card.
      *
      * @return {@code true} if the card requires a target
      */

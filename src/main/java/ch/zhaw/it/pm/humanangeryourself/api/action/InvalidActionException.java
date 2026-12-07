@@ -15,9 +15,9 @@ public class InvalidActionException extends RuntimeException {
     /**
      * Create a new exception.
      *
-     * @param player  the player who submitted the invalid action
-     * @param action  the invalid action
-     * @param message error message
+     * @param player  the player who submitted the invalid action, or {@code null} if unknown or not applicable
+     * @param action  the invalid action, or {@code null} if not available
+     * @param message detail message, or {@code null} if no detail is available
      */
     public InvalidActionException(Player player, Action action, String message) {
         super(message);
@@ -28,8 +28,8 @@ public class InvalidActionException extends RuntimeException {
     /**
      * Create a new exception.
      *
-     * @param action  the invalid action
-     * @param message error message
+     * @param action  the invalid action, or {@code null} if not available
+     * @param message detail message, or {@code null} if no detail is available
      */
     public InvalidActionException(Action action, String message) {
         this(null, action, message);
@@ -38,8 +38,8 @@ public class InvalidActionException extends RuntimeException {
     /**
      * Create a new exception.
      *
-     * @param player  the player who submitted the invalid action
-     * @param message error message
+     * @param player  the player who submitted the invalid action, or {@code null} if unknown or not applicable
+     * @param message detail message, or {@code null} if no detail is available
      */
     public InvalidActionException(Player player, String message) {
         this(player, null, message);
@@ -48,7 +48,7 @@ public class InvalidActionException extends RuntimeException {
     /**
      * Create a new exception.
      *
-     * @param message error message
+     * @param message detail message, or {@code null} if no detail is available
      */
     public InvalidActionException(String message) {
         this(null, null, message);

@@ -7,16 +7,18 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Immutable game settings that control the economy and the card limits.
+ * Immutable game settings that control the economy, rules, card limits and NPC shops.
  *
- * @param startMoney              money each player starts with
- * @param debtLimit               maximum debt before a player is reset
- * @param maxHandSize             maximum number of cards a player can hold
- * @param maxPropertiesPerQuarter maximum number of properties per board quarter
- * @param gambling                gambling settings
- * @param cards                   ActionCard settings
- * @param propertyPrices          purchase price and rent for each size of property
- * @param npcs                    NPC shops on the board
+ * @param startMoney              money each player starts with; must be non-negative
+ * @param debtLimit               maximum debt before a player is reset; must be non-negative
+ * @param maxHandSize             maximum number of cards a player can hold; must be at least one
+ * @param maxPropertiesPerQuarter maximum number of properties per board quarter; must be at least one
+ * @param gambling                gambling settings; must not be {@code null}
+ * @param cards                   card settings; must not be {@code null}
+ * @param propertyPrices          purchase price and rent for every property size; must not be {@code null}, contain
+ *                                {@code null} keys or values, and include every {@link PropertySize}
+ * @param npcs                    NPC shops on the board; must not be {@code null} or contain {@code null} elements;
+ *                                no two shops may use the same tile
  */
 public record GameConfig(
         long startMoney,
@@ -29,12 +31,19 @@ public record GameConfig(
         List<NpcConfig> npcs
 ) {
     /**
-     * Validates the configuration values.
+     * Validates the configuration values and makes immutable copies of the supplied map and list.
      *
-     * @throws IllegalArgumentException if a value is negative or a limit is below 1
-     * @throws IllegalArgumentException if a property size is missing in the propertyPrices map
-     * @throws IllegalArgumentException if two NPCs are on the same tile
-     * @throws NullPointerException     if gambling, cards, propertyPrices or npcs is {@code null}
+     * @param startMoney              money each player starts with; must be non-negative
+     * @param debtLimit               maximum debt before a player is reset; must be non-negative
+     * @param maxHandSize             maximum number of cards a player can hold; must be at least one
+     * @param maxPropertiesPerQuarter maximum number of properties per board quarter; must be at least one
+     * @param gambling                gambling settings; must not be {@code null}
+     * @param cards                   card settings; must not be {@code null}
+     * @param propertyPrices          purchase price and rent for every property size; must not be {@code null}, contain
+     *                                {@code null} keys or values, and include every {@link PropertySize}
+     * @param npcs                    NPC shops on the board; must not be {@code null} or contain {@code null} elements;
+     *                                no two shops may use the same tile
+     * @throws IllegalArgumentException if a required property size is missing or two NPCs use the same tile
      */
     public GameConfig {
         Objects.requireNonNull(gambling, "gambling must be present");
@@ -42,13 +51,13 @@ public record GameConfig(
         if (startMoney < 0 || debtLimit < 0 || maxHandSize < 1 || maxPropertiesPerQuarter < 1) {
             throw new IllegalArgumentException("GameConfig invalid");
         }
-        propertyPrices = Map.copyOf(Objects.requireNonNull(propertyPrices));
+        propertyPrices = Map.copyOf(Objects.requireNonNull(propertyPrices, "propertyPrices must not be null"));
         for (PropertySize propertySize : PropertySize.values()) {
             if (!propertyPrices.containsKey(propertySize)) {
                 throw new IllegalArgumentException("%s price not present".formatted(propertySize));
             }
         }
-        npcs = List.copyOf(Objects.requireNonNull(npcs));
+        npcs = List.copyOf(Objects.requireNonNull(npcs, "npcs must not be null"));
         if (npcs.stream().map(NpcConfig::tile).distinct().count() != npcs.size()) {
             throw new IllegalArgumentException("GameConfig invalid: two NPCs on the same tile");
         }

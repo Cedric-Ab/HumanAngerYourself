@@ -13,7 +13,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-
 /**
  * Local (hotseat) implementation of {@link GameService}.
  * Acts as an adapter between the UI and the domain.
@@ -43,7 +42,7 @@ public class LocalGameService implements GameService, GameObserver {
      * Submits an action on behalf of the player who currently has to decide.
      *
      * @param action the action chosen in the UI, must not be {@code null}
-     * @throws InvalidActionException if the game action is not valid
+     * @throws InvalidActionException if there is no current decider or the game action is not valid
      */
     @Override
     public void submit(Action action) {
@@ -56,6 +55,7 @@ public class LocalGameService implements GameService, GameObserver {
 
     /**
      * Registers a listener that is informed about every game change.
+     * Each registration is notified, including repeated registrations of the same listener.
      *
      * @param listener the listener to add, must not be {@code null}
      */
@@ -65,9 +65,10 @@ public class LocalGameService implements GameService, GameObserver {
     }
 
     /**
-     * Returns the current game state <b> as seen by the player who currently has to decide </b>.
+     * Returns the current game state as seen by the player who currently has to decide.
      *
-     * @return a new snapshot of the game
+     * @return a new immutable snapshot of the game, never {@code null}; its viewer is {@code null} if nobody has to
+     *         decide
      */
     @Override
     public GameSnapshot getSnapshot() {

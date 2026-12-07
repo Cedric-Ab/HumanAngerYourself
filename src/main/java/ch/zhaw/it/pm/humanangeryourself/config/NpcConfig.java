@@ -1,6 +1,5 @@
 package ch.zhaw.it.pm.humanangeryourself.config;
 
-
 import ch.zhaw.it.pm.humanangeryourself.api.CardType;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.CardOffer;
 
@@ -10,18 +9,24 @@ import java.util.Objects;
 /**
  * Settings for one NPC shop, position, which cards it sells and at which price.
  *
- * @param name   name of the NPC
- * @param tile   id of the safe tile the NPC stands on
- * @param offers cards the NPC sells with their prices
+ * @param name   name of the NPC; must not be {@code null}
+ * @param tile   id of the safe tile the NPC stands on; it must identify a safe tile when the game board is created
+ * @param offers cards the NPC sells with their prices; must not be {@code null} or contain {@code null} elements,
+ *               and must contain at least one offer with a non-negative price for a non-instant card type;
+ *               card types must be unique
  */
 public record NpcConfig(String name, int tile, List<CardOffer> offers) {
 
     /**
-     * Validates the values.
+     * Checks the required name and offer constraints and makes an immutable copy of the offer list. Board-specific
+     * tile validation is performed when the game board is created.
      *
-     * @throws NullPointerException     if name, offers or an offer is {@code null}
-     * @throws IllegalArgumentException if there are no offers, a price is negative,
-     *                                  an instant card is offered or a card type is offered twice
+     * @param name   name of the NPC; must not be {@code null}
+     * @param tile   id of the safe tile the NPC stands on; it must identify a safe tile when the game board is created
+     * @param offers cards the NPC sells with their prices; must not be {@code null} or contain {@code null} elements,
+     *               and must contain at least one offer with a non-negative price for a non-instant card type;
+     *               card types must be unique
+     * @throws IllegalArgumentException if an instant card is offered or a card type is offered twice
      */
     public NpcConfig {
         Objects.requireNonNull(name, "name must not be null");
