@@ -34,9 +34,8 @@ public class HumanAngerYourselfGame extends Application {
      */
     @Override
     public void start(Stage stage) {
-        GameConfig config = GameConfig.defaults();
         StartScreenViewLoader startScreen = new StartScreenViewLoader(playerSetups ->
-                showGame(stage, createViewModel(config, playerSetups)));
+                showGame(stage, createViewModel(GameConfig.defaults(), playerSetups)));
         stage.setTitle("Human Anger Yourself");
         stage.setScene(startScreen.getScene());
         stage.show();
