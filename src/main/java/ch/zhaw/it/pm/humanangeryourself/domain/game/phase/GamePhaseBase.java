@@ -154,7 +154,7 @@ public abstract class GamePhaseBase implements GamePhase {
      * Checks if the provided action is illegal in the context of this game phase.
      *
      * @param action the action to be checked for legality; must not be {@code null}
-     * @return true if the action is illegal, false otherwise
+     * @return {@code true} if the action is illegal; {@code false} otherwise
      * @throws IllegalStateException if decision information has not been set for this phase
      */
     protected boolean isIllegalAction(Action action) {

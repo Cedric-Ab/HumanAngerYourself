@@ -15,8 +15,7 @@ public class StartScreenViewLoader extends ViewLoader<StartScreenViewController>
     /**
      * Loads the start screen and registers the action that starts the game.
      *
-     * @param onStart called with the entered players when the game is started
-     * @throws NullPointerException  if {@code onStart} is {@code null}
+     * @param onStart called with the entered players when the game is started; must not be {@code null}
      * @throws IllegalStateException if the FXML file cannot be loaded
      */
     public StartScreenViewLoader(Consumer<List<PlayerSetup>> onStart) {

@@ -17,7 +17,7 @@ public interface Targeted<T extends Action> {
      *
      * @param game   the current game instance; must not be {@code null}
      * @param player the player who is playing the card; must not be {@code null}; must be part of {@code game}
-     * @return true if the card requires further targeting, false otherwise
+     * @return {@code true} if the card requires further targeting; {@code false} otherwise
      */
     default boolean requiresFurtherTarget(Game game, Player player) {
         Card.requirePlayerInGame(game, player);

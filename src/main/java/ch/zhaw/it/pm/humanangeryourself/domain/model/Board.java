@@ -102,7 +102,7 @@ public class Board {
      * Returns all properties owned by the given player.
      *
      * @param player owner to look for; must not be {@code null}
-     * @return list of the player's properties
+     * @return an unmodifiable list of the player's properties
      */
     public List<Property> getPropertiesOfPlayer(Player player) {
         Objects.requireNonNull(player, "player must not be null");
@@ -132,7 +132,7 @@ public class Board {
      * Returns the home tiles of the given color, where its pieces start.
      *
      * @param color color of a player; must not be {@code null}
-     * @return the home tiles of the color, ordered by id
+     * @return an unmodifiable list of the color's home tiles, ordered by id
      */
     public List<Tile> getHomeTiles(PlayerColor color) {
         int quarter = getQuarterOf(color);
@@ -159,7 +159,7 @@ public class Board {
      * Returns all tiles of the given quarter.
      *
      * @param quarter quarter of the tiles, from 0 to 3
-     * @return list of all tiles of the quarter
+     * @return an unmodifiable list of all tiles of the quarter
      * @throws IllegalArgumentException if {@code quarter} is outside 0 to 3
      */
     public List<Tile> getTilesOfQuarter(int quarter) {
@@ -174,7 +174,7 @@ public class Board {
     /**
      * Returns all tiles of the board.
      *
-     * @return list of all tiles
+     * @return an unmodifiable list of all tiles
      */
     public List<Tile> getTiles() {
         return List.copyOf(tiles);

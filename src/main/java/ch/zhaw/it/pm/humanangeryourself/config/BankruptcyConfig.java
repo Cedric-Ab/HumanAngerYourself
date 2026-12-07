@@ -65,10 +65,10 @@ public record BankruptcyConfig(
     }
 
     /**
-     * Returns whether pieces on the given tile type are reset during bankruptcy.
+     * Returns whether pieces on the given tile type are eligible to be sent home during bankruptcy.
      *
      * @param tileType tile type to check; must not be {@code null}
-     * @return {@code true} if pieces on this tile type are reset; {@code false} otherwise
+     * @return {@code true} if pieces on this tile type are eligible to be sent home; {@code false} if they are exempt
      */
     public boolean isTileTypeResettable(TileType tileType) {
         Objects.requireNonNull(tileType, "tileType must not be null");

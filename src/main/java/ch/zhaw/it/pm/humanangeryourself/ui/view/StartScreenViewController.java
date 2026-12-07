@@ -67,8 +67,7 @@ public class StartScreenViewController {
     /**
      * Sets the action that starts the game with the entered players.
      *
-     * @param onGameStart called with the entered players when the game is started
-     * @throws NullPointerException if {@code onGameStart} is {@code null}
+     * @param onGameStart called with the entered players when the game is started; must not be {@code null}
      */
     public void setOnGameStart(Consumer<List<PlayerSetup>> onGameStart) {
         this.onGameStart = Objects.requireNonNull(onGameStart, "onGameStart must not be null");

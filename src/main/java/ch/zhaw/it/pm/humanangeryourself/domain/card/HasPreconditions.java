@@ -12,7 +12,7 @@ public interface HasPreconditions {
      *
      * @param game   the game on which the card is being applied; must not be {@code null}
      * @param player the player attempting to apply the card; must not be {@code null}; must be part of {@code game}
-     * @return true if the card can be applied, false otherwise
+     * @return {@code true} if the card can be applied; {@code false} otherwise
      */
     boolean isApplicable(Game game, Player player);
 
