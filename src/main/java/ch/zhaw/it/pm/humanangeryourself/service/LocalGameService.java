@@ -32,7 +32,7 @@ public class LocalGameService implements GameService, GameObserver {
     /**
      * Creates a service for the given game and registers itself as observer.
      *
-     * @param controller the game controller to adapt
+     * @param controller the game controller to adapt, must not be {@code null}
      */
     public LocalGameService(GameController controller) {
         this.controller = Objects.requireNonNull(controller, "controller");
@@ -42,7 +42,7 @@ public class LocalGameService implements GameService, GameObserver {
     /**
      * Submits an action on behalf of the player who currently has to decide.
      *
-     * @param action the action chosen in the UI
+     * @param action the action chosen in the UI, must not be {@code null}
      * @throws InvalidActionException if the game action is not valid
      */
     @Override
@@ -57,7 +57,7 @@ public class LocalGameService implements GameService, GameObserver {
     /**
      * Registers a listener that is informed about every game change.
      *
-     * @param listener the listener to add
+     * @param listener the listener to add, must not be {@code null}
      */
     @Override
     public void addListener(GameListener listener) {
@@ -88,12 +88,10 @@ public class LocalGameService implements GameService, GameObserver {
         }
     }
 
-
     /**
      * Returns the player who currently has to decide.
      * <p>
-     * Usually this is the player whose turn it is, but it may be different during a reaction
-     * (the affected player).
+     * Usually this is the player whose turn it is, but it may be different during a reaction (the affected player).
      *
      * @return the deciding player
      */

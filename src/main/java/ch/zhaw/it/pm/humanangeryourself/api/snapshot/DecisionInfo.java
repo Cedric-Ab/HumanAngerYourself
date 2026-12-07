@@ -16,6 +16,13 @@ public record DecisionInfo(
         PlayerColor decider,
         List<? extends Action> availableActions
 ) {
+    /**
+     * Creates a new instance of DecisionInfo.
+     *
+     * @param decider          the player who has to decide
+     * @param availableActions representation of the actions the player can take
+     * @throws NullPointerException if decider or availableActions is {@code null}
+     */
     public DecisionInfo {
         Objects.requireNonNull(decider, "decider must not be null");
         availableActions = List.copyOf(availableActions);

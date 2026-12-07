@@ -2,6 +2,8 @@ package ch.zhaw.it.pm.humanangeryourself.api.snapshot;
 
 import ch.zhaw.it.pm.humanangeryourself.api.CardType;
 
+import java.util.Objects;
+
 /**
  * Represents the result of a primary action.
  */
@@ -22,7 +24,16 @@ public sealed interface PrimaryActionResult {
          *
          * @param cardType the card type (may not be null)
          */
-        record CardResult(CardType cardType) implements GambleResult { }
+        record CardResult(CardType cardType) implements GambleResult {
+            /**
+             * Creates a new CardResult with the given card type.
+             *
+             * @param cardType the card type (may not be null)
+             */
+            public CardResult {
+                Objects.requireNonNull(cardType, "Card type may not be null");
+            }
+        }
     }
 
     /**

@@ -15,7 +15,7 @@ public interface GameService {
     /**
      * Informs the game logic about an action of the player who currently has to decide.
      *
-     * @param action performed action
+     * @param action performed action, must not be {@code null}
      * @throws InvalidActionException if the action is not allowed in the current game state
      *
      */
@@ -24,14 +24,14 @@ public interface GameService {
     /**
      * Register a listener, which will be informed about changes in game state.
      *
-     * @param listener object to be informed about changes
+     * @param listener object to be informed about changes, must not be {@code null}
      */
     void addListener(GameListener listener);
 
     /**
      * Return a snapshot representing the current game state.
      *
-     * @return latest snapshot
+     * @return latest snapshot, never {@code null}
      */
     GameSnapshot getSnapshot();
 }

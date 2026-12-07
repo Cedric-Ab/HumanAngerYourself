@@ -45,7 +45,7 @@ public class GameViewModel implements GameListener {
     /**
      * Creates a view model for the given game service.
      *
-     * @param service the game service to send actions to and receive snapshots from
+     * @param service the game service to send actions to and receive snapshots from, must not be {@code null}
      */
     public GameViewModel(GameService service) {
         this.service = Objects.requireNonNull(service, "service");
@@ -57,7 +57,7 @@ public class GameViewModel implements GameListener {
      * Replaces the stored snapshot with the new game state.
      * The selected tile is cleared when the next player's turn starts.
      *
-     * @param newSnapshot the new snapshot of the game
+     * @param newSnapshot the new snapshot of the game, must not be {@code null}
      */
     @Override
     public void onGameChanged(GameSnapshot newSnapshot) {
@@ -104,7 +104,8 @@ public class GameViewModel implements GameListener {
      * through {@link #errorMessageProperty()}. After moving a piece, its target tile is selected,
      * so the player can buy something there right away.
      *
-     * @param action action selected by the player, should be one of the available actions of the snapshot
+     * @param action action selected by the player,
+     *               should be one of the available actions of the snapshot, must not be {@code null}
      */
     public void submit(Action action) {
         Objects.requireNonNull(action, "action");

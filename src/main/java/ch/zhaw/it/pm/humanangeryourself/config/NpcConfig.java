@@ -16,11 +16,10 @@ import java.util.Objects;
  */
 public record NpcConfig(String name, int tile, List<CardOffer> offers) {
 
-
     /**
      * Validates the values.
      *
-     * @throws NullPointerException     if {@code name} or {@code offers} is {@code null}
+     * @throws NullPointerException     if name, offers or an offer is {@code null}
      * @throws IllegalArgumentException if there are no offers, a price is negative,
      *                                  an instant card is offered or a card type is offered twice
      */
@@ -37,7 +36,6 @@ public record NpcConfig(String name, int tile, List<CardOffer> offers) {
             throw new IllegalArgumentException("NPC " + name + " offers a card type more than once");
         }
     }
-
 
     /**
      * Returns the NPC shops, one in the middle of every board quarter.
@@ -60,5 +58,4 @@ public record NpcConfig(String name, int tile, List<CardOffer> offers) {
                         new CardOffer(CardType.BLOCK, 40_000),
                         new CardOffer(CardType.SPEED_BOOST, 25_000))));
     }
-
 }

@@ -32,6 +32,9 @@ public record GameConfig(
      * Validates the configuration values.
      *
      * @throws IllegalArgumentException if a value is negative or a limit is below 1
+     * @throws IllegalArgumentException if a property size is missing in the propertyPrices map
+     * @throws IllegalArgumentException if two NPCs are on the same tile
+     * @throws NullPointerException     if gambling, cards, propertyPrices or npcs is {@code null}
      */
     public GameConfig {
         Objects.requireNonNull(gambling, "gambling must be present");
@@ -39,16 +42,16 @@ public record GameConfig(
         if (startMoney < 0 || debtLimit < 0 || maxHandSize < 1 || maxPropertiesPerQuarter < 1) {
             throw new IllegalArgumentException("GameConfig invalid");
         }
+        propertyPrices = Map.copyOf(Objects.requireNonNull(propertyPrices));
         for (PropertySize propertySize : PropertySize.values()) {
             if (!propertyPrices.containsKey(propertySize)) {
                 throw new IllegalArgumentException("%s price not present".formatted(propertySize));
             }
         }
-        propertyPrices = Map.copyOf(propertyPrices);
+        npcs = List.copyOf(Objects.requireNonNull(npcs));
         if (npcs.stream().map(NpcConfig::tile).distinct().count() != npcs.size()) {
             throw new IllegalArgumentException("GameConfig invalid: two NPCs on the same tile");
         }
-        npcs = List.copyOf(npcs);
     }
 
     /**
