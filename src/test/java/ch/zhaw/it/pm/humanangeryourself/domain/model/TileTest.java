@@ -1,5 +1,8 @@
 package ch.zhaw.it.pm.humanangeryourself.domain.model;
 
+import ch.zhaw.it.pm.humanangeryourself.api.CardType;
+import ch.zhaw.it.pm.humanangeryourself.api.snapshot.CardOffer;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -95,7 +98,7 @@ class TileTest {
      */
     @Test
     void safeTileKeepsNpc() {
-        Npc npc = new Npc("Trader", List.of());
+        Npc npc = new Npc("Trader", List.of(new CardOffer(CardType.BLOCK, 100)));
 
         assertSame(npc, new Tile(5, TileType.SAFE, 0, npc).getNpc().orElseThrow());
         assertTrue(tile.getNpc().isEmpty());
@@ -107,7 +110,7 @@ class TileTest {
     @ParameterizedTest
     @EnumSource(value = TileType.class, mode = EnumSource.Mode.EXCLUDE, names = "SAFE")
     void rejectsNpcOnOtherTiles(TileType type) {
-        Npc npc = new Npc("Trader", List.of());
+        Npc npc = new Npc("Trader", List.of(new CardOffer(CardType.BLOCK, 100)));
 
         assertThrows(IllegalArgumentException.class, () -> new Tile(1, type, 0, npc));
     }

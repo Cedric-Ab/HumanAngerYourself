@@ -63,8 +63,8 @@ class EconomyTest {
 
     private Player createPlayer(PlayerColor color, long money) {
         List<Tile> homeTiles = board.getHomeTiles(color);
-        List<Piece> pieces = IntStream.range(0, homeTiles.size())
-                .mapToObj(index -> new Piece(homeTiles.get(index)))
+        List<Piece> pieces = homeTiles.stream()
+                .map(Piece::new)
                 .toList();
         return new Player(color.name(), color, money, pieces);
     }
@@ -397,10 +397,9 @@ class EconomyTest {
             assertTrue(offers.stream().allMatch(offer -> offer.tile() == 1 || offer.tile() == 16));
         }
 
-        @ParameterizedTest
-        @ValueSource(ints = {-1, 4})
-        void propertyOffersRejectInvalidQuarter(int quarter) {
-            Tile tile = new Tile(999, TileType.TRACK, quarter, null);
+        @Test
+        void propertyOffersRejectInvalidQuarter() {
+            Tile tile = new Tile(999, TileType.TRACK, -1, null);
             movePiece(0, tile);
 
             assertThrows(IllegalArgumentException.class, () -> economy.getBuyableProperties(player, board));

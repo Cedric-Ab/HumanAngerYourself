@@ -48,12 +48,16 @@ public class Board {
     /**
      * Creates the board and places the given NPCs on it.
      *
-     * @param npcsByTileId NPCs to place, by the id of the safe tile they stand on
-     * @throws NullPointerException     if {@code npcsByTileId} is {@code null}
+     * @param npcsByTileId NPCs to place, by the id of the safe tile they stand on; the map and its keys and values
+     *                     must not be {@code null}
      * @throws IllegalArgumentException if an NPC is placed on a tile that does not exist or is not a safe space
      */
     public Board(Map<Integer, Npc> npcsByTileId) {
         Objects.requireNonNull(npcsByTileId, "npcsByTileId must not be null");
+        for (Map.Entry<Integer, Npc> entry : npcsByTileId.entrySet()) {
+            Objects.requireNonNull(entry.getKey(), "NPC tile id must not be null");
+            Objects.requireNonNull(entry.getValue(), "NPC must not be null");
+        }
         for (int quarter = 0; quarter < QUARTER_COUNT; quarter++) {
             addTrackTiles(quarter, npcsByTileId);
         }
@@ -68,10 +72,11 @@ public class Board {
     /**
      * Returns all properties owned by the given player.
      *
-     * @param player owner to look for
+     * @param player owner to look for; must not be {@code null}
      * @return list of the player's properties
      */
     public List<Property> getPropertiesOfPlayer(Player player) {
+        Objects.requireNonNull(player, "player must not be null");
         return tiles.stream()
                 .map(Tile::getProperty)
                 .flatMap(Optional::stream)
@@ -82,7 +87,7 @@ public class Board {
     /**
      * Returns the quarter of the board that belongs to the given color.
      *
-     * @param color color of a player
+     * @param color color of a player; must not be {@code null}
      * @return quarter of the color, from 0 to 3 in moving direction
      */
     public int getQuarterOf(PlayerColor color) {
@@ -97,7 +102,7 @@ public class Board {
     /**
      * Returns the home tiles of the given color, where its pieces start.
      *
-     * @param color color of a player
+     * @param color color of a player; must not be {@code null}
      * @return the home tiles of the color, ordered by id
      */
     public List<Tile> getHomeTiles(PlayerColor color) {
@@ -124,10 +129,14 @@ public class Board {
     /**
      * Returns all tiles of the given quarter.
      *
-     * @param quarter quarter of the tiles
+     * @param quarter quarter of the tiles, from 0 to 3
      * @return list of all tiles of the quarter
+     * @throws IllegalArgumentException if {@code quarter} is outside 0 to 3
      */
     public List<Tile> getTilesOfQuarter(int quarter) {
+        if (quarter < 0 || quarter >= QUARTER_COUNT) {
+            throw new IllegalArgumentException("quarter must be between 0 and 3");
+        }
         return tiles.stream()
                 .filter(tile -> tile.getQuarter() == quarter)
                 .toList();

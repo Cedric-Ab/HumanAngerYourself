@@ -34,8 +34,9 @@ public class Property {
     /**
      * Returns the purchase price of this property.
      *
-     * @param config game configuration that contains the prices
+     * @param config game configuration that contains the prices; must not be {@code null}
      * @return the purchase price
+     * @throws IllegalStateException if no price is configured for this property's size
      */
     public long getPrice(GameConfig config) {
         return priceOf(config).price();
@@ -44,8 +45,9 @@ public class Property {
     /**
      * Returns the rent other players pay when landing on this property.
      *
-     * @param config game configuration that contains the prices
+     * @param config game configuration that contains the prices; must not be {@code null}
      * @return the rent
+     * @throws IllegalStateException if no price is configured for this property's size
      */
     public long getRent(GameConfig config) {
         return priceOf(config).rent();

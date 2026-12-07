@@ -22,17 +22,16 @@ public class Player {
     /**
      * Creates a new player without any cards.
      *
-     * @param name   name of the player
-     * @param color  color of the player
+     * @param name   name of the player; must not be {@code null}
+     * @param color  color of the player; must not be {@code null}
      * @param money  starting money
-     * @param pieces pieces of the player
-     * @throws NullPointerException if an argument is {@code null}
+     * @param pieces pieces of the player; must not be {@code null} or contain {@code null} elements
      */
     public Player(String name, PlayerColor color, long money, List<Piece> pieces) {
         this.name = Objects.requireNonNull(name, "name must not be null");
         this.color = Objects.requireNonNull(color, "color must not be null");
         this.money = money;
-        this.pieces = new ArrayList<>(Objects.requireNonNull(pieces, "pieces must not be null"));
+        this.pieces = new ArrayList<>(List.copyOf(Objects.requireNonNull(pieces, "pieces must not be null")));
     }
 
     /**
@@ -78,6 +77,7 @@ public class Player {
      * the balance is allowed to become negative (debt).
      *
      * @param amount amount to add, may be negative
+     * @throws ArithmeticException if the resulting balance overflows a {@code long}
      */
     public void changeBalanceBy(long amount) {
         money = Math.addExact(money, amount);
@@ -97,11 +97,12 @@ public class Player {
     /**
      * Returns the card of the given type that the player holds.
      *
-     * @param cardType the type of card to look for
+     * @param cardType the type of card to look for; must not be {@code null}
      * @return the card of the given type
      * @throws IllegalStateException if the player does not hold a card of the given type
      */
     public Card getCard(CardType cardType) {
+        Objects.requireNonNull(cardType, "cardType must not be null");
         return cards.stream()
                 .filter(card -> card.type() == cardType)
                 .findFirst()
@@ -136,10 +137,11 @@ public class Player {
     /**
      * Removes a card from the player's hand. Throws an exception if the player does not hold such a card.
      *
-     * @param card card to remove
+     * @param card card to remove; must not be {@code null}
      * @throws IllegalStateException if the player does not hold such a card
      */
     public void removeCard(Card card) {
+        Objects.requireNonNull(card, "card must not be null");
         if (!cards.remove(card)) {
             throw new IllegalStateException(name + " does not have card " + card);
         }
@@ -148,7 +150,8 @@ public class Player {
     /**
      * Removes a card of the given type from the player's hand.
      *
-     * @param cardType the type of card to remove
+     * @param cardType the type of card to remove; must not be {@code null}
+     * @throws IllegalStateException if the player does not hold a card of this type
      * @see #getCard(CardType)
      * @see #removeCard(Card)
      */
@@ -177,10 +180,11 @@ public class Player {
     /**
      * Returns all the player's pieces that stand on the given tile.
      *
-     * @param tile tile to look at
+     * @param tile tile to look at; must not be {@code null}
      * @return an unmodifiable list of the player's pieces on the tile, empty if none of them is there
      */
     public List<Piece> getPieces(Tile tile) {
+        Objects.requireNonNull(tile, "tile must not be null");
         return pieces.stream()
                 .filter(piece -> piece.getCurrentTile().equals(tile))
                 .toList();

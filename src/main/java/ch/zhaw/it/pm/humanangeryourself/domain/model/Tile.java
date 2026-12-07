@@ -30,14 +30,18 @@ public class Tile {
      * Creates a new tile.
      *
      * @param id      unique id of the tile on the board
-     * @param type    type of the tile
-     * @param quarter board quarter the tile belongs to, -1 if it belongs to no quarter
+     * @param type    type of the tile; must not be {@code null}
+     * @param quarter board quarter the tile belongs to, -1 if it belongs to no quarter; otherwise from 0 to 3
      * @param npc     NPC on this tile, or {@code null} if there is none
      * @throws NullPointerException     if {@code type} is {@code null}
-     * @throws IllegalArgumentException if an NPC is placed on a tile that is not a safe space
+     * @throws IllegalArgumentException if {@code quarter} is outside -1 to 3 or an NPC is placed on a tile that is
+     *                                  not a safe space
      */
     public Tile(int id, TileType type, int quarter, Npc npc) {
         this.type = Objects.requireNonNull(type, "type must not be null");
+        if (quarter < -1 || quarter > 3) {
+            throw new IllegalArgumentException("quarter must be -1 or between 0 and 3");
+        }
         if (npc != null && type != TileType.SAFE) {
             throw new IllegalArgumentException("NPCs can only be placed on SAFE tiles, tile " + id + " is " + type);
         }
@@ -99,10 +103,11 @@ public class Tile {
      * @throws IllegalStateException if the tile already has a property
      */
     public void setProperty(Property property) {
+        Property checkedProperty = Objects.requireNonNull(property, "property must not be null");
         if (this.property != null) {
             throw new IllegalStateException("Tile already has a property");
         }
-        this.property = Objects.requireNonNull(property);
+        this.property = checkedProperty;
     }
 
     /**
