@@ -1,0 +1,56 @@
+@startuml
+
+participant GameController
+participant GamblingPhase
+participant Game
+participant Turn
+participant GamblingRules
+participant "result : GambleResult" as Result
+participant Player
+participant Card
+participant EndOfTurnPhase
+participant ActionCardPhase
+participant DiscardPhase
+participant "PhaseOutcome.Transition" as Transition
+
+GameController -> GamblingPhase : process()
+
+GamblingPhase -> Game : turn = getTurn()
+GamblingPhase -> Turn : actionModifier = getActionModifier()
+GamblingPhase -> Game : gamblingRules = getGamblingRules()
+
+alt actionModifier is a GambleModifier
+    GamblingPhase -> GamblingRules : result = spin(actionModifier)
+else no gamble modifier
+    GamblingPhase -> GamblingRules : result = spin()
+end
+
+GamblingPhase -> Turn : setPrimaryActionResult(result)
+GamblingPhase -> Turn : currentPlayer = getPlayer()
+
+alt result is a MoneyResult
+    GamblingPhase -> Result : amount = amount()
+    GamblingPhase -> Player : changeBalanceBy(amount)
+    create EndOfTurnPhase
+    GamblingPhase -> EndOfTurnPhase : nextPhase = new(game)
+else result is a CardResult
+    GamblingPhase -> Result : cardType = cardType()
+    GamblingPhase -> Card : card = fromType(cardType)
+    create EndOfTurnPhase
+    GamblingPhase -> EndOfTurnPhase : endOfTurnPhase = new(game)
+
+    alt cardType is instant
+        create ActionCardPhase
+        GamblingPhase -> ActionCardPhase : nextPhase = new(game, endOfTurnPhase, currentPlayer, card)
+    else cardType is not instant
+        GamblingPhase -> Player : addCard(card)
+        create DiscardPhase
+        GamblingPhase -> DiscardPhase : nextPhase = new(game, endOfTurnPhase, currentPlayer)
+    end
+end
+
+create Transition
+GamblingPhase -> Transition : transition = new(nextPhase)
+GamblingPhase --> GameController : transition
+
+@enduml
