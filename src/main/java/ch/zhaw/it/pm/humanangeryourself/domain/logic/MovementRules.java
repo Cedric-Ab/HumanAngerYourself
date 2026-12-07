@@ -25,30 +25,6 @@ import static ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.
  * be sent back home.
  */
 public class MovementRules {
-    private static final int TRACK_LENGTH = 60;
-
-    private static final int START_RED_TILE_ID = 1;
-    private static final int START_GREEN_TILE_ID = 46;
-    private static final int START_BLUE_TILE_ID = 31;
-    private static final int START_YELLOW_TILE_ID = 16;
-
-    private static final int END_RED_TILE_ID = 60;
-    private static final int END_GREEN_TILE_ID = 45;
-    private static final int END_BLUE_TILE_ID = 30;
-    private static final int END_YELLOW_TILE_ID = 15;
-
-    private static final int STAIRCASE_RED_START_ID = 105;
-    private static final int STAIRCASE_YELLOW_START_ID = 205;
-    private static final int STAIRCASE_BLUE_START_ID = 305;
-    private static final int STAIRCASE_GREEN_START_ID = 405;
-
-    private static final int STAIRCASE_RED_END_ID = 114;
-    private static final int STAIRCASE_YELLOW_END_ID = 214;
-    private static final int STAIRCASE_BLUE_END_ID = 314;
-    private static final int STAIRCASE_GREEN_END_ID = 414;
-
-    private static final int FINISH_AREA_ID = 100;
-
     private static final Random RANDOM = new Random();
 
     private final GameConfig config;
@@ -101,7 +77,7 @@ public class MovementRules {
      */
     public boolean areAllPiecesInFinishArea(Player player) {
         return player.getPieces().stream()
-                .allMatch(piece -> piece.getCurrentTile().getId() == FINISH_AREA_ID);
+                .allMatch(piece -> piece.getCurrentTile().getId() == board.getFinishTile().getId());
     }
 
     /**
@@ -246,7 +222,7 @@ public class MovementRules {
      */
     private PartialMove partialMoveOnTrack(int currentTile, int steps, Player player) {
         int endOfTrack = getEndTileId(player);
-        int stepsToEnd = (endOfTrack - currentTile + TRACK_LENGTH) % TRACK_LENGTH;
+        int stepsToEnd = (endOfTrack - currentTile + board.getTrackLength()) % board.getTrackLength();
 
         if (steps > stepsToEnd) { // when reaching the end of the track...
             if (player.isInDebt()) {
@@ -258,7 +234,7 @@ public class MovementRules {
             }
         } else {
             // otherwise, simply move along the track for the remaining steps
-            return new PartialMove((currentTile + steps - 1) % TRACK_LENGTH + 1, 0);
+            return new PartialMove((currentTile + steps - 1) % board.getTrackLength() + 1, 0);
         }
     }
 
@@ -289,7 +265,7 @@ public class MovementRules {
         if (player.isInDebt()) {
             return Optional.empty(); // no moves allowed on staircase for players in debt
         } else if (steps == stepsToFinish) { // only with the exact roll and no debt...
-            return Optional.of(new PartialMove(FINISH_AREA_ID, 0)); // ...may you enter the finish area
+            return Optional.of(new PartialMove(board.getFinishTile().getId(), 0)); // ...may you enter the finish area
         } else if (currentTile == topOfStaircase) { // only when starting at the top of the staircase...
             steps -= 2; // ...use two steps to move onto the finish area and back
             // then move down the staircase, but stop the partial move when reaching the bottom of the staircase
@@ -312,12 +288,7 @@ public class MovementRules {
      * @return the ID of the player's starting tile
      */
     private int getStartTileId(Player player) {
-        return switch (player.getColor()) {
-            case RED -> START_RED_TILE_ID;
-            case BLUE -> START_BLUE_TILE_ID;
-            case GREEN -> START_GREEN_TILE_ID;
-            case YELLOW -> START_YELLOW_TILE_ID;
-        };
+        return board.getStartTile(player).getId();
     }
 
     /**
@@ -327,12 +298,7 @@ public class MovementRules {
      * @return the ID of the player's track endpoint
      */
     private int getEndTileId(Player player) {
-        return switch (player.getColor()) {
-            case RED -> END_RED_TILE_ID;
-            case YELLOW -> END_YELLOW_TILE_ID;
-            case BLUE -> END_BLUE_TILE_ID;
-            case GREEN -> END_GREEN_TILE_ID;
-        };
+        return board.getEndTile(player).getId();
     }
 
     /**
@@ -342,12 +308,7 @@ public class MovementRules {
      * @return the ID of the first staircase tile
      */
     private int getFirstStaircaseTileId(Player player) {
-        return switch (player.getColor()) {
-            case RED -> STAIRCASE_RED_START_ID;
-            case YELLOW -> STAIRCASE_YELLOW_START_ID;
-            case BLUE -> STAIRCASE_BLUE_START_ID;
-            case GREEN -> STAIRCASE_GREEN_START_ID;
-        };
+        return board.getFirstStaircaseTile(player).getId();
     }
 
     /**
@@ -357,12 +318,7 @@ public class MovementRules {
      * @return the ID of the last staircase tile
      */
     private int getLastStaircaseTileId(Player player) {
-        return switch (player.getColor()) {
-            case RED -> STAIRCASE_RED_END_ID;
-            case YELLOW -> STAIRCASE_YELLOW_END_ID;
-            case BLUE -> STAIRCASE_BLUE_END_ID;
-            case GREEN -> STAIRCASE_GREEN_END_ID;
-        };
+        return board.getLastStaircaseTile(player).getId();
     }
 
     private record PartialMove(int intermediateDestination, int remainingSteps) { }
