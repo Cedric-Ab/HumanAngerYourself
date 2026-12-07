@@ -3,32 +3,40 @@ package ch.zhaw.it.pm.humanangeryourself.config;
 /**
  * Settings for gambling.
  *
- * @param winWeight  weight of the outcome "win money"
- * @param lossWeight weight of the outcome "lose money"
- * @param cardWeight weight of the outcome "receive a card"
- * @param winAmount  money a player winds
- * @param lossAmount money a players loses
+ * @param winWeight        weight of the outcome "win money"
+ * @param lossWeight       weight of the outcome "lose money"
+ * @param cardWeight       weight of the outcome "receive a card"
+ * @param amountUpperBound exclusive upper bound for money amounts
+ * @param amountLowerBound inclusive lower bound for money amounts
  */
-// TODO currently as comment becuase of checkstyle.... @param cardWeights weight of each card type when a card is won
 public record GamblingConfig(
         int winWeight,
         int lossWeight,
         int cardWeight,
-        long winAmount,
-        long lossAmount
+        long amountUpperBound,
+        long amountLowerBound
         // Map<CardType, Integer> cardWeights
 ) {
+    /**
+     * Creates a gambling configuration and validates its values.
+     *
+     * @throws IllegalArgumentException if weights are negative or all zero, or the amount range is invalid
+     */
     public GamblingConfig {
         if (winWeight < 0 || lossWeight < 0 || cardWeight < 0
-                || winWeight + lossWeight + cardWeight == 0
-                || winAmount < 0 || lossAmount < 0) {
+                || (long) winWeight + lossWeight + cardWeight == 0
+                || amountLowerBound < 0 || amountUpperBound <= amountLowerBound) {
             throw new IllegalArgumentException("Invalid GamblingConfig");
         }
     }
 
-    // TODO, change values to something meaningful
-    @SuppressWarnings("checkstyle:MagicNumber")
+    /**
+     * Returns the default gambling configuration: a 48% chance to win money, a 32% chance to
+     * lose money and a 20% chance to receive a card.
+     *
+     * @return the default configuration
+     */
     public static GamblingConfig defaults() {
-        return new GamblingConfig(40, 40, 20, 20_000, 15_000);
+        return new GamblingConfig(48, 32, 20, 100000, 1000);
     }
 }

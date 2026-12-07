@@ -1,0 +1,74 @@
+package ch.zhaw.it.pm.humanangeryourself.api.snapshot;
+
+import ch.zhaw.it.pm.humanangeryourself.api.CardType;
+
+/**
+ * Represents the result of a primary action.
+ */
+public sealed interface PrimaryActionResult {
+    /**
+     * Represents the result of gambling.
+     */
+    sealed interface GambleResult extends PrimaryActionResult {
+        /**
+         * Represents an outcome where gambling yielded money.
+         *
+         * @param amount the amount of money (may be negative)
+         */
+        record MoneyResult(long amount) implements GambleResult { }
+
+        /**
+         * Represents an outcome where gambling yielded a card.
+         *
+         * @param cardType the card type (may not be null)
+         */
+        record CardResult(CardType cardType) implements GambleResult { }
+    }
+
+    /**
+     * Represents the result of a die roll.
+     *
+     * @param dieRoll       the die roll, must be greater than 0 and smaller than or equal to 6
+     * @param effectiveRoll the effective roll, must be greater than 0
+     */
+    record RollResult(int dieRoll, int effectiveRoll) implements PrimaryActionResult {
+        public RollResult {
+            if (dieRoll < 1 || dieRoll > 6) {
+                throw new IllegalArgumentException("Die roll must be between 1 and 6, but was " + dieRoll);
+            }
+            if (effectiveRoll < 1) {
+                throw new IllegalArgumentException("Effective roll must be greater than 0, but was " + effectiveRoll);
+            }
+        }
+
+        /**
+         * Creates a new RollResult with the given die roll and effective roll equal to the die roll.
+         *
+         * @param dieRoll the die roll, must be greater than 0
+         */
+        public RollResult(int dieRoll) {
+            this(dieRoll, dieRoll);
+        }
+
+        /**
+         * Creates a new RollResult with the given die roll and effective roll.
+         *
+         * @param effectiveRoll the effective roll, must be greater than 0
+         * @return a new RollResult with the same die roll and the given effective roll
+         */
+        public RollResult withEffectiveRoll(int effectiveRoll) {
+            return new RollResult(dieRoll, effectiveRoll);
+        }
+
+        /**
+         * Applies a factor to the effective roll
+         * and returns a new RollResult with the same die roll and the modified effective roll.
+         *
+         * @param factor the factor to apply to the effective roll, must be greater than 0
+         * @return a new RollResult with the same die roll and the modified effective roll
+         */
+        public RollResult applyFactor(int factor) {
+            return this.withEffectiveRoll(this.effectiveRoll * factor);
+        }
+    }
+}
