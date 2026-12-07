@@ -22,7 +22,7 @@ public record DecisionInfo(
      *
      * @param decider          the player who has to decide; must not be {@code null}
      * @param availableActions representation of the actions the player can take; must not be {@code null}; must not
-     *                          contain {@code null} elements
+     *                         contain {@code null} elements
      */
     public DecisionInfo {
         Objects.requireNonNull(decider, "decider must not be null");
