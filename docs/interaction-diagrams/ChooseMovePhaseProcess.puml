@@ -1,0 +1,47 @@
+@startuml
+
+participant GameController
+participant ChooseMovePhase
+participant Game
+participant Turn
+participant MovementRules
+participant DecisionInfo
+participant EndOfTurnPhase
+participant "PhaseOutcome.Transition" as Transition
+participant "PhaseOutcome.Wait" as Wait
+
+GameController -> ChooseMovePhase : process()
+
+ChooseMovePhase -> Game : turn = getTurn()
+
+ChooseMovePhase -> Turn : actionModifier = getActionModifier()
+
+ChooseMovePhase -> Game : movementRules = getMovementRules()
+
+alt actionModifier is a RollModifier
+    ChooseMovePhase -> MovementRules : rollResult = rollDie(actionModifier)
+    ChooseMovePhase -> Turn : clearActionModifier()
+else no action modifier
+    ChooseMovePhase -> MovementRules : rollResult = rollDie()
+end
+
+ChooseMovePhase -> Turn : setPrimaryActionResult(rollResult)
+
+ChooseMovePhase -> Turn : currentPlayer = getPlayer()
+ChooseMovePhase -> MovementRules : possibleMoves = getPossibleMoves(currentPlayer, rollResult)
+
+alt possibleMoves is empty
+    create EndOfTurnPhase
+    ChooseMovePhase -> EndOfTurnPhase : endOfTurnPhase = new(game)
+    create Transition
+    ChooseMovePhase -> Transition : transition = new(endOfTurnPhase)
+    ChooseMovePhase --> GameController : transition
+else possibleMoves are available
+    create DecisionInfo
+    ChooseMovePhase -> DecisionInfo : new(currentPlayer.getColor(), possibleMoves)
+    create Wait
+    ChooseMovePhase -> Wait : wait = new()
+    ChooseMovePhase --> GameController : wait
+end
+
+@enduml
