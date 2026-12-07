@@ -4,8 +4,7 @@ import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.ActionModifier;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
 
-import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
+import java.util.Objects;
 
 /**
  * A single turn of the game, belonging to one player.
@@ -15,13 +14,13 @@ public class Turn {
     /**
      * The player whose turn it is.
      */
-    private final @NotNull Player player;
+    private final Player player;
     /**
      * The result of the last primary action (can be null if no action was performed yet).
      */
-    private @Nullable PrimaryActionResult primaryActionResult;
+    private PrimaryActionResult primaryActionResult;
 
-    private @Nullable ActionModifier actionModifier;
+    private ActionModifier actionModifier;
 
     /**
      * Whether the player has already bought a card from an NPC in this turn (allowed once per turn).
@@ -31,10 +30,10 @@ public class Turn {
     /**
      * Creates a new turn for the given player.
      *
-     * @param player the player whose turn it is
+     * @param player the player whose turn it is; must not be {@code null}
      */
-    public Turn(@NotNull Player player) {
-        this.player = player;
+    public Turn(Player player) {
+        this.player = Objects.requireNonNull(player, "player must not be null");
     }
 
     /**
@@ -42,7 +41,7 @@ public class Turn {
      *
      * @return the player of this turn
      */
-    public @NotNull Player getPlayer() {
+    public Player getPlayer() {
         return player;
     }
 
@@ -51,17 +50,18 @@ public class Turn {
      *
      * @return the result of the last primary action, or {@code null} if no action was performed yet
      */
-    public @Nullable PrimaryActionResult getPrimaryActionResult() {
+    public PrimaryActionResult getPrimaryActionResult() {
         return primaryActionResult;
     }
 
     /**
      * Sets the result of the last primary action performed by the player during this turn.
      *
-     * @param primaryActionResult the result of the last primary action, must not be {@code null}
+     * @param primaryActionResult the result of the last primary action; must not be {@code null}
      */
-    public void setPrimaryActionResult(@NotNull PrimaryActionResult primaryActionResult) {
-        this.primaryActionResult = primaryActionResult;
+    public void setPrimaryActionResult(PrimaryActionResult primaryActionResult) {
+        this.primaryActionResult = Objects.requireNonNull(primaryActionResult,
+                "primaryActionResult must not be null");
     }
 
     /**
@@ -69,17 +69,17 @@ public class Turn {
      *
      * @return the action modifier, or {@code null} if none has been played
      */
-    public @Nullable ActionModifier getActionModifier() {
+    public ActionModifier getActionModifier() {
         return actionModifier;
     }
 
     /**
      * Stores the modifier for this turn, replacing any previous modifier.
      *
-     * @param actionModifier the modifier to store
+     * @param actionModifier the modifier to store; must not be {@code null}
      */
-    public void setActionModifier(@NotNull ActionModifier actionModifier) {
-        this.actionModifier = java.util.Objects.requireNonNull(actionModifier);
+    public void setActionModifier(ActionModifier actionModifier) {
+        this.actionModifier = Objects.requireNonNull(actionModifier, "actionModifier must not be null");
     }
 
     /**

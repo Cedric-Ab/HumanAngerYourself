@@ -39,20 +39,24 @@ public class Economy {
     /**
      * Creates a new economy logic instance with a custom configuration.
      *
-     * @param config the custom configuration to use
+     * @param config the custom configuration to use; must not be {@code null}
      */
     public Economy(GameConfig config) {
-        this.config = config;
+        this.config = Objects.requireNonNull(config, "config must not be null");
     }
 
     /**
      * Executes the purchase of a property. Assumes the player can do that (performs no checks).
      *
-     * @param player the player who wants to buy
-     * @param tile   the tile the property is on
-     * @param size   the size of the property to buy
+     * @param player the player who wants to buy; must not be {@code null}
+     * @param tile   the tile the property is on; must not be {@code null}
+     * @param size   the size of the property to buy; must not be {@code null}
+     * @throws IllegalStateException if the tile already has a property
      */
     public void buyProperty(Player player, Tile tile, PropertySize size) {
+        Objects.requireNonNull(player, "player must not be null");
+        Objects.requireNonNull(tile, "tile must not be null");
+        Objects.requireNonNull(size, "size must not be null");
         player.changeBalanceBy(-config.propertyPrices().get(size).price());
         tile.setProperty(new Property(player, size));
     }
@@ -60,11 +64,15 @@ public class Economy {
     /**
      * Buys a card from the NPC on the given tile, deducting its price and adding it to the player's hand.
      *
-     * @param player   the player who buys the card
-     * @param npcTile  the tile the selling NPC stands on
-     * @param cardType the type of card to buy
+     * @param player   the player who buys the card; must not be {@code null}
+     * @param npcTile  the tile the selling NPC stands on; must not be {@code null}
+     * @param cardType the type of card to buy; must not be {@code null}
+     * @throws InvalidActionException if the player cannot buy the card from the NPC on the tile
      */
     public void buyCard(Player player, Tile npcTile, CardType cardType) {
+        Objects.requireNonNull(player, "player must not be null");
+        Objects.requireNonNull(npcTile, "npcTile must not be null");
+        Objects.requireNonNull(cardType, "cardType must not be null");
         CardOffer offer = findBuyableOffer(player, npcTile, cardType)
                 .orElseThrow(() -> new InvalidActionException(player, new BuyCard(npcTile.getId(), cardType),
                         player + " cannot buy " + cardType + " from the NPC on tile " + npcTile.getId()));
@@ -75,9 +83,10 @@ public class Economy {
     /**
      * Pays all rent for the given player, i.e. for all pieces of the player that are currently on a property.
      *
-     * @param debtor the player who has to pay rent
+     * @param debtor the player who has to pay rent; must not be {@code null}
      */
     public void payAllRent(Player debtor) {
+        Objects.requireNonNull(debtor, "debtor must not be null");
         debtor.getPieces().stream()
                 .map(Piece::getCurrentTile)
                 .forEach(tile -> collectRent(debtor, tile));
@@ -89,10 +98,12 @@ public class Economy {
      * If there is no property on the tile, this function does nothing and returns without throwing.
      * </p>
      *
-     * @param debtor the player who moved their piece
-     * @param tile   the tile the player landed on
+     * @param debtor the player who moved their piece; must not be {@code null}
+     * @param tile   the tile the player landed on; must not be {@code null}
      */
     void collectRent(Player debtor, Tile tile) {
+        Objects.requireNonNull(debtor, "debtor must not be null");
+        Objects.requireNonNull(tile, "tile must not be null");
         if (tile.getProperty().isEmpty()) {
             return;
         }
@@ -112,10 +123,11 @@ public class Economy {
     /**
      * Returns whether the player's debt exceeds the allowed limit.
      *
-     * @param player the player to check
+     * @param player the player to check; must not be {@code null}
      * @return {@code true} if the player is over the debt limit and has to go bankrupt
      */
     public boolean isOverDebtLimit(Player player) {
+        Objects.requireNonNull(player, "player must not be null");
         return player.getMoney() < -config.debtLimit();
     }
 
@@ -130,10 +142,12 @@ public class Economy {
      *     <li>removing all the player's cards</li>
      * </ul>
      *
-     * @param board  the board the player is playing on
-     * @param player the player who goes bankrupt
+     * @param board  the board the player is playing on; must not be {@code null}
+     * @param player the player who goes bankrupt; must not be {@code null}
      */
     public void bankrupt(Board board, Player player) {
+        Objects.requireNonNull(board, "board must not be null");
+        Objects.requireNonNull(player, "player must not be null");
         player.getPieces().forEach(Piece::sendHome);
 
         player.resetBalanceToZero();
@@ -170,6 +184,7 @@ public class Economy {
      * @return the possible {@link BuyCard} actions, empty if none are available
      */
     public List<BuyCard> getBuyableCards(Player player) {
+        Objects.requireNonNull(player, "player must not be null");
         return player.getPieces().stream()
                 .map(Piece::getCurrentTile)
                 .distinct()
@@ -183,11 +198,13 @@ public class Economy {
     /**
      * Returns all property purchases the given player can currently make.
      *
-     * @param player the player who wants to buy properties
-     * @param board  the board
+     * @param player the player who wants to buy properties; must not be {@code null}
+     * @param board  the board; must not be {@code null}
      * @return the possible {@link BuyProperty} actions, empty if none are available
      */
     public List<BuyProperty> getBuyableProperties(Player player, Board board) {
+        Objects.requireNonNull(player, "player must not be null");
+        Objects.requireNonNull(board, "board must not be null");
         long budget = player.getMoney();
         Map<PropertySize, PropertyPrice> propertyPrices = config.propertyPrices();
 

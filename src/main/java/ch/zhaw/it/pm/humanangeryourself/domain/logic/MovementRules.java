@@ -11,6 +11,7 @@ import ch.zhaw.it.pm.humanangeryourself.domain.model.TileType;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Random;
 
@@ -55,10 +56,10 @@ public class MovementRules {
     /**
      * Creates a new instance of {@code MovementRules} with the given game board.
      *
-     * @param board the game board used to determine piece positions and movement
+     * @param board the game board used to determine piece positions and movement; must not be {@code null}
      */
     public MovementRules(Board board) {
-        this.board = board;
+        this.board = Objects.requireNonNull(board, "board must not be null");
     }
 
     /**
@@ -73,21 +74,23 @@ public class MovementRules {
     /**
      * Simulates a die roll with the modifier's multiplier.
      *
-     * @param modifier the modifier applied to the roll
+     * @param modifier the modifier applied to the roll; must not be {@code null}
      * @return a new RollResult with the die roll
      *         and effective roll equal to the die roll multiplied by the modifier's factor
      */
     public RollResult rollDie(RollModifier modifier) {
+        Objects.requireNonNull(modifier, "modifier must not be null");
         return rollDie().applyFactor(modifier.factor());
     }
 
     /**
      * Checks if all pieces of the given player are in the finish area.
      *
-     * @param player the player whose pieces are checked
+     * @param player the player whose pieces are checked; must not be {@code null}
      * @return {@code true} if all pieces are in the finish area, otherwise {@code false}
      */
     public boolean areAllPiecesInFinishArea(Player player) {
+        Objects.requireNonNull(player, "player must not be null");
         return player.getPieces().stream()
                 .allMatch(piece -> piece.getCurrentTile().getId() == FINISH_AREA_ID);
     }
@@ -101,12 +104,18 @@ public class MovementRules {
      * Otherwise, the pieces of all other players that occupy the same tile as
      * {@code pieceMoved} are returned. Pieces of the moving player are never included.
      *
-     * @param pieceMoved the piece that has just moved, its current tile is the destination tile
-     * @param mover      the player who moved the piece, their pieces are not sent home
-     * @param players    all players of the game, including the moving player
+     * @param pieceMoved the piece that has just moved, its current tile is the destination tile; must not be
+     *                   {@code null}
+     * @param mover      the player who moved the piece, whose pieces are not sent home; must not be {@code null}
+     * @param players    all players of the game, including the moving player; must not be {@code null} or contain
+     *                   {@code null} elements
      * @return an unmodifiable list of pieces that must be sent back home, empty if there are none
      */
     public List<Piece> piecesToSendBackHome(Piece pieceMoved, Player mover, List<Player> players) {
+        Objects.requireNonNull(pieceMoved, "pieceMoved must not be null");
+        Objects.requireNonNull(mover, "mover must not be null");
+        Objects.requireNonNull(players, "players must not be null");
+        players.forEach(player -> Objects.requireNonNull(player, "players must not contain null elements"));
         Tile tile = pieceMoved.getCurrentTile();
         if (tile.isSafe()) {
             return Collections.emptyList();
@@ -126,11 +135,14 @@ public class MovementRules {
      * when passing its endpoint. Pieces already in the staircase move towards
      * the finish area, with excess steps causing them to move backwards.
      *
-     * @param player     the player whose possible moves are calculated
-     * @param rollResult the result of the die roll, including the effective roll after applying any modifiers
+     * @param player     the player whose possible moves are calculated; must not be {@code null}
+     * @param rollResult the result of the die roll, including the effective roll after applying any modifiers;
+     *                   must not be {@code null}
      * @return a list of possible move actions
      */
     public List<MovePiece> getPossibleMoves(Player player, RollResult rollResult) {
+        Objects.requireNonNull(player, "player must not be null");
+        Objects.requireNonNull(rollResult, "rollResult must not be null");
         List<MovePiece> possibleActions = new ArrayList<>();
         List<Piece> pieces = player.getPieces();
 

@@ -29,17 +29,17 @@ public class GameController {
     /**
      * Creates a new instance of the GameController with the specified game instance.
      *
-     * @param game the game instance to be controlled by this controller
+     * @param game the game instance to be controlled by this controller; must not be {@code null}
      */
     public GameController(Game game) {
-        this.game = game;
+        this.game = Objects.requireNonNull(game, "game must not be null");
         startGame();
     }
 
     /**
      * Registers an observer that is notified after every state change.
      *
-     * @param observer the observer to register
+     * @param observer the observer to register; must not be {@code null}
      */
     public void addObserver(GameObserver observer) {
         observers.add(Objects.requireNonNull(observer, "observer"));

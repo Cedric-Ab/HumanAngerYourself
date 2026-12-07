@@ -6,6 +6,7 @@ import ch.zhaw.it.pm.humanangeryourself.config.GamblingConfig;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.ActionModifier.GambleModifier;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Random;
 
 /**
@@ -33,10 +34,10 @@ public class GamblingRules {
     /**
      * Creates a new instance of the gambling rules with a custom configuration.
      *
-     * @param config the custom configuration to use
+     * @param config the custom configuration to use; must not be {@code null}
      */
     public GamblingRules(GamblingConfig config) {
-        this.config = config;
+        this.config = Objects.requireNonNull(config, "config must not be null");
     }
 
     /**
@@ -54,10 +55,11 @@ public class GamblingRules {
     /**
      * Simulates a gambling round using the configuration supplied by a modifier.
      *
-     * @param modifier the modifier applied to the base configuration
+     * @param modifier the modifier applied to the base configuration; must not be {@code null}
      * @return the result of the modified spin
      */
     public GambleResult spin(GambleModifier modifier) {
+        Objects.requireNonNull(modifier, "modifier must not be null");
         return modifier.modifyResult(spinWithConfig(modifier.getGamblingConfig(config)));
     }
 
