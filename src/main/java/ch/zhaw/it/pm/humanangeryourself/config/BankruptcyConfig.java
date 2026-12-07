@@ -37,11 +37,11 @@ public record BankruptcyConfig(
      */
     public BankruptcyConfig {
         Objects.requireNonNull(resetMoneyTo, "resetMoneyTo must not be null");
-        tilesToNotResetPiecesOn = Set.copyOf(Objects.requireNonNull(tilesToNotResetPiecesOn,
-                "tilesToNotResetPiecesOn must not be null"));
         if (numPiecesToSendBackHome < 0) {
             throw new IllegalArgumentException("numPiecesToSendBackHome must be non-negative");
         }
+        tilesToNotResetPiecesOn = Set.copyOf(Objects.requireNonNull(
+                tilesToNotResetPiecesOn, "tilesToNotResetPiecesOn must not be null"));
     }
 
     /**

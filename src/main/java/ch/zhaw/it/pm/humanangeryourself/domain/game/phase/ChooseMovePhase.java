@@ -41,7 +41,6 @@ public class ChooseMovePhase extends GamePhaseBase {
     public PhaseOutcome process() {
         MovementRules movementRules = getMovementRules();
         Turn turn = getTurn();
-
         RollResult rollResult;
         if (turn.getActionModifier() instanceof RollModifier modifier) {
             rollResult = movementRules.rollDie(modifier);

@@ -2,6 +2,7 @@ package ch.zhaw.it.pm.humanangeryourself.domain.logic;
 
 import ch.zhaw.it.pm.humanangeryourself.api.action.MovePiece;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.ActionModifier.RollModifier;
+import ch.zhaw.it.pm.humanangeryourself.config.GameConfig;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Board;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Piece;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
@@ -27,6 +28,7 @@ import static ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.
 public class MovementRules {
     private static final Random RANDOM = new Random();
 
+    private final GameConfig config;
     private final Board board;
 
     /**
@@ -35,6 +37,17 @@ public class MovementRules {
      * @param board the game board used to determine piece positions and movement; must not be {@code null}
      */
     public MovementRules(Board board) {
+        this(GameConfig.defaults(), board);
+    }
+
+    /**
+     * Creates a new instance of the movement rules with a custom configuration.
+     *
+     * @param config the custom configuration to use; must not be {@code null}
+     * @param board  the game board used to determine piece positions and movement; must not be {@code null}
+     */
+    public MovementRules(GameConfig config, Board board) {
+        this.config = Objects.requireNonNull(config, "config must not be null");
         this.board = Objects.requireNonNull(board, "board must not be null");
     }
 

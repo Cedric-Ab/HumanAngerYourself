@@ -26,6 +26,6 @@ public record DecisionInfo(
      */
     public DecisionInfo {
         Objects.requireNonNull(decider, "decider must not be null");
-        availableActions = List.copyOf(availableActions);
+        availableActions = List.copyOf(Objects.requireNonNull(availableActions, "availableActions must not be null"));
     }
 }
