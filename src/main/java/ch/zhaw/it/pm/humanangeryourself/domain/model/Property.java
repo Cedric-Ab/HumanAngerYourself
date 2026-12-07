@@ -20,7 +20,7 @@ public class Property {
     /**
      * Current owner, never {@code null}.
      */
-    private Player owner;
+    private final Player owner;
 
     /**
      * Creates a new property.
@@ -88,14 +88,5 @@ public class Property {
      */
     public Player getOwner() {
         return owner;
-    }
-
-    /**
-     * Sets the owner of this property.
-     *
-     * @param owner new owner; must not be {@code null}
-     */
-    public void setOwner(Player owner) {
-        this.owner = Objects.requireNonNull(owner, "owner must not be null");
     }
 }
