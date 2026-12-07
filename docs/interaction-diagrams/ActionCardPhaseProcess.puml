@@ -1,0 +1,67 @@
+@startuml
+
+participant GameController
+participant ActionCardPhase
+participant Game
+participant Turn
+participant "actionCard : Card" as ActionCard
+participant "cardType : CardType" as CardType
+participant "player : Player" as Player
+participant "defender : Player" as Defender
+participant DecisionInfo
+participant "PhaseOutcome.Wait" as Wait
+participant "PhaseOutcome.Transition" as Transition
+
+GameController -> ActionCardPhase : process()
+
+alt actionCard is Targeted and requires further target
+    ActionCardPhase -> ActionCard : requiresFurtherTarget(game, player)
+    ActionCardPhase -> ActionCard : possibleTargets = getPossibleTargets(game, player)
+    create DecisionInfo
+    ActionCardPhase -> DecisionInfo : new(player.getColor(), possibleTargets)
+    create Wait
+    ActionCardPhase -> Wait : wait = new()
+    ActionCardPhase --> GameController : wait
+else no further target required
+    ActionCardPhase -> ActionCard : cardType = type()
+    ActionCardPhase -> CardType : blockable = isBlockable()
+
+    alt blockable
+        alt actionCard is ApplicableCard
+            ActionCardPhase -> ActionCard : defender = getDefender(game, player)
+            alt defender is present
+                ActionCard --> ActionCardPhase : defender
+                ActionCardPhase -> Defender : cards = getCards()
+                alt defender has a Block card
+                    ActionCardPhase -> Defender : removeCard(blockCard)
+                    ActionCardPhase -> ActionCardPhase : blocked = true
+                end
+            end
+        end
+    end
+
+    alt card is blocked
+    else card is not blocked
+        alt actionCard is ApplicableCard
+            ActionCardPhase -> ActionCard : apply(game, player)
+        end
+
+        alt actionCard is ActionModifier
+            ActionCardPhase -> Game : turn = getTurn()
+            ActionCardPhase -> Turn : setActionModifier(actionCard)
+            ActionCardPhase -> ActionCard : forcedAction = forcedAction()
+        end
+    end
+
+    ActionCardPhase -> ActionCardPhase : nextPhase = getNextPhase()
+    alt card is not blocked and actionCard is ActionModifier
+        create Transition
+        ActionCardPhase -> Transition : transition = new(nextPhase, player, forcedAction)
+    else card is blocked or actionCard is not ActionModifier
+        create Transition
+        ActionCardPhase -> Transition : transition = new(nextPhase)
+    end
+    ActionCardPhase --> GameController : transition
+end
+
+@enduml
