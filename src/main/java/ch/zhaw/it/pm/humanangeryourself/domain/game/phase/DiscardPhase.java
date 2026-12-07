@@ -45,7 +45,7 @@ public class DiscardPhase extends NonFlowGamePhase {
 
         List<Card> cards = discardingPlayer.getCards();
 
-        if (cards.size() <= gameConfig.maxHandSize()) {
+        if (cards.size() <= gameConfig.cards().maxHandSize()) {
             return new PhaseOutcome.Transition(getNextPhase());
         } else {
             List<DiscardCard> options = cards.stream()

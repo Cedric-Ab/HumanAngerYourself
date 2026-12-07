@@ -2,7 +2,7 @@ package ch.zhaw.it.pm.humanangeryourself.domain.model;
 
 import ch.zhaw.it.pm.humanangeryourself.api.PropertySize;
 import ch.zhaw.it.pm.humanangeryourself.config.GameConfig;
-import ch.zhaw.it.pm.humanangeryourself.config.PropertyPrice;
+import ch.zhaw.it.pm.humanangeryourself.config.PropertySizeConfiguration;
 
 import java.util.Objects;
 
@@ -63,9 +63,9 @@ public class Property {
      * @throws NullPointerException  if {@code config} is {@code null}
      * @throws IllegalStateException if no price is configured for this property's size
      */
-    private PropertyPrice priceOf(GameConfig config) {
+    private PropertySizeConfiguration priceOf(GameConfig config) {
         Objects.requireNonNull(config, "config must not be null");
-        PropertyPrice price = config.propertyPrices().get(size);
+        PropertySizeConfiguration price = config.propertyPrices().get(size);
         if (price == null) {
             throw new IllegalStateException("No price configured for property size " + size);
         }

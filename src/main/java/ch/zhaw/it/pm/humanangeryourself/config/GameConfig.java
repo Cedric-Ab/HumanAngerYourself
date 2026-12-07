@@ -7,14 +7,14 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Immutable game settings that control the economy, rules, card limits and NPC shops.
+ * Immutable game settings for the game.
  *
  * @param startMoney              money each player starts with; must be non-negative
  * @param debtLimit               maximum debt before a player is reset; must be non-negative
- * @param maxHandSize             maximum number of cards a player can hold; must be at least one
  * @param maxPropertiesPerQuarter maximum number of properties per board quarter; must be at least one
  * @param gambling                gambling settings; must not be {@code null}
  * @param cards                   card settings; must not be {@code null}
+ * @param bankruptcy              bankruptcy settings; TODO
  * @param propertyPrices          purchase price and rent for every property size; must not be {@code null}; must not
  *                                contain {@code null} keys or values; must include every {@link PropertySize}
  * @param npcs                    NPC shops on the board; must not be {@code null}; must not contain {@code null}
@@ -23,15 +23,16 @@ import java.util.Objects;
 public record GameConfig(
         long startMoney,
         long debtLimit,
-        int maxHandSize,
         int maxPropertiesPerQuarter,
         GamblingConfig gambling,
         CardConfig cards,
-        Map<PropertySize, PropertyPrice> propertyPrices,
+        BankruptcyConfig bankruptcy,
+        Map<PropertySize, PropertySizeConfiguration> propertyPrices,
         List<NpcConfig> npcs
 ) {
     /**
      * Validates the configuration values and makes immutable copies of the supplied map and list.
+     * TODO: update
      *
      * @param startMoney              money each player starts with; must be non-negative
      * @param debtLimit               maximum debt before a player is reset; must be non-negative
@@ -47,7 +48,7 @@ public record GameConfig(
     public GameConfig {
         Objects.requireNonNull(gambling, "gambling must be present");
         Objects.requireNonNull(cards, "cards must be present");
-        if (startMoney < 0 || debtLimit < 0 || maxHandSize < 1 || maxPropertiesPerQuarter < 1) {
+        if (startMoney < 0 || debtLimit < 0 || maxPropertiesPerQuarter < 1) {
             throw new IllegalArgumentException("GameConfig invalid");
         }
         propertyPrices = Map.copyOf(Objects.requireNonNull(propertyPrices, "propertyPrices must not be null"));
@@ -68,12 +69,68 @@ public record GameConfig(
      * @return a new {@code GameConfig} with default values
      */
     public static GameConfig defaults() {
-        Map<PropertySize, PropertyPrice> propertyPrices = Map.of(
-                PropertySize.SMALL, new PropertyPrice(100_000, 3_000),
-                PropertySize.MEDIUM, new PropertyPrice(200_000, 7_000),
-                PropertySize.LARGE, new PropertyPrice(500_000, 20_000));
+        Map<PropertySize, PropertySizeConfiguration> propertyPrices = Map.of(
+                PropertySize.SMALL, new PropertySizeConfiguration(50_000, 10_000),
+                PropertySize.MEDIUM, new PropertySizeConfiguration(100_000, 25_000),
+                PropertySize.LARGE, new PropertySizeConfiguration(300_000, 100_000));
 
-        return new GameConfig(100_000, 50_000, 10, 5,
-                GamblingConfig.defaults(), CardConfig.defaults(), propertyPrices, NpcConfig.defaults());
+        return new GameConfig(100_000, 200_000, 5,
+                GamblingConfig.defaults(), CardConfig.defaults(), BankruptcyConfig.defaults(),
+                propertyPrices, NpcConfig.defaults());
+    }
+
+    /**
+     * Creates a new configuration with the same values as this one, but with the given debt limit.
+     *
+     * @param debtLimit the new debt limit
+     * @return a new {@code GameConfig} with the same values as this one, but with the given debt limit
+     */
+    public GameConfig withDebtLimit(long debtLimit) {
+        return new GameConfig(startMoney, debtLimit, maxPropertiesPerQuarter,
+                gambling, cards, bankruptcy, propertyPrices, npcs);
+    }
+
+    /**
+     * Creates a new configuration with the same values as this one, but with the given card configuration.
+     *
+     * @param cards the new card configuration
+     * @return a new {@code GameConfig} with the same values as this one, but with the given card configuration
+     */
+    public GameConfig withCardConfig(CardConfig cards) {
+        return new GameConfig(startMoney, debtLimit, maxPropertiesPerQuarter,
+                gambling, cards, bankruptcy, propertyPrices, npcs);
+    }
+
+    /**
+     * Creates a new configuration with the same values as this one, but with the given bankruptcy configuration.
+     *
+     * @param bankruptcy the new bankruptcy configuration
+     * @return a new {@code GameConfig} with the same values as this one, but with the given bankruptcy configuration
+     */
+    public GameConfig withBankruptcyConfig(BankruptcyConfig bankruptcy) {
+        return new GameConfig(startMoney, debtLimit, maxPropertiesPerQuarter,
+                gambling, cards, bankruptcy, propertyPrices, npcs);
+    }
+
+    /**
+     * Creates a new configuration with the same values as this one, but with the given property prices.
+     *
+     * @param propertyPrices the new property prices
+     * @return a new {@code GameConfig} with the same values as this one, but with the given property prices
+     */
+    public GameConfig withPropertyPrices(Map<PropertySize, PropertySizeConfiguration> propertyPrices) {
+        return new GameConfig(startMoney, debtLimit, maxPropertiesPerQuarter,
+                gambling, cards, bankruptcy, propertyPrices, npcs);
+    }
+
+    /**
+     * Creates a new configuration with the same values as this one, but with the given NPCs.
+     *
+     * @param npcs the new NPCs
+     * @return a new {@code GameConfig} with the same values as this one, but with the given NPCs
+     */
+    public GameConfig withNpcs(List<NpcConfig> npcs) {
+        return new GameConfig(startMoney, debtLimit, maxPropertiesPerQuarter,
+                gambling, cards, bankruptcy, propertyPrices, npcs);
     }
 }

@@ -7,18 +7,21 @@ import ch.zhaw.it.pm.humanangeryourself.api.action.BuyProperty;
 import ch.zhaw.it.pm.humanangeryourself.api.action.InvalidActionException;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.CardOffer;
 import ch.zhaw.it.pm.humanangeryourself.config.GameConfig;
-import ch.zhaw.it.pm.humanangeryourself.config.PropertyPrice;
+import ch.zhaw.it.pm.humanangeryourself.config.PropertySizeConfiguration;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.Card;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Board;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Piece;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Property;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Tile;
+import ch.zhaw.it.pm.humanangeryourself.domain.model.TileType;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Random;
 import java.util.stream.Stream;
 
 /**
@@ -26,7 +29,6 @@ import java.util.stream.Stream;
  * collecting rent, checking debt limits and handling bankruptcy.
  */
 public class Economy {
-
     private final GameConfig config;
 
     /**
@@ -38,82 +40,7 @@ public class Economy {
         this.config = Objects.requireNonNull(config, "config must not be null");
     }
 
-    /**
-     * Executes the purchase of a property.
-     * <p>
-     * Assumes the player can do that (performs no checks).
-     *
-     * @param player the player who wants to buy; must not be {@code null}
-     * @param tile   the tile the property is on; must not be {@code null}
-     * @param size   the size of the property to buy; must not be {@code null}
-     * @throws IllegalStateException if the tile already has a property
-     */
-    public void buyProperty(Player player, Tile tile, PropertySize size) {
-        Objects.requireNonNull(player, "player must not be null");
-        Objects.requireNonNull(tile, "tile must not be null");
-        Objects.requireNonNull(size, "size must not be null");
-        player.changeBalanceBy(-config.propertyPrices().get(size).price());
-        tile.setProperty(new Property(player, size));
-    }
-
-    /**
-     * Buys a card from the NPC on the given tile, deducting its price and adding it to the player's hand.
-     *
-     * @param player   the player who buys the card; must not be {@code null}
-     * @param npcTile  the tile the selling NPC stands on; must not be {@code null}
-     * @param cardType the type of card to buy; must not be {@code null}
-     * @throws InvalidActionException if the player cannot buy the card from the NPC on the tile
-     */
-    public void buyCard(Player player, Tile npcTile, CardType cardType) {
-        Objects.requireNonNull(player, "player must not be null");
-        Objects.requireNonNull(npcTile, "npcTile must not be null");
-        Objects.requireNonNull(cardType, "cardType must not be null");
-        CardOffer offer = findBuyableOffer(player, npcTile, cardType)
-                .orElseThrow(() -> new InvalidActionException(player, new BuyCard(npcTile.getId(), cardType),
-                        player + " cannot buy " + cardType + " from the NPC on tile " + npcTile.getId()));
-        player.changeBalanceBy(-offer.price());
-        player.addCard(Card.fromType(cardType));
-    }
-
-    /**
-     * Pays all rent for the given player, i.e. for all pieces of the player that are currently on a property.
-     *
-     * @param debtor the player who has to pay rent; must not be {@code null}
-     */
-    public void payAllRent(Player debtor) {
-        Objects.requireNonNull(debtor, "debtor must not be null");
-        debtor.getPieces().stream()
-                .map(Piece::getCurrentTile)
-                .forEach(tile -> collectRent(debtor, tile));
-    }
-
-    /**
-     * Collects rent from a player who landed on a property owned by another player.
-     * <p>
-     * If there is no property on the tile, this function does nothing and returns without throwing.
-     * </p>
-     *
-     * @param debtor the player who moved their piece; must not be {@code null}
-     * @param tile   the tile the player landed on; must not be {@code null}
-     */
-    void collectRent(Player debtor, Tile tile) {
-        Objects.requireNonNull(debtor, "debtor must not be null");
-        Objects.requireNonNull(tile, "tile must not be null");
-        if (tile.getProperty().isEmpty()) {
-            return;
-        }
-
-        Property property = tile.getProperty().get();
-        long rent = property.getRent(config);
-        Player owner = property.getOwner();
-
-        if (owner == debtor) {
-            return;
-        }
-
-        debtor.changeBalanceBy(-rent);
-        owner.changeBalanceBy(rent);
-    }
+    // region Debt & Bankruptcy
 
     /**
      * Returns whether the player's debt exceeds the allowed limit.
@@ -143,22 +70,35 @@ public class Economy {
     public void bankrupt(Board board, Player player) {
         Objects.requireNonNull(board, "board must not be null");
         Objects.requireNonNull(player, "player must not be null");
-        player.getPieces().forEach(Piece::sendHome);
+        sendPlayersPiecesBackHome(player);
 
-        player.resetBalanceToZero();
-        player.changeBalanceBy(config.startMoney());
-
-        player.clearCards();
-
-        removePlayersProperties(player, board);
+        if (config.bankruptcy().clearCards()) {
+            player.clearCards();
+        }
+        if (config.bankruptcy().clearProperties()) {
+            removePlayersProperties(player, board);
+        }
     }
 
-    /**
-     * Removes all properties owned by the given player from the board.
-     *
-     * @param player the player whose properties should be removed
-     * @param board  the board the player is playing on
-     */
+    private void sendPlayersPiecesBackHome(Player player) {
+        List<Piece> piecesToSendBackHome = new ArrayList<>(
+                player.getPieces().stream()
+                        .filter(piece -> piece.getCurrentTile().getType() != TileType.HOME)
+                        .filter(piece -> config.bankruptcy().isTileTypeResettable(piece.getCurrentTile().getType()))
+                        .toList()
+        );
+        for (int i = 0; i < config.bankruptcy().numPiecesToSendBackHome() && !piecesToSendBackHome.isEmpty(); i++) {
+            int index = new Random().nextInt(piecesToSendBackHome.size());
+            piecesToSendBackHome.get(index).sendHome();
+            piecesToSendBackHome.remove(index);
+        }
+    }
+
+    private void resetBalance(Player player) {
+        player.resetBalanceToZero();
+        player.changeBalanceBy(config.bankruptcy().getResetMoneyToOrDefault(config.startMoney()));
+    }
+
     private void removePlayersProperties(Player player, Board board) {
         board.getTiles().stream()
                 .filter(tile -> tile.getProperty().isPresent())
@@ -166,29 +106,9 @@ public class Economy {
                 .forEach(Tile::removeProperty);
     }
 
+    // endregion
 
-    /**
-     * Returns all cards the given player can buy from NPCs right now.
-     * <p>
-     * A card can be bought if an NPC that sells it stands on the same tile as one of the player's pieces,
-     * the player is not in debt and the player can pay the price.
-     * Whether the player has already bought a card in this turn is not checked here.
-     * </p>
-     *
-     * @param player the player who wants to buy cards; must not be {@code null}
-     * @return the possible {@link BuyCard} actions, empty if none are available
-     */
-    public List<BuyCard> getBuyableCards(Player player) {
-        Objects.requireNonNull(player, "player must not be null");
-        return player.getPieces().stream()
-                .map(Piece::getCurrentTile)
-                .distinct()
-                .flatMap(tile -> tile.getNpc().stream()
-                        .flatMap(npc -> npc.offers().stream())
-                        .filter(offer -> canBuyCard(player, offer))
-                        .map(offer -> new BuyCard(tile.getId(), offer.cardType())))
-                .toList();
-    }
+    // region Properties
 
     /**
      * Returns all property purchases the given player can currently make.
@@ -201,7 +121,7 @@ public class Economy {
         Objects.requireNonNull(player, "player must not be null");
         Objects.requireNonNull(board, "board must not be null");
         long budget = player.getMoney();
-        Map<PropertySize, PropertyPrice> propertyPrices = config.propertyPrices();
+        Map<PropertySize, PropertySizeConfiguration> propertyPrices = config.propertyPrices();
 
         if (budget < propertyPrices.get(PropertySize.SMALL).price()) {
             // the player can afford nothing
@@ -225,37 +145,6 @@ public class Economy {
                 .toList();
     }
 
-
-    /**
-     * Finds the offer for the given card at the NPC on the given tile if the player may buy it.
-     *
-     * @param player   the player who wants to buy the card
-     * @param npcTile  the tile the NPC stands on
-     * @param cardType the type of card to buy
-     * @return the offer, or an empty Optional if the player may not buy the card there
-     */
-    private Optional<CardOffer> findBuyableOffer(Player player, Tile npcTile, CardType cardType) {
-        if (player.getPiece(npcTile).isEmpty()) {
-            return Optional.empty();
-        }
-        return npcTile.getNpc()
-                .flatMap(npc -> npc.findOffer(cardType))
-                .filter(offer -> canBuyCard(player, offer));
-    }
-
-    /**
-     * Returns whether the player's money allows buying the offered card.
-     * Players in debt cannot buy anything and a purchase must not lead into debt.
-     *
-     * @param player the player who wants to buy
-     * @param offer  the offered card with its price
-     * @return {@code true} if the player can pay for the card
-     */
-    private boolean canBuyCard(Player player, CardOffer offer) {
-        return !player.isInDebt() && player.getMoney() >= offer.price();
-    }
-
-
     /**
      * Checks whether a property could be placed on a given tile right now.
      *
@@ -265,6 +154,24 @@ public class Economy {
      */
     private boolean isTileBuyable(Tile tile, Board board) {
         return !tile.isSafe() && tile.getProperty().isEmpty() && !isQuarterFull(tile.getQuarter(), board);
+    }
+
+    /**
+     * Executes the purchase of a property.
+     * <p>
+     * Assumes the player can do that (performs no checks).
+     *
+     * @param player the player who wants to buy; must not be {@code null}
+     * @param tile   the tile the property is on; must not be {@code null}
+     * @param size   the size of the property to buy; must not be {@code null}
+     * @throws IllegalStateException if the tile already has a property
+     */
+    public void buyProperty(Player player, Tile tile, PropertySize size) {
+        Objects.requireNonNull(player, "player must not be null");
+        Objects.requireNonNull(tile, "tile must not be null");
+        Objects.requireNonNull(size, "size must not be null");
+        player.changeBalanceBy(-config.propertyPrices().get(size).price());
+        tile.setProperty(new Property(player, size));
     }
 
     /**
@@ -298,4 +205,120 @@ public class Economy {
                 .map(Piece::getCurrentTile)
                 .distinct();
     }
+
+    /**
+     * Pays all rent for the given player, i.e. for all pieces of the player that are currently on a property.
+     *
+     * @param debtor the player who has to pay rent; must not be {@code null}
+     */
+    public void payAllRent(Player debtor) {
+        Objects.requireNonNull(debtor, "debtor must not be null");
+        debtor.getPieces().stream()
+                .map(Piece::getCurrentTile)
+                .forEach(tile -> collectRent(debtor, tile));
+    }
+
+    /**
+     * Collects rent from a player who landed on a property owned by another player.
+     * <p>
+     * If there is no property on the tile, this function does nothing and returns without throwing.
+     *
+     * @param debtor the player who moved their piece; must not be {@code null}
+     * @param tile   the tile the player landed on; must not be {@code null}
+     */
+    void collectRent(Player debtor, Tile tile) {
+        Objects.requireNonNull(debtor, "debtor must not be null");
+        Objects.requireNonNull(tile, "tile must not be null");
+        if (tile.getProperty().isEmpty()) {
+            return;
+        }
+
+        Property property = tile.getProperty().get();
+        long rent = property.getRent(config);
+        Player owner = property.getOwner();
+
+        if (owner == debtor) {
+            return;
+        }
+
+        debtor.changeBalanceBy(-rent);
+        owner.changeBalanceBy(rent);
+    }
+
+    // endregion
+
+    // region NPCs
+
+    /**
+     * Returns all cards the given player can buy from NPCs right now.
+     * <p>
+     * A card can be bought if an NPC that sells it stands on the same tile as one of the player's pieces,
+     * the player is not in debt and the player can pay the price.
+     * Whether the player has already bought a card in this turn is not checked here.
+     * </p>
+     *
+     * @param player the player who wants to buy cards; must not be {@code null}
+     * @return the possible {@link BuyCard} actions, empty if none are available
+     */
+    public List<BuyCard> getBuyableCards(Player player) {
+        Objects.requireNonNull(player, "player must not be null");
+        return player.getPieces().stream()
+                .map(Piece::getCurrentTile)
+                .distinct()
+                .flatMap(tile -> tile.getNpc().stream()
+                        .flatMap(npc -> npc.offers().stream())
+                        .filter(offer -> canBuyCard(player, offer))
+                        .map(offer -> new BuyCard(tile.getId(), offer.cardType())))
+                .toList();
+    }
+
+    /**
+     * Finds the offer for the given card at the NPC on the given tile if the player may buy it.
+     *
+     * @param player   the player who wants to buy the card
+     * @param npcTile  the tile the NPC stands on
+     * @param cardType the type of card to buy
+     * @return the offer, or an empty Optional if the player may not buy the card there
+     */
+    private Optional<CardOffer> findBuyableOffer(Player player, Tile npcTile, CardType cardType) {
+        if (player.getPiece(npcTile).isEmpty()) {
+            return Optional.empty();
+        }
+        return npcTile.getNpc()
+                .flatMap(npc -> npc.findOffer(cardType))
+                .filter(offer -> canBuyCard(player, offer));
+    }
+
+    /**
+     * Returns whether the player's money allows buying the offered card.
+     * Players in debt cannot buy anything and a purchase must not lead into debt.
+     *
+     * @param player the player who wants to buy
+     * @param offer  the offered card with its price
+     * @return {@code true} if the player can pay for the card
+     */
+    private boolean canBuyCard(Player player, CardOffer offer) {
+        return !player.isInDebt() && player.getMoney() >= offer.price();
+    }
+
+    /**
+     * Buys a card from the NPC on the given tile, deducting its price and adding it to the player's hand.
+     *
+     * @param player   the player who buys the card; must not be {@code null}
+     * @param npcTile  the tile the selling NPC stands on; must not be {@code null}
+     * @param cardType the type of card to buy; must not be {@code null}
+     * @throws InvalidActionException if the player cannot buy the card from the NPC on the tile
+     */
+    public void buyCard(Player player, Tile npcTile, CardType cardType) {
+        Objects.requireNonNull(player, "player must not be null");
+        Objects.requireNonNull(npcTile, "npcTile must not be null");
+        Objects.requireNonNull(cardType, "cardType must not be null");
+        CardOffer offer = findBuyableOffer(player, npcTile, cardType)
+                .orElseThrow(() -> new InvalidActionException(player, new BuyCard(npcTile.getId(), cardType),
+                        player + " cannot buy " + cardType + " from the NPC on tile " + npcTile.getId()));
+        player.changeBalanceBy(-offer.price());
+        player.addCard(Card.fromType(cardType));
+    }
+
+    // endregion
 }
