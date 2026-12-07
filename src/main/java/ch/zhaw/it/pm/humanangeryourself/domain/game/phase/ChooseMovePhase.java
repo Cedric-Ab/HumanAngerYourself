@@ -12,8 +12,6 @@ import ch.zhaw.it.pm.humanangeryourself.domain.model.Piece;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Tile;
 
-import org.jetbrains.annotations.NotNull;
-
 import java.util.List;
 
 /**
@@ -25,9 +23,9 @@ public class ChooseMovePhase extends GamePhaseBase {
     /**
      * Creates a new instance of a game phase associated with the specified game.
      *
-     * @param game the game instance this phase belongs to
+     * @param game the game instance this phase belongs to; must not be {@code null}
      */
-    public ChooseMovePhase(@NotNull Game game) {
+    public ChooseMovePhase(Game game) {
         super(game);
     }
 
@@ -38,7 +36,7 @@ public class ChooseMovePhase extends GamePhaseBase {
      * @return a transition if no moves are possible, otherwise a wait outcome
      */
     @Override
-    public @NotNull PhaseOutcome process() {
+    public PhaseOutcome process() {
         MovementRules movementRules = getMovementRules();
         Turn turn = getTurn();
 
@@ -65,14 +63,14 @@ public class ChooseMovePhase extends GamePhaseBase {
      * Executes the move chosen by the player. The piece is moved to the target tile and all pieces from other players
      * on the same tile are sent back home.
      *
-     * @param player the player who made the decision
-     * @param action the chosen action, must be a {@link MovePiece}
+     * @param player the player who made the decision; must not be {@code null} and must be the decision maker
+     * @param action the chosen action; must not be {@code null} and must be an available {@link MovePiece}
      * @return a transition to the phase that follows the move
-     * @throws InvalidActionException           if the action is not a {@link MovePiece}
+     * @throws InvalidActionException           if the player or action is not allowed in this phase
      * @throws java.util.NoSuchElementException if the player has no piece on the start tile
      */
     @Override
-    public @NotNull PhaseOutcome handle(Player player, Action action) {
+    public PhaseOutcome handle(Player player, Action action) {
         validatePlayer(player);
         validateAction(action);
 

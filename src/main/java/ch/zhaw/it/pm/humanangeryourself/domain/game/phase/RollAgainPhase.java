@@ -1,11 +1,10 @@
 package ch.zhaw.it.pm.humanangeryourself.domain.game.phase;
 
 import ch.zhaw.it.pm.humanangeryourself.api.action.Action;
+import ch.zhaw.it.pm.humanangeryourself.api.action.InvalidActionException;
 import ch.zhaw.it.pm.humanangeryourself.api.action.Roll;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
-
-import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 
@@ -22,9 +21,9 @@ public class RollAgainPhase extends GamePhaseBase {
     /**
      * Creates a new instance of a game phase associated with the specified game.
      *
-     * @param game the game instance this phase belongs to
+     * @param game the game instance this phase belongs to; must not be {@code null}
      */
-    public RollAgainPhase(@NotNull Game game) {
+    public RollAgainPhase(Game game) {
         super(game);
     }
 
@@ -34,7 +33,7 @@ public class RollAgainPhase extends GamePhaseBase {
      * @return a wait outcome for the player's decision
      */
     @Override
-    public @NotNull PhaseOutcome process() {
+    public PhaseOutcome process() {
         setDecisionInfo(getCurrentPlayer(), List.of(new Roll()));
         return new PhaseOutcome.Wait();
     }
@@ -42,12 +41,13 @@ public class RollAgainPhase extends GamePhaseBase {
     /**
      * Validates the input and moves on to the {@link ChooseMovePhase}.
      *
-     * @param player the player making the action
-     * @param action the action taken by the player
+     * @param player the player making the action; must not be {@code null} and must be the decision maker
+     * @param action the action taken by the player; must not be {@code null} and must be an available {@link Roll}
      * @return a transition to the next phase
+     * @throws InvalidActionException if the player or action is not allowed in this phase
      */
     @Override
-    public @NotNull PhaseOutcome handle(Player player, Action action) {
+    public PhaseOutcome handle(Player player, Action action) {
         validatePlayer(player);
         validateAction(action);
 

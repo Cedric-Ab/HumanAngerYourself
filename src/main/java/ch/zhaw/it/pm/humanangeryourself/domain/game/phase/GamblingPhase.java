@@ -10,7 +10,7 @@ import ch.zhaw.it.pm.humanangeryourself.domain.game.Turn;
 import ch.zhaw.it.pm.humanangeryourself.domain.logic.GamblingRules;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
 
-import org.jetbrains.annotations.NotNull;
+import java.util.Objects;
 
 /**
  * Game phase in which the current player gambles. Depending on the gambling settings, the player
@@ -20,9 +20,9 @@ public class GamblingPhase extends GamePhaseBase {
     /**
      * Creates a new instance of a game phase associated with the specified game.
      *
-     * @param game the game instance this phase belongs to
+     * @param game the game instance this phase belongs to; must not be {@code null}
      */
-    public GamblingPhase(@NotNull Game game) {
+    public GamblingPhase(Game game) {
         super(game);
     }
 
@@ -32,7 +32,7 @@ public class GamblingPhase extends GamePhaseBase {
      * @return a transition to the phase that handles the result
      */
     @Override
-    public @NotNull PhaseOutcome process() {
+    public PhaseOutcome process() {
         GamblingRules gamblingRules = getGamblingRules();
         Turn turn = getTurn();
 
@@ -56,7 +56,7 @@ public class GamblingPhase extends GamePhaseBase {
         return new PhaseOutcome.Transition(nextPhase);
     }
 
-    private @NotNull EndOfTurnPhase createEndOfTurnPhase() {
+    private EndOfTurnPhase createEndOfTurnPhase() {
         return new EndOfTurnPhase(getGame());
     }
 
@@ -75,13 +75,14 @@ public class GamblingPhase extends GamePhaseBase {
     /**
      * Handles a decision of the player during gambling.
      *
-     * @param player the player who made the decision
-     * @param action the chosen action
-     * @return the phase to continue with
-     * @throws IllegalCallerException if this method is called, as the GamblingPhase does not handle player input
+     * @param player the player attempting to make a decision; must not be {@code null}
+     * @param action the attempted action; must not be {@code null}
+     * @throws IllegalCallerException because this phase does not handle player input
      */
     @Override
-    public @NotNull PhaseOutcome handle(Player player, Action action) {
+    public PhaseOutcome handle(Player player, Action action) {
+        Objects.requireNonNull(player, "player must not be null");
+        Objects.requireNonNull(action, "action must not be null");
         throw new IllegalCallerException("GamblingPhase cannot handle player input");
     }
 }

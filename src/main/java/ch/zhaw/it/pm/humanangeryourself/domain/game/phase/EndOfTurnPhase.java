@@ -9,8 +9,6 @@ import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Tile;
 
-import org.jetbrains.annotations.NotNull;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -22,9 +20,9 @@ public class EndOfTurnPhase extends GamePhaseBase {
     /**
      * Creates a new instance of a game phase associated with the specified game.
      *
-     * @param game the game instance this phase belongs to
+     * @param game the game instance this phase belongs to; must not be {@code null}
      */
-    public EndOfTurnPhase(@NotNull Game game) {
+    public EndOfTurnPhase(Game game) {
         super(game);
     }
 
@@ -35,7 +33,7 @@ public class EndOfTurnPhase extends GamePhaseBase {
      * @return a wait outcome for the player's decision
      */
     @Override
-    public @NotNull PhaseOutcome process() {
+    public PhaseOutcome process() {
         List<BuyCard> buyCardList = getBuyableNpcCards();
 
         List<BuyProperty> buyPropertyList = getEconomy()
@@ -53,12 +51,15 @@ public class EndOfTurnPhase extends GamePhaseBase {
     /**
      * Handles the player's choice: ending the turn or buying a card or property.
      *
-     * @param player the player who made the decision
-     * @param action the chosen action: {@link EndTurn}, {@link BuyCard} or {@link BuyProperty}
+     * @param player the player who made the decision; must not be {@code null} and must be the decision maker
+     * @param action the chosen action; must not be {@code null} and must be {@link EndTurn}, {@link BuyCard}, or
+     *               {@link BuyProperty}
      * @return the outcome of ending the turn or buying a card or property
+     * @throws InvalidActionException if the player or action is not allowed in this phase
+     * @throws IllegalStateException if the available action list contains an unsupported action
      */
     @Override
-    public @NotNull PhaseOutcome handle(Player player, Action action) {
+    public PhaseOutcome handle(Player player, Action action) {
         validatePlayer(player);
         validateAction(action);
 
@@ -66,14 +67,14 @@ public class EndOfTurnPhase extends GamePhaseBase {
             case EndTurn ignored -> endTurn();
             case BuyCard buyCard -> buyCard(player, buyCard);
             case BuyProperty buyProperty -> buyProperty(player, buyProperty);
-            default -> throw new RuntimeException("Unexpected action type: " + action.getClass().getName());
+            default -> throw new IllegalStateException("Unexpected available action type: " + action.getClass().getName());
         };
     }
 
     /**
      * Ends the current turn and passes the turn to the next player.
      *
-     * @return the {@link StartOfTurnPhase} of the next player
+     * @return a transition to the {@link StartOfTurnPhase} of the next player
      */
     private PhaseOutcome endTurn() {
         getEconomy().payAllRent(getCurrentPlayer());
@@ -93,7 +94,7 @@ public class EndOfTurnPhase extends GamePhaseBase {
      *
      * @param player  the player who buys the card
      * @param buyCard the chosen purchase
-     * @return a {@link DiscardPhase} that leads back to this phase
+     * @return a transition to a {@link DiscardPhase} that leads back to this phase
      */
     private PhaseOutcome buyCard(Player player, BuyCard buyCard) {
         Tile npcTile = getTileById(buyCard.tile());

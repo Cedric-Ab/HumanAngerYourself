@@ -2,7 +2,7 @@ package ch.zhaw.it.pm.humanangeryourself.domain.game.phase;
 
 import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
 
-import org.jetbrains.annotations.NotNull;
+import java.util.Objects;
 
 /**
  * Represents a game phase that transitions to a specified next phase after completion.
@@ -13,17 +13,17 @@ import org.jetbrains.annotations.NotNull;
  */
 public abstract class NonFlowGamePhase extends GamePhaseBase {
 
-    private final @NotNull GamePhase nextPhase;
+    private final GamePhase nextPhase;
 
     /**
      * Creates a new instance of a game phase associated with the specified game.
      *
-     * @param game      the game instance this phase belongs to
-     * @param nextPhase the next game phase to transition to after this phase is completed
+     * @param game      the game instance this phase belongs to; must not be {@code null}
+     * @param nextPhase the next game phase to transition to after this phase is completed; must not be {@code null}
      */
-    public NonFlowGamePhase(@NotNull Game game, @NotNull GamePhase nextPhase) {
+    public NonFlowGamePhase(Game game, GamePhase nextPhase) {
         super(game);
-        this.nextPhase = nextPhase;
+        this.nextPhase = Objects.requireNonNull(nextPhase, "nextPhase must not be null");
     }
 
     /**
@@ -31,7 +31,7 @@ public abstract class NonFlowGamePhase extends GamePhaseBase {
      *
      * @return the next game phase
      */
-    public @NotNull GamePhase getNextPhase() {
+    public GamePhase getNextPhase() {
         return nextPhase;
     }
 }
