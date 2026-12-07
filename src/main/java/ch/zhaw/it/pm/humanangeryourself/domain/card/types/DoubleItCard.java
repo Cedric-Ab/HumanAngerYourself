@@ -15,10 +15,6 @@ import java.util.Optional;
  * next player in turn order.
  */
 public class DoubleItCard implements ApplicableCard, HasPreconditions {
-    /**
-     * Creates a new instance of {@link DoubleItCard}.
-     */
-    public DoubleItCard() { }
 
     /**
      * Returns the player after the given one in turn order, wrapping around at the end of the list.

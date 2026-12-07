@@ -22,9 +22,6 @@ public sealed interface PhaseOutcome permits PhaseOutcome.Wait, PhaseOutcome.Tra
      * @param forcedAction an action to dispatch on behalf of a player after entering the next phase
      */
     record Transition(GamePhase nextPhase, Optional<ForcedAction> forcedAction) implements PhaseOutcome {
-        /**
-         * Creates a transition to the next phase with an optional forced action to dispatch on behalf of a player.
-         */
         public Transition {
             Objects.requireNonNull(nextPhase, "nextPhase");
             Objects.requireNonNull(forcedAction, "forcedAction");
@@ -54,13 +51,10 @@ public sealed interface PhaseOutcome permits PhaseOutcome.Wait, PhaseOutcome.Tra
     /**
      * An action to dispatch on behalf of a player after entering a phase.
      *
-     * @param player the player on whose behalf the action is dispatched, must not be {@code null}
-     * @param action the action to dispatch, must not be {@code null}
+     * @param player the player on whose behalf the action is dispatched
+     * @param action the action to dispatch
      */
     record ForcedAction(Player player, Action action) {
-        /**
-         * Creates a forced action to dispatch on behalf of a player.
-         */
         public ForcedAction {
             Objects.requireNonNull(player, "player");
             Objects.requireNonNull(action, "action");

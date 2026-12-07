@@ -10,7 +10,7 @@ import java.util.List;
  */
 public enum CardType {
     /**
-     * The player’s debt is doubled and passed to the next player in clockwise order.
+     * The player’s debt is doubled and passed to the next player in clockwise order. The player’s balance is set to zero.
      */
     DOUBLE_IT(false, false, true),
     /**

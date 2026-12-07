@@ -17,7 +17,7 @@ public class Turn {
      */
     private final @NotNull Player player;
     /**
-     * The result of the last primary action (can be null if no action was performed yet).
+     * The result of the last primary action (may be null if no action was performed yet)
      */
     private @Nullable PrimaryActionResult primaryActionResult;
 

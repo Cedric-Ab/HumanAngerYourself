@@ -16,8 +16,7 @@ import java.util.Optional;
  * @param properties          general information about all properties on the board
  * @param npcs                general information about all NPCs on the board
  * @param viewerCards         cards the viewer is currently holding
- * @param primaryActionResult result of the player's primary action,
- *                            is null iff the player has not yet rolled or gambled
+ * @param primaryActionResult result of the player's primary action, is null iff the player has not yet rolled or gambled
  * @param decision            actions the player may take
  * @param winner              player who won the game, is null iff the game is not over
  */

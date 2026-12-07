@@ -35,7 +35,6 @@ public class ActionCardPhase extends NonFlowGamePhase {
      * @param player     the player who is playing the action card in this phase
      * @param actionCard the action card that is being played in this phase;
      *                   must be either an ApplicableCard or an ActionModifier
-     * @throws IllegalArgumentException if the action card is neither an ApplicableCard nor an ActionModifier
      */
     public ActionCardPhase(@NotNull Game game, @NotNull GamePhase nextPhase, Player player, Card actionCard) {
         super(game, nextPhase);

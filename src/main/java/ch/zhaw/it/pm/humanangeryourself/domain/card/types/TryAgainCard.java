@@ -8,10 +8,6 @@ import ch.zhaw.it.pm.humanangeryourself.domain.card.ActionModifier;
  * Hand card that performs a gambling spin for a new card instead of money.
  */
 public class TryAgainCard implements ActionModifier.GambleModifier {
-    /**
-     * Creates a new instance of {@link TryAgainCard}.
-     */
-    public TryAgainCard() { }
 
     /**
      * Returns the type of this card.

@@ -19,8 +19,7 @@ public sealed interface Card permits ActionModifier, ApplicableCard, Block {
     /**
      * Constructs a {@code Card} object from the given {@link CardType}.
      * <p>
-     * This is the inverse lookup of {@link Card#type()},
-     * i.e. {@code someType == Card.fromType(someType).type()} should always be true.
+     * This is the inverse lookup of {@link Card#type()}, i.e. {@code someType == Card.fromType(someType).type()} should always be true.
      *
      * @param type the {@link CardType} of the card to create
      * @return a {@code Card} object representing the specified card type

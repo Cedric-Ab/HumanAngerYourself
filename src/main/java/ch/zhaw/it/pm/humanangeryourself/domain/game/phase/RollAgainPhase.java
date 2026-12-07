@@ -10,9 +10,7 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 /**
- * Game Phase where a player rolls again.
- * <p>
- * Always continues with the choose move phase (where the actual rolling happens).
+ * Game Phase where a player rolls again. Always continues with the choose move phase (where the actual rolling happens).
  * <p>
  * The purpose of this phase is to force the player to press the button "Roll" again,
  * rather than automatically rolling the die again, because that would be unintuitive.

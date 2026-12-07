@@ -16,10 +16,9 @@ public class GameOverPhase extends GamePhaseBase {
     private final Player winner;
 
     /**
-     * Creates a new instance of the GameOverPhase.
+     * Creates a new instance of a game phase associated with the specified game.
      *
-     * @param game   the game instance this phase belongs to
-     * @param winner the player who has won the game
+     * @param game the game instance this phase belongs to
      */
     public GameOverPhase(@NotNull Game game, @NotNull Player winner) {
         super(game);

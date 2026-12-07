@@ -74,8 +74,7 @@ public class MovementRules {
      * Simulates a die roll with the modifier's multiplier.
      *
      * @param modifier the modifier applied to the roll
-     * @return a new RollResult with the die roll
-     *         and effective roll equal to the die roll multiplied by the modifier's factor
+     * @return a new RollResult with the die roll and effective roll equal to the die roll multiplied by the modifier's factor
      */
     public RollResult rollDie(RollModifier modifier) {
         return rollDie().applyFactor(modifier.factor());
@@ -260,8 +259,7 @@ public class MovementRules {
      *     <li>A move with too many steps to enter the finish area instead moves onto the top tile of the staircase
      *         and leaves the remaining steps for the next partial move.</li>
      *     <li>A move starting on the top tile (and has at least two steps left) will step into the finish area
-     *         and move back down the staircase.
-     *         It stops when it runs out of steps or reaches the bottom of the staircase,
+     *         and move back down the staircase. It stops when it runs out of steps or reaches the bottom of the staircase,
      *         where it leaves the remaining steps for the next partial move.</li>
      * </ul>
      * </p>

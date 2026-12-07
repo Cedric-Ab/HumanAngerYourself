@@ -8,8 +8,6 @@ import java.util.List;
 
 /**
  * Interface for cards that require a target to be played.
- *
- * @param <T> the type of action that hold the target information
  */
 public interface Targeted<T extends Action> {
     /**
