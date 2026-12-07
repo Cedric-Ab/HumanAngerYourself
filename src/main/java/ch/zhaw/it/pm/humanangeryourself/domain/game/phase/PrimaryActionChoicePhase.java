@@ -11,8 +11,9 @@ import java.util.List;
 
 /**
  * Game phase at the start of a turn, in which the current player chooses between rolling the die
- * and gambling. Rolling continues with the {@link ChooseMovePhase}, gambling with the
- * {@link GamblingPhase}.
+ * and gambling.
+ * <p>
+ * Rolling continues with the {@link ChooseMovePhase}, gambling with the {@link GamblingPhase}.
  */
 public class PrimaryActionChoicePhase extends GamePhaseBase {
     /**
@@ -38,8 +39,8 @@ public class PrimaryActionChoicePhase extends GamePhaseBase {
     /**
      * Handles the player's choice and moves on to the matching phase.
      *
-     * @param player the player who made the decision; must not be {@code null} and must be the decision maker
-     * @param action the chosen action; must not be {@code null} and must be either {@link Roll} or {@link Gamble}
+     * @param player the player who made the decision; must not be {@code null}; must be the decision maker
+     * @param action the chosen action; must not be {@code null}; must be either {@link Roll} or {@link Gamble}
      * @return a transition to {@link ChooseMovePhase} after a roll, or {@link GamblingPhase} after a gamble
      * @throws InvalidActionException if the player or action is not allowed in this phase
      * @throws IllegalStateException if the available action list contains an unsupported action

@@ -61,8 +61,8 @@ public class DiscardPhase extends NonFlowGamePhase {
     /**
      * Removes the chosen card from the player's hand.
      *
-     * @param player the player who made the decision; must not be {@code null} and must be the decision maker
-     * @param action the chosen action; must not be {@code null} and must be a {@link DiscardCard}
+     * @param player the player who made the decision; must not be {@code null}; must be the decision maker
+     * @param action the chosen action; must not be {@code null}; must be a {@link DiscardCard}
      * @return the outcome after checking the hand limit again
      * @throws InvalidActionException if the player or the action is not allowed in this phase
      */

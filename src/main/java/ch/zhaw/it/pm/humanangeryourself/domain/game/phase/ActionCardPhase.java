@@ -33,9 +33,8 @@ public class ActionCardPhase extends NonFlowGamePhase {
      * @param game       the game instance this phase belongs to; must not be {@code null}
      * @param nextPhase  the next game phase to transition to after this phase is completed; must not be {@code null}
      * @param player     the player who is playing the action card in this phase; must not be {@code null}
-     * @param actionCard the action card that is being played in this phase; must not be {@code null} and must be
+     * @param actionCard the action card that is being played in this phase; must not be {@code null}; must be
      *                   either an ApplicableCard or an ActionModifier
-     * @throws IllegalArgumentException if the action card is neither an ApplicableCard nor an ActionModifier
      */
     public ActionCardPhase(Game game, GamePhase nextPhase, Player player, Card actionCard) {
         super(game, nextPhase);
@@ -88,7 +87,7 @@ public class ActionCardPhase extends NonFlowGamePhase {
     /**
      * Handles the selection of a target for the played card and continues processing.
      *
-     * @param player the player making the action; must not be {@code null} and must be the player who has to decide
+     * @param player the player making the action; must not be {@code null}; must be the player who has to decide
      * @param action the selected target; must not be {@code null}
      * @return {@link PhaseOutcome.Wait} if the player needs to select another target,
      *         otherwise {@link PhaseOutcome.Transition}

@@ -144,7 +144,7 @@ public abstract class GamePhaseBase implements GamePhase {
      * Sets the decision information for the current game phase using the provided player and available actions.
      *
      * @param player           the player for which the decision information is relevant; must not be {@code null}
-     * @param availableActions the available actions; must not be {@code null} or contain {@code null} elements
+     * @param availableActions the available actions; must not be {@code null}; must not contain {@code null} elements
      * @see DecisionInfo
      */
     protected void setDecisionInfo(Player player, List<? extends Action> availableActions) {

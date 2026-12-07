@@ -26,7 +26,7 @@ public non-sealed interface ApplicableCard extends Card {
      * was not blocked.</p>
      *
      * @param game   the game in which the card is played; must not be {@code null}
-     * @param player the player who plays the card; must not be {@code null} and must be part of {@code game}
+     * @param player the player who plays the card; must not be {@code null}; must be part of {@code game}
      * @throws InvalidActionException if the effect cannot be applied in the current game state
      */
     void apply(Game game, Player player);
@@ -35,7 +35,7 @@ public non-sealed interface ApplicableCard extends Card {
      * Returns the player who is attacked by this card and may therefore block it.
      *
      * @param game   the game in which the card is played; must not be {@code null}
-     * @param player the player who plays the card; must not be {@code null} and must be part of {@code game}
+     * @param player the player who plays the card; must not be {@code null}; must be part of {@code game}
      * @return a non-null optional containing the attacked player, or empty if the card attacks nobody
      */
     default Optional<Player> getDefender(Game game, Player player) {

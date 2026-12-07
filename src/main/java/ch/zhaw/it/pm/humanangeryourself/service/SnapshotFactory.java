@@ -38,9 +38,9 @@ public final class SnapshotFactory {
      *
      * @param controller the controller holding the game and the current phase; must not be {@code null}
      * @param viewer     the player the snapshot is created for, or {@code null} if nobody has to decide (e.g. game
-     *                   over); must be a player in the controller's game when non-null, and then no cards are shown
+     *                   over); when non-null, must belong to the controller's game; the viewer's cards are included
+     *                   when non-null
      * @return a new immutable snapshot
-     * @throws IllegalArgumentException if a non-null viewer is not a player in the controller's game
      */
     public static GameSnapshot create(GameController controller, PlayerColor viewer) {
         Objects.requireNonNull(controller, "controller");

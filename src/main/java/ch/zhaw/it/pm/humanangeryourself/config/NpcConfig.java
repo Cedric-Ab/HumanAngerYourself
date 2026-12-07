@@ -11,22 +11,22 @@ import java.util.Objects;
  *
  * @param name   name of the NPC; must not be {@code null}
  * @param tile   id of the safe tile the NPC stands on; it must identify a safe tile when the game board is created
- * @param offers cards the NPC sells with their prices; must not be {@code null} or contain {@code null} elements,
- *               and must contain at least one offer with a non-negative price for a non-instant card type;
+ * @param offers cards the NPC sells with their prices; must not be {@code null}; must not contain {@code null}
+ *               elements; must contain at least one offer with a non-negative price for a non-instant card type;
  *               card types must be unique
  */
 public record NpcConfig(String name, int tile, List<CardOffer> offers) {
 
     /**
-     * Checks the required name and offer constraints and makes an immutable copy of the offer list. Board-specific
-     * tile validation is performed when the game board is created.
+     * Checks the required name and offer constraints and makes an immutable copy of the offer list.
+     * <p>
+     * Board-specific tile validation is performed when the game board is created.
      *
      * @param name   name of the NPC; must not be {@code null}
      * @param tile   id of the safe tile the NPC stands on; it must identify a safe tile when the game board is created
-     * @param offers cards the NPC sells with their prices; must not be {@code null} or contain {@code null} elements,
-     *               and must contain at least one offer with a non-negative price for a non-instant card type;
+     * @param offers cards the NPC sells with their prices; must not be {@code null}; must not contain {@code null}
+     *               elements; must contain at least one offer with a non-negative price for a non-instant card type;
      *               card types must be unique
-     * @throws IllegalArgumentException if an instant card is offered or a card type is offered twice
      */
     public NpcConfig {
         Objects.requireNonNull(name, "name must not be null");

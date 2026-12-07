@@ -47,7 +47,7 @@ public sealed interface Card permits ActionModifier, ApplicableCard, Block {
      * Checks that the game and player are non-null and that the player belongs to the game.
      *
      * @param game   the game; must not be {@code null}
-     * @param player the player; must not be {@code null} and must be part of {@code game}
+     * @param player the player; must not be {@code null}; must be part of {@code game}
      */
     static void requirePlayerInGame(Game game, Player player) {
         Objects.requireNonNull(game, "game must not be null");

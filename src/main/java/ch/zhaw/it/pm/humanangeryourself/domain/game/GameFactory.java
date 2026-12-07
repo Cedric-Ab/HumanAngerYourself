@@ -19,6 +19,7 @@ import java.util.stream.Collectors;
 
 /**
  * Creates a {@link Game} from the players entered on the start screen.
+ * <p>
  * Keeps the setup logic out of {@link Game}, which only manages the game state.
  */
 public final class GameFactory {
@@ -29,12 +30,14 @@ public final class GameFactory {
     private GameFactory() { }
 
     /**
-     * Creates a new game. The players are put into turn order by the position of their color on the board,
+     * Creates a new game.
+     * <p>
+     * The players are put into turn order by the position of their color on the board,
      * each player gets the start money and four pieces on their home tiles.
      *
      * @param config       settings for start money, rules and limits; must not be {@code null}
-     * @param playerSetups name and color of every player, in any order; must not be {@code null} or contain
-     *                     {@code null} elements, and must contain between 2 and 4 setups with distinct colors
+     * @param playerSetups name and color of every player, in any order; must not be {@code null}; must not contain
+     *                     {@code null} elements; must contain between 2 and 4 setups; colors must be distinct
      * @return a new game, ready for the first turn
      * @see Game#Game(GameConfig, MovementRules, GamblingRules, Economy, Board, List)
      */
@@ -55,8 +58,8 @@ public final class GameFactory {
      *
      * @param config        settings for start money, rules and limits; must not be {@code null}
      * @param board         the board to use for the game; must not be {@code null}
-     * @param playerSetups  name and color of every player, in any order; must not be {@code null} or contain
-     *                      {@code null} elements, and must contain between 2 and 4 setups with distinct colors
+     * @param playerSetups  name and color of every player, in any order; must not be {@code null}; must not contain
+     *                      {@code null} elements; must contain between 2 and 4 setups; colors must be distinct
      * @param movementRules movement rules to use for the game; must not be {@code null}
      * @param gamblingRules gambling rules to use for the game; must not be {@code null}
      * @return a new game, ready for the first turn

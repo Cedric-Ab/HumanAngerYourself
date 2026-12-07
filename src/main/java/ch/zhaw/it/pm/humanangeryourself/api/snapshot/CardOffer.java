@@ -5,10 +5,10 @@ import ch.zhaw.it.pm.humanangeryourself.api.CardType;
 import java.util.Objects;
 
 /**
- * One of the offers made by an NPC.
+ * Represents one of the offers made by an NPC.
  *
  * @param cardType type of the offered card; must not be {@code null}
- * @param price    price of the offered card
+ * @param price    price of the offered card; must be non-negative
  */
 public record CardOffer(
         CardType cardType,
@@ -18,9 +18,7 @@ public record CardOffer(
      * Validates the values.
      *
      * @param cardType type of the offered card; must not be {@code null}
-     * @param price    price of the offered card
-     * @throws NullPointerException     if cardType is {@code null}
-     * @throws IllegalArgumentException if price is negative
+     * @param price    price of the offered card; must be non-negative
      */
     public CardOffer {
         Objects.requireNonNull(cardType, "cardType must not be null");

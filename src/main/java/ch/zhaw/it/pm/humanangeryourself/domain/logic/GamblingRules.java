@@ -11,6 +11,7 @@ import java.util.Random;
 
 /**
  * Defines the rules for the gambling mechanic.
+ * <p>
  * A spin has one of three outcomes: the player receives a random card, loses a random amount
  * of money, or wins a random amount of money. The probabilities are proportional to the
  * outcome weights in the {@link GamblingConfig}. Win and loss amounts are drawn from the range
@@ -42,6 +43,7 @@ public class GamblingRules {
 
     /**
      * Simulates a gambling round and determines the outcome.
+     * <p>
      * The outcome is chosen according to the configured weights.
      *
      * @return a {@link GambleResult} containing a random card if the player receives a card,

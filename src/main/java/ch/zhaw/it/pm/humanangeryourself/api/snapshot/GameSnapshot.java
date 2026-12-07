@@ -10,21 +10,21 @@ import java.util.Optional;
 /**
  * Contains all relevant game information for the UI.
  *
- * @param viewer              player who should see the screen now and take an action,
- *                            or {@code null} if nobody has to decide
+ * @param viewer              player who should see the screen now and take an action; may be {@code null} if nobody
+ *                            has to decide
  * @param currentPlayer       player whose turn it currently is; must not be {@code null}
- * @param players             general information about all players; must not be {@code null} or contain
+ * @param players             general information about all players; must not be {@code null}; must not contain
  *                            {@code null} elements
- * @param pieces              general information about all game pieces on the board; must not be {@code null} or
+ * @param pieces              general information about all game pieces on the board; must not be {@code null};
+ *                            must not contain {@code null} elements
+ * @param properties          general information about all properties on the board; must not be {@code null};
+ *                            must not contain {@code null} elements
+ * @param npcs                general information about all NPCs on the board; must not be {@code null}; must not
  *                            contain {@code null} elements
- * @param properties          general information about all properties on the board; must not be {@code null} or
- *                            contain {@code null} elements
- * @param npcs                general information about all NPCs on the board; must not be {@code null} or contain
+ * @param viewerCards         cards the viewer is currently holding; must not be {@code null}; must not contain
  *                            {@code null} elements
- * @param viewerCards         cards the viewer is currently holding; must not be {@code null} or contain
- *                            {@code null} elements
- * @param primaryActionResult result of the player's primary action,
- *                            may be {@code null} if the player has not yet rolled or gambled
+ * @param primaryActionResult result of the player's primary action; may be {@code null} if the player has not yet
+ *                            rolled or gambled
  * @param decision            information about the actions the player may take; must not be {@code null}
  * @param winner              player who won the game, or {@code null} if the game is not over
  */
@@ -43,20 +43,20 @@ public record GameSnapshot(
     /**
      * Creates a snapshot of the current game state.
      *
-     * @param viewer              player who should see the screen now and take an action, or {@code null} if nobody
-     *                            has to decide
+     * @param viewer              player who should see the screen now and take an action; may be {@code null} if
+     *                            nobody has to decide
      * @param currentPlayer       player whose turn it currently is; must not be {@code null}
-     * @param players             general information about all players; must not be {@code null} or contain
+     * @param players             general information about all players; must not be {@code null}; must not contain
      *                            {@code null} elements
-     * @param pieces              general information about all game pieces on the board; must not be {@code null} or
+     * @param pieces              general information about all game pieces on the board; must not be {@code null};
+     *                            must not contain {@code null} elements
+     * @param properties          general information about all properties on the board; must not be {@code null};
+     *                            must not contain {@code null} elements
+     * @param npcs                general information about all NPCs on the board; must not be {@code null}; must not
      *                            contain {@code null} elements
-     * @param properties          general information about all properties on the board; must not be {@code null} or
-     *                            contain {@code null} elements
-     * @param npcs                general information about all NPCs on the board; must not be {@code null} or contain
+     * @param viewerCards         cards the viewer is currently holding; must not be {@code null}; must not contain
      *                            {@code null} elements
-     * @param viewerCards         cards the viewer is currently holding; must not be {@code null} or contain
-     *                            {@code null} elements
-     * @param primaryActionResult result of the player's primary action, may be {@code null} if the player has not yet
+     * @param primaryActionResult result of the player's primary action; may be {@code null} if the player has not yet
      *                            rolled or gambled
      * @param decision            information about the actions the player may take; must not be {@code null}
      * @param winner              player who won the game, or {@code null} if the game is not over

@@ -22,10 +22,11 @@ public interface GameService {
     void submit(Action action);
 
     /**
-     * Registers a listener that will be informed about game state changes. Repeated registrations of the same
-     * listener are distinct registrations and are each notified.
+     * Registers a listener that will be informed about game state changes.
+     * <p>
+     * Repeated registrations of the same listener are distinct registrations and are each notified.
      *
-     * @param listener object to be informed about changes, must not be {@code null}
+     * @param listener object to be informed about changes; must not be {@code null}
      */
     void addListener(GameListener listener);
 

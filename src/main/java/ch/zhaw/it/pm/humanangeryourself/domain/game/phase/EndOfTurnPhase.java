@@ -13,7 +13,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Game phase at the end of a turn. The current player can buy cards and properties
+ * Game phase at the end of a turn.
+ * <p>
+ * The current player can buy cards and properties
  * and then end the turn, which starts the {@link StartOfTurnPhase} of the next player.
  */
 public class EndOfTurnPhase extends GamePhaseBase {
@@ -51,8 +53,8 @@ public class EndOfTurnPhase extends GamePhaseBase {
     /**
      * Handles the player's choice: ending the turn or buying a card or property.
      *
-     * @param player the player who made the decision; must not be {@code null} and must be the decision maker
-     * @param action the chosen action; must not be {@code null} and must be {@link EndTurn}, {@link BuyCard}, or
+     * @param player the player who made the decision; must not be {@code null}; must be the decision maker
+     * @param action the chosen action; must not be {@code null}; must be {@link EndTurn}, {@link BuyCard}, or
      *               {@link BuyProperty}
      * @return the outcome of ending the turn or buying a card or property
      * @throws InvalidActionException if the player or action is not allowed in this phase

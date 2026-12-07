@@ -49,8 +49,8 @@ public class DoubleItCard implements ApplicableCard, HasPreconditions {
      * playing player's balance to zero.
      *
      * @param game   the game in which the card is played; must not be {@code null}
-     * @param player the player who plays the card; must not be {@code null}, must be part of {@code game}, and must be
-     *               in debt
+     * @param player the player who plays the card; must not be {@code null}; must be part of {@code game}; must be in
+     *               debt
      * @throws ArithmeticException if doubling the debt or adding it to the next player's balance overflows
      */
     @Override
@@ -66,7 +66,7 @@ public class DoubleItCard implements ApplicableCard, HasPreconditions {
      * Returns the player who receives the debt and may therefore block the card.
      *
      * @param game   the game in which the card is played; must not be {@code null}
-     * @param player the player who plays the card; must not be {@code null} and must be part of {@code game}
+     * @param player the player who plays the card; must not be {@code null}; must be part of {@code game}
      * @return a non-null optional containing the next player in turn order
      */
     @Override
@@ -81,7 +81,7 @@ public class DoubleItCard implements ApplicableCard, HasPreconditions {
      * <p>This is the case if the player is in debt.</p>
      *
      * @param game   the game in which the card is played; must not be {@code null}
-     * @param player the player who wants to play the card; must not be {@code null} and must be part of {@code game}
+     * @param player the player who wants to play the card; must not be {@code null}; must be part of {@code game}
      * @return {@code true} if the player is in debt
      */
     @Override

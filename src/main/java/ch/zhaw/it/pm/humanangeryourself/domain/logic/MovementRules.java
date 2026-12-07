@@ -107,8 +107,8 @@ public class MovementRules {
      * @param pieceMoved the piece that has just moved, its current tile is the destination tile; must not be
      *                   {@code null}
      * @param mover      the player who moved the piece, whose pieces are not sent home; must not be {@code null}
-     * @param players    all players of the game, including the moving player; must not be {@code null} or contain
-     *                   {@code null} elements
+     * @param players    all players of the game, including the moving player; must not be {@code null}; must not
+     *                   contain {@code null} elements
      * @return an unmodifiable list of pieces that must be sent back home, empty if there are none
      */
     public List<Piece> piecesToSendBackHome(Piece pieceMoved, Player mover, List<Player> players) {

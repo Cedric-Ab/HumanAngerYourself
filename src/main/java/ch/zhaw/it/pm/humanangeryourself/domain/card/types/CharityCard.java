@@ -30,7 +30,7 @@ public class CharityCard implements ApplicableCard {
      * Deducts the configured charity amount from the player's balance.
      *
      * @param game   the game in which the card is drawn; must not be {@code null}
-     * @param player the player whose balance is reduced; must not be {@code null} and must be part of {@code game}
+     * @param player the player whose balance is reduced; must not be {@code null}; must be part of {@code game}
      */
     @Override
     public void apply(Game game, Player player) {

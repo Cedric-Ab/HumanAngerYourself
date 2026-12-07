@@ -46,7 +46,9 @@ public class Economy {
     }
 
     /**
-     * Executes the purchase of a property. Assumes the player can do that (performs no checks).
+     * Executes the purchase of a property.
+     * <p>
+     * Assumes the player can do that (performs no checks).
      *
      * @param player the player who wants to buy; must not be {@code null}
      * @param tile   the tile the property is on; must not be {@code null}
@@ -180,7 +182,7 @@ public class Economy {
      * Whether the player has already bought a card in this turn is not checked here.
      * </p>
      *
-     * @param player the player who wants to buy cards, must not be {@code null}
+     * @param player the player who wants to buy cards; must not be {@code null}
      * @return the possible {@link BuyCard} actions, empty if none are available
      */
     public List<BuyCard> getBuyableCards(Player player) {

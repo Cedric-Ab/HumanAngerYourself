@@ -59,8 +59,8 @@ public class GameController {
     /**
      * Submits an action for the specified player.
      *
-     * @param color  the color of the player submitting the action, must not be {@code null}
-     * @param action the action being submitted, must not be {@code null}
+     * @param color  the color of the player submitting the action; must not be {@code null}
+     * @param action the action being submitted; must not be {@code null}
      * @throws InvalidActionException   if the action is invalid for the current game state or player
      * @throws IllegalArgumentException if no player with the specified color exists in the game
      */

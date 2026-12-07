@@ -16,7 +16,8 @@ import java.util.Optional;
  *
  * @param tile   where the NPC is located
  * @param name   name of the NPC; must not be {@code null}
- * @param offers cards and their prices offered by this NPC; must not be {@code null} or contain {@code null} elements
+ * @param offers cards and their prices offered by this NPC; must not be {@code null}; must not contain
+ *               {@code null} elements
  */
 public record NpcInfo(
         int tile,
@@ -28,7 +29,7 @@ public record NpcInfo(
      *
      * @param tile   where the NPC is located
      * @param name   name of the NPC; must not be {@code null}
-     * @param offers cards and their prices offered by this NPC; must not be {@code null} or contain
+     * @param offers cards and their prices offered by this NPC; must not be {@code null}; must not contain
      *               {@code null} elements
      */
     public NpcInfo {
@@ -40,7 +41,7 @@ public record NpcInfo(
      * Returns the offer of this NPC for the given card type.
      *
      * @param cardType type of the card to look for; must not be {@code null}
-     * @return the offer with its price or an empty Optional if this NPC does not sell the card
+     * @return the offer with its price or an empty {@link Optional} if this NPC does not sell the card
      */
     public Optional<CardOffer> offerFor(CardType cardType) {
         Objects.requireNonNull(cardType, "cardType must not be null");

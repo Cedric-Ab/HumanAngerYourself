@@ -63,16 +63,17 @@ public class Game {
 
     /**
      * Creates a new game with the given movement rules, gambling rules, economy, board, and players.
+     * <p>
      * The first player in the list starts with the first turn.
      *
-     * @param config        the configuration of the game, must not be {@code null}
-     * @param movementRules the movement rules of the game, must not be {@code null}
-     * @param gamblingRules the gambling rules of the game, must not be {@code null}
-     * @param economy       the economy of the game, must not be {@code null}
-     * @param board         the board of the game, must not be {@code null}
-     * @param players       the players of the game in turn order; the list must not be {@code null} or contain
-     *                      {@code null} elements, and must contain between {@value #MIN_PLAYERS}
-     *                      and {@value #MAX_PLAYERS} players with distinct colors
+     * @param config        the configuration of the game; must not be {@code null}
+     * @param movementRules the movement rules of the game; must not be {@code null}
+     * @param gamblingRules the gambling rules of the game; must not be {@code null}
+     * @param economy       the economy of the game; must not be {@code null}
+     * @param board         the board of the game; must not be {@code null}
+     * @param players       the players in turn order; must not be {@code null}; must not contain {@code null} elements;
+     *                      must contain between {@value #MIN_PLAYERS} and {@value #MAX_PLAYERS} players; all colors
+     *                      must be distinct
      */
     public Game(GameConfig config, MovementRules movementRules, GamblingRules gamblingRules, Economy economy,
                 Board board, List<Player> players) {
@@ -144,7 +145,7 @@ public class Game {
     /**
      * Returns the player with the given color.
      *
-     * @param color the color of the player to look up, must not be {@code null}
+     * @param color the color of the player to look up; must not be {@code null}
      * @return the player with the given color
      * @throws IllegalArgumentException if no player has this color
      */
@@ -201,7 +202,7 @@ public class Game {
     /**
      * Sets the given player as the winner of the game.
      *
-     * @param player the player to set as the winner; must not be {@code null} and must be part of the game
+     * @param player the player to set as the winner; must not be {@code null}; must be part of the game
      */
     public void setAsWinner(Player player) {
         Objects.requireNonNull(player, "player must not be null");

@@ -25,7 +25,7 @@ public class Player {
      * @param name   name of the player; must not be {@code null}
      * @param color  color of the player; must not be {@code null}
      * @param money  starting money
-     * @param pieces pieces of the player; must not be {@code null} or contain {@code null} elements
+     * @param pieces pieces of the player; must not be {@code null}; must not contain {@code null} elements
      */
     public Player(String name, PlayerColor color, long money, List<Piece> pieces) {
         this.name = Objects.requireNonNull(name, "name must not be null");
@@ -55,7 +55,9 @@ public class Player {
     // region Money
 
     /**
-     * Returns the player's current money. The value is negative if the player is in debt.
+     * Returns the player's current money.
+     * <p>
+     * The value is negative if the player is in debt.
      *
      * @return the current balance
      */
@@ -73,10 +75,11 @@ public class Player {
     }
 
     /**
-     * Changes the player's money by the given amount. A negative amount removes money,
-     * the balance is allowed to become negative (debt).
+     * Changes the player's money by the given amount.
+     * <p>
+     * A negative amount removes money; the balance can become negative to represent debt.
      *
-     * @param amount amount to add, may be negative
+     * @param amount amount to add; may be negative
      * @throws ArithmeticException if the resulting balance overflows a {@code long}
      */
     public void changeBalanceBy(long amount) {
@@ -110,7 +113,9 @@ public class Player {
     }
 
     /**
-     * Returns the action cards the player currently holds. A card type appears once per held card.
+     * Returns the action cards the player currently holds.
+     * <p>
+     * A card type appears once per held card.
      *
      * @return an unmodifiable copy of the player's cards
      */
@@ -119,9 +124,11 @@ public class Player {
     }
 
     /**
-     * Gives the player a card. The hand limit is not checked here, it is handled in the discard phase.
+     * Gives the player a card.
+     * <p>
+     * The hand limit is not checked here; it is handled in the discard phase.
      *
-     * @param card card to add, must not be {@code null}
+     * @param card card to add; must not be {@code null}
      */
     public void addCard(Card card) {
         cards.add(Objects.requireNonNull(card, "card must not be null"));
@@ -135,7 +142,9 @@ public class Player {
     }
 
     /**
-     * Removes a card from the player's hand. Throws an exception if the player does not hold such a card.
+     * Removes a card from the player's hand.
+     * <p>
+     * Throws an exception if the player does not hold such a card.
      *
      * @param card card to remove; must not be {@code null}
      * @throws IllegalStateException if the player does not hold such a card
@@ -167,7 +176,7 @@ public class Player {
     /**
      * Returns a piece of the player that stands on the given tile, if any.
      *
-     * @param tile tile to look at, must not be {@code null}
+     * @param tile tile to look at; must not be {@code null}
      * @return the piece on the tile, or an empty Optional if none of the player's pieces is there
      */
     public Optional<Piece> getPiece(Tile tile) {

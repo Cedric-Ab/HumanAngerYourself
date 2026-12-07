@@ -41,8 +41,8 @@ public class RollAgainPhase extends GamePhaseBase {
     /**
      * Validates the input and moves on to the {@link ChooseMovePhase}.
      *
-     * @param player the player making the action; must not be {@code null} and must be the decision maker
-     * @param action the action taken by the player; must not be {@code null} and must be an available {@link Roll}
+     * @param player the player making the action; must not be {@code null}; must be the decision maker
+     * @param action the action taken by the player; must not be {@code null}; must be an available {@link Roll}
      * @return a transition to the next phase
      * @throws InvalidActionException if the player or action is not allowed in this phase
      */

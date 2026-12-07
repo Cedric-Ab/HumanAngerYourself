@@ -18,8 +18,8 @@ import java.util.Objects;
 import java.util.function.Consumer;
 
 /**
- * Controller of the start screen, where up to four players enter their names
- * before the game starts.
+ * Controls the start screen, where up to four players enter their names before the game starts.
+ * <p>
  * Each name field belongs to one color, empty fields are left out of the game.
  */
 public class StartScreenViewController {
@@ -44,13 +44,17 @@ public class StartScreenViewController {
     private Consumer<List<PlayerSetup>> onGameStart;
 
     /**
-     * Creates the controller. Called by the FXML loader.
+     * Creates the controller.
+     * <p>
+     * Called by the FXML loader.
      */
     public StartScreenViewController() {
     }
 
     /**
-     * Called by the FXML loader. Assigns every name field its color.
+     * Called by the FXML loader.
+     * <p>
+     * Assigns every name field its color.
      */
     @FXML
     public void initialize() {

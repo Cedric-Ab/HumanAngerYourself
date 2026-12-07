@@ -99,7 +99,7 @@ public class Tile {
     /**
      * Sets the property on this tile.
      *
-     * @param property the new property, must not be {@code null}
+     * @param property the new property; must not be {@code null}
      * @throws IllegalStateException if the tile already has a property
      */
     public void setProperty(Property property) {

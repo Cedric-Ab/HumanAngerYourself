@@ -11,19 +11,18 @@ import java.util.Optional;
  * A non-player character on the board that sells action cards.
  *
  * @param name   name of the NPC; must not be {@code null}
- * @param offers unmodifiable list of cards this NPC sells and their prices; must not be {@code null} or contain
- *               {@code null} elements, must contain at least one offer, and must not contain instant cards or
- *               duplicate card types
+ * @param offers unmodifiable list of cards this NPC sells and their prices; must not be {@code null}; must not
+ *               contain {@code null} elements; must contain at least one offer; must not contain instant cards;
+ *               must not contain duplicate card types
  */
 public record Npc(String name, List<CardOffer> offers) {
     /**
      * Creates a new NPC with the given offers.
      *
      * @param name   name of the NPC; must not be {@code null}
-     * @param offers cards this NPC sells and their prices; must not be {@code null} or contain {@code null} elements,
-     *               must contain at least one offer, and must not contain instant cards or duplicate card types
-     * @throws IllegalArgumentException if {@code offers} is empty, contains an instant card, or contains duplicate
-     *                                  card types
+     * @param offers cards this NPC sells and their prices; must not be {@code null}; must not contain {@code null}
+     *               elements; must contain at least one offer; must not contain instant cards; must not contain
+     *               duplicate card types
      */
     public Npc(String name, List<CardOffer> offers) {
         this.name = Objects.requireNonNull(name, "name must not be null");

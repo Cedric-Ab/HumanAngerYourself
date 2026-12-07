@@ -16,6 +16,7 @@ import java.util.List;
 
 /**
  * Game phase in which the current player rolls the die and chooses which piece to move.
+ * <p>
  * After the chosen move is executed, pieces that were displaced are sent back home
  * and the game continues with the {@link EndOfTurnPhase}.
  */
@@ -30,8 +31,9 @@ public class ChooseMovePhase extends GamePhaseBase {
     }
 
     /**
-     * Rolls the die for the current player and determines all moves that are possible with the
-     * rolled number. The possible moves are published as the decision the current player has to make.
+     * Rolls the die for the current player and determines all moves that are possible with the rolled number.
+     * <p>
+     * The possible moves are published as the decision the current player has to make.
      *
      * @return a transition if no moves are possible, otherwise a wait outcome
      */
@@ -63,8 +65,8 @@ public class ChooseMovePhase extends GamePhaseBase {
      * Executes the move chosen by the player. The piece is moved to the target tile and all pieces from other players
      * on the same tile are sent back home.
      *
-     * @param player the player who made the decision; must not be {@code null} and must be the decision maker
-     * @param action the chosen action; must not be {@code null} and must be an available {@link MovePiece}
+     * @param player the player who made the decision; must not be {@code null}; must be the decision maker
+     * @param action the chosen action; must not be {@code null}; must be an available {@link MovePiece}
      * @return a transition to the phase that follows the move
      * @throws InvalidActionException           if the player or action is not allowed in this phase
      * @throws java.util.NoSuchElementException if the player has no piece on the start tile

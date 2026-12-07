@@ -40,15 +40,14 @@ public sealed interface PrimaryActionResult {
      * Represents the result of a die roll.
      *
      * @param dieRoll       the die roll; must be greater than 0; values greater than 6 are accepted but unusual
-     * @param effectiveRoll the effective roll, must be greater or equal to 0
+     * @param effectiveRoll the effective roll; must be non-negative
      */
     record RollResult(int dieRoll, int effectiveRoll) implements PrimaryActionResult {
         /**
          * Creates a new RollResult with the given die roll and effective roll.
          *
          * @param dieRoll       the die roll; must be greater than 0; values greater than 6 are accepted but unusual
-         * @param effectiveRoll the effective roll, must be greater than or equal to 0
-         * @throws IllegalArgumentException if the die roll is less than 1 or if the effective roll is less than 0
+         * @param effectiveRoll the effective roll; must be non-negative
          */
         public RollResult {
             if (dieRoll < 1) {
@@ -66,8 +65,7 @@ public sealed interface PrimaryActionResult {
         /**
          * Creates a new RollResult with the given die roll and effective roll equal to the die roll.
          *
-         * @param dieRoll the die roll, must be greater than 0
-         * @throws IllegalArgumentException if the die roll is less than 1
+         * @param dieRoll the die roll; must be greater than 0
          */
         public RollResult(int dieRoll) {
             this(dieRoll, dieRoll);
@@ -76,19 +74,19 @@ public sealed interface PrimaryActionResult {
         /**
          * Creates a new RollResult with the given die roll and effective roll.
          *
-         * @param newEffectiveRoll the effective roll, must be greater or equal to 0
+         * @param newEffectiveRoll the effective roll; must be non-negative
          * @return a new RollResult with the same die roll and the given effective roll
-         * @throws IllegalArgumentException if the effective roll is less than 0
          */
         public RollResult withEffectiveRoll(int newEffectiveRoll) {
             return new RollResult(dieRoll, newEffectiveRoll);
         }
 
         /**
-         * Applies a positive factor to the effective roll
-         * and returns a new RollResult with the same die roll and the modified effective roll.
+         * Applies a positive factor to the effective roll.
+         * <p>
+         * Returns a new RollResult with the same die roll and the modified effective roll.
          *
-         * @param factor the factor to apply to the effective roll; must be greater than 0
+         * @param factor the factor to apply to the effective roll; must be positive
          * @return a new RollResult with the same die roll and the modified effective roll
          * @see #withEffectiveRoll(int)
          */

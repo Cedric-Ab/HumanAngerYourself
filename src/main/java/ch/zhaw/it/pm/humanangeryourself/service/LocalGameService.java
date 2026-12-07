@@ -15,6 +15,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * Local (hotseat) implementation of {@link GameService}.
+ * <p>
  * Acts as an adapter between the UI and the domain.
  * <ul>
  *     <li>the UI only knows the {@link GameService} interface</li>
@@ -31,7 +32,7 @@ public class LocalGameService implements GameService, GameObserver {
     /**
      * Creates a service for the given game and registers itself as observer.
      *
-     * @param controller the game controller to adapt, must not be {@code null}
+     * @param controller the game controller to adapt; must not be {@code null}
      */
     public LocalGameService(GameController controller) {
         this.controller = Objects.requireNonNull(controller, "controller");
@@ -41,7 +42,7 @@ public class LocalGameService implements GameService, GameObserver {
     /**
      * Submits an action on behalf of the player who currently has to decide.
      *
-     * @param action the action chosen in the UI, must not be {@code null}
+     * @param action the action chosen in the UI; must not be {@code null}
      * @throws InvalidActionException if there is no current decider or the game action is not valid
      */
     @Override
@@ -55,9 +56,10 @@ public class LocalGameService implements GameService, GameObserver {
 
     /**
      * Registers a listener that is informed about every game change.
+     * <p>
      * Each registration is notified, including repeated registrations of the same listener.
      *
-     * @param listener the listener to add, must not be {@code null}
+     * @param listener the listener to add; must not be {@code null}
      */
     @Override
     public void addListener(GameListener listener) {

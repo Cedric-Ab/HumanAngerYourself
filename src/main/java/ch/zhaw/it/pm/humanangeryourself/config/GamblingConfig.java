@@ -7,7 +7,7 @@ package ch.zhaw.it.pm.humanangeryourself.config;
  * @param lossWeight       relative weight of the outcome "lose money"; must be non-negative
  * @param cardWeight       relative weight of the outcome "receive a card"; must be non-negative
  * @param amountUpperBound exclusive upper bound for money amounts; must be greater than {@code amountLowerBound}
- * @param amountLowerBound inclusive lower bound for money amounts; must be non-negative and less than
+ * @param amountLowerBound inclusive lower bound for money amounts; must be non-negative; must be less than
  *                         {@code amountUpperBound}
  */
 public record GamblingConfig(
@@ -23,10 +23,10 @@ public record GamblingConfig(
      *
      * @param winWeight        relative weight of the outcome "win money"; must be non-negative
      * @param lossWeight       relative weight of the outcome "lose money"; must be non-negative
-     * @param cardWeight       relative weight of the outcome "receive a card"; must be non-negative, and at least
-     *                         one of the three outcome weights must be greater than zero
+     * @param cardWeight       relative weight of the outcome "receive a card"; must be non-negative; at least one
+     *                         of the three outcome weights must be greater than zero
      * @param amountUpperBound exclusive upper bound for money amounts; must be greater than {@code amountLowerBound}
-     * @param amountLowerBound inclusive lower bound for money amounts; must be non-negative and less than
+     * @param amountLowerBound inclusive lower bound for money amounts; must be non-negative; must be less than
      *                         {@code amountUpperBound}
      */
     public GamblingConfig {

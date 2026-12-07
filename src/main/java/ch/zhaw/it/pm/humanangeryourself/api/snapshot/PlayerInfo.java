@@ -5,12 +5,14 @@ import ch.zhaw.it.pm.humanangeryourself.api.PlayerColor;
 import java.util.Objects;
 
 /**
- * General information about one player. Only what other players are allowed to see.
+ * Provides general information about one player.
+ * <p>
+ * Includes only information visible to other players.
  *
  * @param name      player's name; must not be {@code null}
- * @param color     player's color; used for identification and must not be {@code null}
+ * @param color     player's color, used for identification; must not be {@code null}
  * @param money     how much money this player owns (can be negative)
- * @param cardCount number of cards the player has; must not be negative
+ * @param cardCount number of cards the player has; must be non-negative
  */
 public record PlayerInfo(
         String name,
@@ -22,9 +24,9 @@ public record PlayerInfo(
      * Creates general information about a player.
      *
      * @param name      player's name; must not be {@code null}
-     * @param color     player's color; used for identification and must not be {@code null}
+     * @param color     player's color, used for identification; must not be {@code null}
      * @param money     how much money this player owns (can be negative)
-     * @param cardCount number of cards the player has; must not be negative
+     * @param cardCount number of cards the player has; must be non-negative
      */
     public PlayerInfo {
         Objects.requireNonNull(name, "name must not be null");

@@ -9,7 +9,9 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Represents the game phase when the game is over. This phase is reached when a player has won the game.
+ * Represents the game phase when the game is over.
+ * <p>
+ * This phase is reached when a player has won the game.
  */
 public class GameOverPhase extends GamePhaseBase {
     private final Player winner;

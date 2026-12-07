@@ -15,10 +15,10 @@ import java.util.Objects;
  * @param maxPropertiesPerQuarter maximum number of properties per board quarter; must be at least one
  * @param gambling                gambling settings; must not be {@code null}
  * @param cards                   card settings; must not be {@code null}
- * @param propertyPrices          purchase price and rent for every property size; must not be {@code null}, contain
- *                                {@code null} keys or values, and include every {@link PropertySize}
- * @param npcs                    NPC shops on the board; must not be {@code null} or contain {@code null} elements;
- *                                no two shops may use the same tile
+ * @param propertyPrices          purchase price and rent for every property size; must not be {@code null}; must not
+ *                                contain {@code null} keys or values; must include every {@link PropertySize}
+ * @param npcs                    NPC shops on the board; must not be {@code null}; must not contain {@code null}
+ *                                elements; no two shops may use the same tile
  */
 public record GameConfig(
         long startMoney,
@@ -39,11 +39,10 @@ public record GameConfig(
      * @param maxPropertiesPerQuarter maximum number of properties per board quarter; must be at least one
      * @param gambling                gambling settings; must not be {@code null}
      * @param cards                   card settings; must not be {@code null}
-     * @param propertyPrices          purchase price and rent for every property size; must not be {@code null}, contain
-     *                                {@code null} keys or values, and include every {@link PropertySize}
-     * @param npcs                    NPC shops on the board; must not be {@code null} or contain {@code null} elements;
-     *                                no two shops may use the same tile
-     * @throws IllegalArgumentException if a required property size is missing or two NPCs use the same tile
+     * @param propertyPrices          purchase price and rent for every property size; must not be {@code null}; must not
+     *                                contain {@code null} keys or values; must include every {@link PropertySize}
+     * @param npcs                    NPC shops on the board; must not be {@code null}; must not contain {@code null}
+     *                                elements; no two shops may use the same tile
      */
     public GameConfig {
         Objects.requireNonNull(gambling, "gambling must be present");
@@ -66,7 +65,7 @@ public record GameConfig(
     /**
      * Creates a configuration with the default values.
      *
-     * @return a new {@code GameConfig} with default values.
+     * @return a new {@code GameConfig} with default values
      */
     public static GameConfig defaults() {
         Map<PropertySize, PropertyPrice> propertyPrices = Map.of(

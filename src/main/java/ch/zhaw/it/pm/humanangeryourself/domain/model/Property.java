@@ -7,7 +7,9 @@ import ch.zhaw.it.pm.humanangeryourself.config.PropertyPrice;
 import java.util.Objects;
 
 /**
- * A property that is owned by a player. Price and rent depend on its {@link PropertySize}.
+ * A property that is owned by a player.
+ * <p>
+ * Price and rent depend on its {@link PropertySize}.
  */
 public class Property {
     /**
@@ -23,8 +25,8 @@ public class Property {
     /**
      * Creates a new property.
      *
-     * @param owner owner of the property, must not be {@code null}
-     * @param size  size of the property, must not be {@code null}
+     * @param owner owner of the property; must not be {@code null}
+     * @param size  size of the property; must not be {@code null}
      */
     public Property(Player owner, PropertySize size) {
         this.owner = Objects.requireNonNull(owner, "owner must not be null");
@@ -91,7 +93,7 @@ public class Property {
     /**
      * Sets the owner of this property.
      *
-     * @param owner new owner, must not be {@code null}
+     * @param owner new owner; must not be {@code null}
      */
     public void setOwner(Player owner) {
         this.owner = Objects.requireNonNull(owner, "owner must not be null");

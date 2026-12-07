@@ -16,7 +16,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Game phase at the very start of a turn. The current player can roll the die, gamble or play a card.
+ * Game phase at the very start of a turn.
+ * <p>
+ * The current player can roll the die, gamble or play a card.
  * Rolling continues with the {@link ChooseMovePhase}, gambling with the {@link GamblingPhase}.
  * Playing a card enters the {@link ActionCardPhase}, followed by the {@link PrimaryActionChoicePhase}.
  */
@@ -64,8 +66,8 @@ public class StartOfTurnPhase extends GamePhaseBase {
     /**
      * Handles the player's choice and moves on to the matching phase.
      *
-     * @param player the player who made the decision; must not be {@code null} and must be the decision maker
-     * @param action the chosen action; must not be {@code null} and must be {@link Roll}, {@link Gamble}, or
+     * @param player the player who made the decision; must not be {@code null}; must be the decision maker
+     * @param action the chosen action; must not be {@code null}; must be {@link Roll}, {@link Gamble}, or
      *               {@link PlayCard}
      * @return a transition to the phase matching the chosen action
      * @throws InvalidActionException if the player or action is not allowed in this phase

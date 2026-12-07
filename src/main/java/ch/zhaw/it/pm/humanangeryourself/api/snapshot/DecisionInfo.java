@@ -10,8 +10,8 @@ import java.util.Objects;
  * Information about which actions the decider can take.
  *
  * @param decider          the player who has to decide; must not be {@code null}
- * @param availableActions representation of the actions the player can take; must not be {@code null} or contain
- *                         {@code null} elements
+ * @param availableActions representation of the actions the player can take; must not be {@code null}; must not
+ *                         contain {@code null} elements
  */
 public record DecisionInfo(
         PlayerColor decider,
@@ -21,8 +21,8 @@ public record DecisionInfo(
      * Creates a new instance of DecisionInfo.
      *
      * @param decider          the player who has to decide; must not be {@code null}
-     * @param availableActions representation of the actions the player can take; must not be {@code null} or contain
-     *                          {@code null} elements
+     * @param availableActions representation of the actions the player can take; must not be {@code null}; must not
+     *                          contain {@code null} elements
      */
     public DecisionInfo {
         Objects.requireNonNull(decider, "decider must not be null");

@@ -13,8 +13,9 @@ import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
 import java.util.Objects;
 
 /**
- * Game phase in which the current player gambles. Depending on the gambling settings, the player
- * wins or loses money or receives a card.
+ * Game phase in which the current player gambles.
+ * <p>
+ * Depending on the gambling settings, the player wins or loses money or receives a card.
  */
 public class GamblingPhase extends GamePhaseBase {
     /**

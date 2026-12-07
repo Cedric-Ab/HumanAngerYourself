@@ -41,7 +41,9 @@ public class SwitchCard implements ApplicableCard, HasPreconditions, Targeted<Ta
     private final List<TargetPiece> selectedPieces = new ArrayList<>();
 
     /**
-     * Creates a new switch card. The selected pieces are empty at first.
+     * Creates a new switch card.
+     * <p>
+     * The selected pieces are empty at first.
      */
     public SwitchCard() { }
 
@@ -120,7 +122,7 @@ public class SwitchCard implements ApplicableCard, HasPreconditions, Targeted<Ta
      * state of the game may have changed since the pieces were selected.</p>
      *
      * @param game   the game in which the card is played; must not be {@code null}
-     * @param player the player who plays the card; must not be {@code null} and must be part of {@code game}
+     * @param player the player who plays the card; must not be {@code null}; must be part of {@code game}
      * @throws InvalidActionException if fewer than two pieces were selected, the first piece does
      *                                not belong to the player, the second piece belongs to the
      *                                player, a selected piece does not exist or one of them
@@ -154,7 +156,7 @@ public class SwitchCard implements ApplicableCard, HasPreconditions, Targeted<Ta
      * the owner of the first selected piece that does not belong to the playing player.
      *
      * @param game   the game in which the card is played; must not be {@code null}
-     * @param player the player who plays the card; must not be {@code null} and must be part of {@code game}
+     * @param player the player who plays the card; must not be {@code null}; must be part of {@code game}
      * @return a non-null optional containing the attacked player, or empty if no selected piece belongs to another
      *         player
      */
@@ -175,7 +177,7 @@ public class SwitchCard implements ApplicableCard, HasPreconditions, Targeted<Ta
      * other player has one as well. Otherwise there would be nothing to switch.</p>
      *
      * @param game   the game in which the card is played; must not be {@code null}
-     * @param player the player who wants to play the card; must not be {@code null} and must be part of {@code game}
+     * @param player the player who wants to play the card; must not be {@code null}; must be part of {@code game}
      * @return {@code true} if the player and at least one opponent have a switchable piece
      */
     @Override
@@ -193,7 +195,7 @@ public class SwitchCard implements ApplicableCard, HasPreconditions, Targeted<Ta
      * Returns whether the player still has to select a piece before the card can be applied.
      *
      * @param game   the game in which the card is played; must not be {@code null}
-     * @param player the player who plays the card; must not be {@code null} and must be part of {@code game}
+     * @param player the player who plays the card; must not be {@code null}; must be part of {@code game}
      * @return {@code true} if fewer than two pieces have been selected so far
      */
     @Override
@@ -209,7 +211,7 @@ public class SwitchCard implements ApplicableCard, HasPreconditions, Targeted<Ta
      * After the first selection, these are the pieces of all other players on unsafe tiles.</p>
      *
      * @param game   the game in which the card is played; must not be {@code null}
-     * @param player the player who plays the card; must not be {@code null} and must be part of {@code game}
+     * @param player the player who plays the card; must not be {@code null}; must be part of {@code game}
      * @return an unmodifiable list of the selectable pieces, empty if there are none
      */
     @Override
@@ -233,8 +235,8 @@ public class SwitchCard implements ApplicableCard, HasPreconditions, Targeted<Ta
      * {@link #getPossibleTargets(Game, Player)}.</p>
      *
      * @param game   the game in which the card is played; must not be {@code null}
-     * @param player the player who plays the card; must not be {@code null} and must be part of {@code game}
-     * @param target the piece to select; must not be {@code null} and must be a currently selectable
+     * @param player the player who plays the card; must not be {@code null}; must be part of {@code game}
+     * @param target the piece to select; must not be {@code null}; must be a currently selectable
      *               {@link TargetPiece}
      * @throws InvalidActionException if the target is not a {@link TargetPiece}, two pieces have
      *                                already been selected or the piece is not one of the currently

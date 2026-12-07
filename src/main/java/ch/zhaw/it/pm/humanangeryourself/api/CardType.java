@@ -15,7 +15,7 @@ public enum CardType {
      */
     TRY_AGAIN(false, false, false),
     /**
-     * Gambling is guaranteed to result in a payout. The payout from gambling is doubled.
+     * Gambling is guaranteed to result in a payout and the payout from gambling is doubled.
      */
     MONEY_TIGER(false, false, false),
     /**
@@ -27,11 +27,11 @@ public enum CardType {
      */
     SPEED_BOOST(false, false, false),
     /**
-     * Swaps the position of one of the player’s pieces with a piece of another player. Can be blocked.
+     * Swaps the position of one of the player’s pieces with a piece of another player.
      */
     SWITCH(false, true, true),
     /**
-     * Pays out a jackpot to the player. Takes effect instantly when drawn.
+     * Pays out a jackpot to the player.
      */
     JACKPOT(true, false, false),
     /**

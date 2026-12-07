@@ -40,14 +40,13 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * Controller of the board. Draws the pieces of the snapshot and lets the
- * deciding player
- * choose one of the available {@link MovePiece} or {@link TargetPiece} actions
- * by clicking on the board.
+ * Controls the game board.
  * <p>
- * Every board location has the fx:id {@code "tile" + tile id}, so tile ids from
- * the snapshot
- * are mapped directly to their shape without knowing how the board is numbered.
+ * Draws snapshot pieces and lets the deciding player choose available {@link MovePiece} or
+ * {@link TargetPiece} actions by clicking on the board.
+ * <p>
+ * Every board location has the fx:id {@code "tile" + tile id}, so snapshot tile IDs map directly to shapes without
+ * needing to know how the board is numbered.
  * </p>
  */
 public class BoardViewController {
@@ -129,7 +128,9 @@ public class BoardViewController {
     private GameViewModel viewModel;
 
     /**
-     * Creates the controller. Called by the FXML loader.
+     * Creates the controller.
+     * <p>
+     * Called by the FXML loader.
      */
     public BoardViewController() {
     }
@@ -202,8 +203,9 @@ public class BoardViewController {
     }
 
     /**
-     * Called by the FXML loader. Collects the board locations and scales the board
-     * to the available space.
+     * Called by the FXML loader.
+     * <p>
+     * Collects the board locations and scales the board to the available space.
      */
     @FXML
     public void initialize() {

@@ -13,7 +13,7 @@ public class InvalidActionException extends RuntimeException {
     private final Action action;
 
     /**
-     * Create a new exception.
+     * Creates a new exception.
      *
      * @param player  the player who submitted the invalid action, or {@code null} if unknown or not applicable
      * @param action  the invalid action, or {@code null} if not available
@@ -26,7 +26,7 @@ public class InvalidActionException extends RuntimeException {
     }
 
     /**
-     * Create a new exception.
+     * Creates a new exception.
      *
      * @param action  the invalid action, or {@code null} if not available
      * @param message detail message, or {@code null} if no detail is available
@@ -36,7 +36,7 @@ public class InvalidActionException extends RuntimeException {
     }
 
     /**
-     * Create a new exception.
+     * Creates a new exception.
      *
      * @param player  the player who submitted the invalid action, or {@code null} if unknown or not applicable
      * @param message detail message, or {@code null} if no detail is available
@@ -46,7 +46,7 @@ public class InvalidActionException extends RuntimeException {
     }
 
     /**
-     * Create a new exception.
+     * Creates a new exception.
      *
      * @param message detail message, or {@code null} if no detail is available
      */
@@ -57,7 +57,7 @@ public class InvalidActionException extends RuntimeException {
     /**
      * Returns the player who submitted the invalid action.
      *
-     * @return the player who submitted the invalid action, or null if not applicable
+     * @return the player who submitted the invalid action, or {@code null} if not applicable
      */
     public Player getPlayer() {
         return player;
@@ -66,7 +66,7 @@ public class InvalidActionException extends RuntimeException {
     /**
      * Returns the action that caused the exception.
      *
-     * @return the invalid action, or null if not applicable
+     * @return the invalid action, or {@code null} if not applicable
      */
     public Action getAction() {
         return action;
