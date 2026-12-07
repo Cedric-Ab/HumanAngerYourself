@@ -42,7 +42,8 @@ public sealed interface PrimaryActionResult {
                 throw new IllegalArgumentException("Die roll must be greater than 0, but was " + dieRoll);
             }
             if (effectiveRoll < 0) {
-                throw new IllegalArgumentException("Effective roll must be greater or equal than 0, but was " + effectiveRoll);
+                throw new IllegalArgumentException(
+                        "Effective roll must be greater or equal than 0, but was " + effectiveRoll);
             }
             if (dieRoll > 6) {
                 System.err.println("Warning: Die roll is greater than 6, which is unusual. Die roll: " + dieRoll);
@@ -61,11 +62,11 @@ public sealed interface PrimaryActionResult {
         /**
          * Creates a new RollResult with the given die roll and effective roll.
          *
-         * @param effectiveRoll the effective roll, must be greater than 0
+         * @param newEffectiveRoll the effective roll, must be greater than 0
          * @return a new RollResult with the same die roll and the given effective roll
          */
-        public RollResult withEffectiveRoll(int effectiveRoll) {
-            return new RollResult(dieRoll, effectiveRoll);
+        public RollResult withEffectiveRoll(int newEffectiveRoll) {
+            return new RollResult(dieRoll, newEffectiveRoll);
         }
 
         /**

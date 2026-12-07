@@ -98,7 +98,7 @@ public final class SnapshotFactory {
     }
 
     private static List<CardType> getViewerCards(Game game, PlayerColor viewer) {
-        if (viewer == null) { return List.of(); }
+        if (viewer == null) return List.of();
 
         return game.getPlayer(viewer).getCards().stream()
                 .map(Card::type)
