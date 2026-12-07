@@ -38,11 +38,9 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
- * Controls the player area.
+ * Displays player status and available actions, and routes selections through the game view model.
  * <p>
- * Shows whose turn it is, the deciding player's money and cards, the last roll or gamble result, and available actions.
- * <p>
- * Every button submits an action from the snapshot's available actions; buttons without a matching action are disabled.
+ * Shows turn information, money, cards, and the latest roll or gamble result; actions are enabled only when available.
  * </p>
  */
 public class PlayerViewController {

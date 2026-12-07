@@ -13,10 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Game phase at the end of a turn.
- * <p>
- * The current player can buy cards and properties
- * and then end the turn, which starts the {@link StartOfTurnPhase} of the next player.
+ * Offers the current player available card and property purchases, or the option to end their turn.
  */
 public class EndOfTurnPhase extends GamePhaseBase {
     /**
@@ -58,7 +55,7 @@ public class EndOfTurnPhase extends GamePhaseBase {
      *               {@link BuyProperty}
      * @return the outcome of ending the turn or buying a card or property
      * @throws InvalidActionException if the player or action is not allowed in this phase
-     * @throws IllegalStateException if the available action list contains an unsupported action
+     * @throws IllegalStateException  if the available action list contains an unsupported action
      */
     @Override
     public PhaseOutcome handle(Player player, Action action) {
@@ -69,7 +66,8 @@ public class EndOfTurnPhase extends GamePhaseBase {
             case EndTurn ignored -> endTurn();
             case BuyCard buyCard -> buyCard(player, buyCard);
             case BuyProperty buyProperty -> buyProperty(player, buyProperty);
-            default -> throw new IllegalStateException("Unexpected available action type: " + action.getClass().getName());
+            default ->
+                    throw new IllegalStateException("Unexpected available action type: " + action.getClass().getName());
         };
     }
 

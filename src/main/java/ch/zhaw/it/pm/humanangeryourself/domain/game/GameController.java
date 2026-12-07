@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * The game controller is responsible for controlling the game flow and managing the game state.
+ * Coordinates game phases, submits player actions to the active phase, and notifies observers after state changes.
  * <p>
  * It provides methods for submitting actions, retrieving decisions, and accessing the game instance.
  */

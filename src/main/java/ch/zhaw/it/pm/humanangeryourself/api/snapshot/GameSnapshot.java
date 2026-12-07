@@ -8,7 +8,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Contains all relevant game information for the UI.
+ * Provides the UI with a viewer-specific snapshot of the current game state.
  *
  * @param viewer              player who should see the screen now and take an action; may be {@code null} if nobody
  *                            has to decide

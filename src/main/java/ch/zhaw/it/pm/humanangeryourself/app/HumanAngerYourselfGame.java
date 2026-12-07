@@ -18,8 +18,9 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * JavaFX application for "Human Anger Yourself".
- * It opens the start screen and wires up the game components when a game is started.
+ * Starts the JavaFX game UI and connects player setup, game creation, and game views.
+ * <p>
+ * Shows the start screen and opens a game view for the selected players.
  */
 public class HumanAngerYourselfGame extends Application {
     /**

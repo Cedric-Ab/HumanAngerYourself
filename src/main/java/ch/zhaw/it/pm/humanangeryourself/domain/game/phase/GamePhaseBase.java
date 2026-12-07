@@ -16,10 +16,7 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * An abstract base class for game phases, providing common functionality for processing phases.
- * <p>
- * Common functionality includes managing the game instance,
- * handling decision information, and validating player actions.
+ * Provides shared game access, decision information, and player/action validation for concrete game phases.
  */
 public abstract class GamePhaseBase implements GamePhase {
 
@@ -170,7 +167,7 @@ public abstract class GamePhaseBase implements GamePhase {
      *
      * @param action the action to be validated; must not be {@code null}
      * @throws InvalidActionException if the provided action is illegal in this game phase
-     * @throws IllegalStateException if decision information has not been set for this phase
+     * @throws IllegalStateException  if decision information has not been set for this phase
      */
     protected void validateAction(Action action) {
         if (isIllegalAction(action)) {
@@ -183,7 +180,7 @@ public abstract class GamePhaseBase implements GamePhase {
      *
      * @param player the player to be validated; must not be {@code null}
      * @throws InvalidActionException if the provided player is not the one associated with the current decision
-     * @throws IllegalStateException if decision information has not been set for this phase
+     * @throws IllegalStateException  if decision information has not been set for this phase
      */
     protected void validatePlayer(Player player) {
         Objects.requireNonNull(player, "player must not be null");

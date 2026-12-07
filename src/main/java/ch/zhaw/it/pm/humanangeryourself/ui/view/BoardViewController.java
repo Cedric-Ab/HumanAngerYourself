@@ -40,13 +40,9 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * Controls the game board.
+ * Renders board state from game snapshots and translates board clicks into available game actions.
  * <p>
- * Draws snapshot pieces and lets the deciding player choose available {@link MovePiece} or
- * {@link TargetPiece} actions by clicking on the board.
- * <p>
- * Every board location has the fx:id {@code "tile" + tile id}, so snapshot tile IDs map directly to shapes without
- * needing to know how the board is numbered.
+ * Highlights movable or targetable pieces and destinations so the deciding player can select them.
  * </p>
  */
 public class BoardViewController {
@@ -97,15 +93,13 @@ public class BoardViewController {
     private static final String SELECTED_TARGET_STYLE = "selected-target";
 
     private final Map<Integer, Shape> tiles = new HashMap<>();
-
+    private final Map<PlayerColor, Shape> homes = new EnumMap<>(PlayerColor.class);
     /**
      * Piece the player targeted last while more targets are still needed (e.g. the
      * own piece
      * chosen for a switch card), null if no target selection is in progress.
      */
     private TargetPiece selectedTarget;
-    private final Map<PlayerColor, Shape> homes = new EnumMap<>(PlayerColor.class);
-
     @FXML
     private StackPane boardRoot;
     @FXML
@@ -260,7 +254,7 @@ public class BoardViewController {
     }
 
     private void drawPieces(List<PieceInfo> pieces, Set<Integer> movableTiles, PlayerColor decider,
-            Set<TargetPiece> targets) {
+                            Set<TargetPiece> targets) {
         piecePane.getChildren().clear();
         Map<Integer, List<PieceInfo>> piecesByTile = pieces.stream()
                 .collect(Collectors.groupingBy(PieceInfo::tile, LinkedHashMap::new, Collectors.toList()));
@@ -285,7 +279,7 @@ public class BoardViewController {
      * </p>
      */
     private void drawPiecesOnTile(Shape tile, List<PieceInfo> piecesOnTile,
-            BiConsumer<PieceInfo, Circle> highlight) {
+                                  BiConsumer<PieceInfo, Circle> highlight) {
         Bounds bounds = tile.getBoundsInLocal();
         int gridSize = (int) Math.ceil(Math.sqrt(piecesOnTile.size()));
         double spacing = Math.min(MAX_PIECE_SPACING,
