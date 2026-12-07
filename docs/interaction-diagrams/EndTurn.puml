@@ -1,65 +1,71 @@
 @startuml
 
-participant GameService
 participant GameController
 participant EndOfTurnPhase
 participant Game
 participant Economy
-participant AuctionPhase
 participant Turn
+participant Board
+participant "currentPlayer : Player" as Player
+participant "owner : Player" as Owner
+participant "piece : Piece" as Piece
+participant "tile : Tile" as Tile
+participant "property : Property" as Property
 participant StartOfTurnPhase
-participant DecisionInfo
-
-GameService -> GameController : submit(player, EndTurn)
+participant "PhaseOutcome.Transition" as Transition
 
 GameController -> EndOfTurnPhase : handle(player, EndTurn)
 
 EndOfTurnPhase -> Game : economy = getEconomy()
+EndOfTurnPhase -> Turn : currentPlayer = getPlayer()
+EndOfTurnPhase -> Economy : payAllRent(currentPlayer)
+Economy -> Player : pieces = getPieces()
+loop for each piece
+    Economy -> Piece : tile = getCurrentTile()
+    Economy -> Tile : property = getProperty()
+    alt property is present
+        Economy -> Property : rent = getRent(...)
+        Economy -> Property : owner = getOwner()
+        alt owner is not currentPlayer
+            Economy -> Player : changeBalanceBy(-rent)
+            Economy -> Owner : changeBalanceBy(rent)
+        end
+    end
+end
+Economy --> EndOfTurnPhase
 
-EndOfTurnPhase -> Economy : isOverDebtLimit(player)
+EndOfTurnPhase -> Economy : overDebtLimit = isOverDebtLimit(currentPlayer)
+Economy -> Player : money = getMoney()
+Economy --> EndOfTurnPhase : money < -debtLimit
 
-alt Player exceeds debt limit
-
-    create AuctionPhase
-    EndOfTurnPhase -> AuctionPhase : nextPhase = new(...)
-
-    EndOfTurnPhase --> GameController : nextPhase
-
-    GameController -> AuctionPhase : process()
-
-    note right of AuctionPhase
-        The internal behavior of AuctionPhase.process()
-        is intentionally omitted because it is not
-        relevant to this interaction diagram.
-    end note
-
-    AuctionPhase --> GameController : this
-
-else Player within debt limit
-
-    EndOfTurnPhase -> Game : nextTurn()
-
-    create Turn
-    Game -> Turn : new(nextPlayer)
-
-    create StartOfTurnPhase
-    EndOfTurnPhase -> StartOfTurnPhase : nextPhase = new(game)
-
-    EndOfTurnPhase --> GameController : nextPhase
-
-    GameController -> StartOfTurnPhase : process()
-
-    StartOfTurnPhase -> Game : turn = getTurn()
-
-    StartOfTurnPhase -> Turn : currentPlayer = getPlayer()
-
-    create DecisionInfo
-    StartOfTurnPhase -> DecisionInfo : new(currentPlayer, possibleActions)
-
-    StartOfTurnPhase --> GameController : this
-
+alt overDebtLimit
+    EndOfTurnPhase -> Game : board = getBoard()
+    EndOfTurnPhase -> Economy : bankrupt(board, currentPlayer)
+    Economy -> Player : pieces = getPieces()
+    loop for each piece
+        Economy -> Piece : sendHome()
+    end
+    Economy -> Player : resetBalanceToZero()
+    Economy -> Player : changeBalanceBy(startMoney)
+    Economy -> Player : clearCards()
+    Economy -> Board : tiles = getTiles()
+    loop for each tile
+        Economy -> Tile : property = getProperty()
+        alt property is present
+            Economy -> Property : owner = getOwner()
+            alt owner equals currentPlayer
+                Economy -> Tile : removeProperty()
+            end
+        end
+    end
+    Economy --> EndOfTurnPhase
 end
 
-GameController ->> GameService : onGameChanged()
+EndOfTurnPhase -> Game : nextTurn()
+create StartOfTurnPhase
+EndOfTurnPhase -> StartOfTurnPhase : nextPhase = new(game)
+create Transition
+EndOfTurnPhase -> Transition : transition = new(nextPhase)
+EndOfTurnPhase --> GameController : transition
 
 @enduml
