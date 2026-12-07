@@ -319,9 +319,9 @@ public class BoardViewController {
         for (int slot = 0; slot < piecesOnTile.size(); slot++) {
             Point2D center = tile.localToParent(
                     bounds.getCenterX() + (slot % gridSize - gridCenter) * spacing,
-                    bounds.getCenterY() + (slot / gridSize - gridCenter) * spacing);
+                    bounds.getCenterY() + ((double) slot / gridSize - gridCenter) * spacing);
             PieceInfo pieceInfo = piecesOnTile.get(slot);
-            Circle piece = new PieceCircle(pieceInfo, center.getX(), center.getY(), radius, isMovable.test(pieceInfo));
+            Circle piece = new PieceCircle(pieceInfo, center.getX(), center.getY(), radius);
             highlight.accept(pieceInfo, piece);
             piecePane.getChildren().add(piece);
         }
@@ -533,19 +533,9 @@ public class BoardViewController {
     }
 
     private static class PieceCircle extends Circle {
-        private final PieceInfo pieceInfo;
-
-        public PieceCircle(PieceInfo pieceInfo, double centerX, double centerY, double radius, boolean isMovable) {
+        public PieceCircle(PieceInfo pieceInfo, double centerX, double centerY, double radius) {
             super(centerX, centerY, radius);
-            this.pieceInfo = pieceInfo;
             getStyleClass().addAll(PIECE_STYLE, styleClassOf(pieceInfo.color()));
-            if (isMovable) {
-                initialize();
-            }
-        }
-
-        private void initialize() {
-            getStyleClass().addAll(MOVABLE_PIECE_STYLE, styleClassOf(pieceInfo.color()));
         }
     }
 }
