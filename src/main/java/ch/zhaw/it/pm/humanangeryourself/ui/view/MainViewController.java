@@ -10,9 +10,10 @@ import java.util.Arrays;
 import java.util.Locale;
 
 /**
- * Controller for the game screen which combines the board and player views.
- * If enabled in the {@link UiSettings}, it covers the game with a handover screen
- * in the color of the next player whenever the turn passes on.
+ * Combines the board and player views on the game screen.
+ * <p>
+ * If enabled in the {@link UiSettings}, a handover screen in the next player's color covers the game whenever the
+ * turn passes.
  */
 public class MainViewController {
     /** Controller of the included board view, injected by the FXML loader. */
@@ -28,7 +29,9 @@ public class MainViewController {
     private StackPane handoverScreen;
 
     /**
-     * Creates the controller. Called by the FXML loader.
+     * Creates the controller.
+     * <p>
+     * Called by the FXML loader.
      */
     public MainViewController() {
     }

@@ -28,6 +28,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+@SuppressWarnings({"SameParameterValue", "FieldCanBeLocal"})
 class SwitchCardTest {
 
     private static final int RED_TILE_ID = 5;

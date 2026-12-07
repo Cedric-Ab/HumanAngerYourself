@@ -9,30 +9,28 @@ import ch.zhaw.it.pm.humanangeryourself.domain.card.Card;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
 
-import org.jetbrains.annotations.NotNull;
-
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Represents a game phase where a player may be required to discard a card.
  * <p>
- * This phase is responsible for handling the discarding action of the specified player.
- * The phase can optionally restrict a certain card from being discarded.
+ * If the player's hand exceeds the configured limit, this phase offers each held card type for discard.
  */
 public class DiscardPhase extends NonFlowGamePhase {
 
-    private final @NotNull Player discardingPlayer;
+    private final Player discardingPlayer;
 
     /**
      * Creates a new instance of the discard phase associated with the specified game.
      *
-     * @param game      the game instance this phase belongs to
-     * @param nextPhase the next game phase to transition to after this phase is completed
-     * @param player    the  player who is currently discarding a card
+     * @param game      the game instance this phase belongs to; must not be {@code null}
+     * @param nextPhase the next game phase to transition to after this phase is completed; must not be {@code null}
+     * @param player    the player who is currently discarding a card; must not be {@code null}
      */
-    public DiscardPhase(@NotNull Game game, @NotNull GamePhase nextPhase, @NotNull Player player) {
+    public DiscardPhase(Game game, GamePhase nextPhase, Player player) {
         super(game, nextPhase);
-        this.discardingPlayer = player;
+        this.discardingPlayer = Objects.requireNonNull(player, "player must not be null");
     }
 
     /**
@@ -42,12 +40,12 @@ public class DiscardPhase extends NonFlowGamePhase {
      * @return a wait outcome if a card must be discarded, otherwise a transition to the next phase
      */
     @Override
-    public @NotNull PhaseOutcome process() {
+    public PhaseOutcome process() {
         GameConfig gameConfig = getGame().getConfig();
 
         List<Card> cards = discardingPlayer.getCards();
 
-        if (cards.size() <= gameConfig.maxHandSize()) {
+        if (cards.size() <= gameConfig.cards().maxHandSize()) {
             return new PhaseOutcome.Transition(getNextPhase());
         } else {
             List<DiscardCard> options = cards.stream()
@@ -63,13 +61,13 @@ public class DiscardPhase extends NonFlowGamePhase {
     /**
      * Removes the chosen card from the player's hand.
      *
-     * @param player the player who made the decision
-     * @param action the chosen action, must be a {@link DiscardCard}
+     * @param player the player who made the decision; must not be {@code null}; must be the decision maker
+     * @param action the chosen action; must not be {@code null}; must be a {@link DiscardCard}
      * @return the outcome after checking the hand limit again
      * @throws InvalidActionException if the player or the action is not allowed in this phase
      */
     @Override
-    public @NotNull PhaseOutcome handle(Player player, Action action) {
+    public PhaseOutcome handle(Player player, Action action) {
         validatePlayer(player);
         validateAction(action);
 
