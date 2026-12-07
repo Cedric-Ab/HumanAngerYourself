@@ -62,7 +62,7 @@ public sealed interface PrimaryActionResult {
         /**
          * Creates a new RollResult with the given die roll and effective roll.
          *
-         * @param newEffectiveRoll the effective roll, must be greater than 0
+         * @param newEffectiveRoll the effective roll, must be greater or equal to 0
          * @return a new RollResult with the same die roll and the given effective roll
          */
         public RollResult withEffectiveRoll(int newEffectiveRoll) {
@@ -73,10 +73,13 @@ public sealed interface PrimaryActionResult {
          * Applies a factor to the effective roll
          * and returns a new RollResult with the same die roll and the modified effective roll.
          *
-         * @param factor the factor to apply to the effective roll, must be greater than 0
+         * @param factor the factor to apply to the effective roll
          * @return a new RollResult with the same die roll and the modified effective roll
+         * @throws IllegalArgumentException if the factor is less than or equal to 0
+         * @see #withEffectiveRoll(int)
          */
         public RollResult applyFactor(int factor) {
+            if (factor <= 0) throw new IllegalArgumentException("Factor must be greater than 0, but was " + factor);
             return this.withEffectiveRoll(this.effectiveRoll * factor);
         }
     }

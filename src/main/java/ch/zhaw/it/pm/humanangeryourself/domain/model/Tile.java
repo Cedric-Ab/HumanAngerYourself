@@ -95,18 +95,14 @@ public class Tile {
     /**
      * Sets the property on this tile.
      *
-     * @param property the new property
+     * @param property the new property, must not be {@code null}
      * @throws IllegalStateException if the tile already has a property
-     * @throws NullPointerException  if the given property is null
      */
     public void setProperty(Property property) {
         if (this.property != null) {
             throw new IllegalStateException("Tile already has a property");
         }
-        if (property == null) {
-            throw new NullPointerException("Property must not be null");
-        }
-        this.property = property;
+        this.property = Objects.requireNonNull(property);
     }
 
     /**

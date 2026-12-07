@@ -50,11 +50,11 @@ public class DoubleItCard implements ApplicableCard, HasPreconditions {
      *
      * @param game   the game in which the card is played
      * @param player the player who plays the card; must be in debt
-     * @throws InvalidActionException if the player's balance is positive, i.e. the
-     *                                player is not in debt
+     * @throws InvalidActionException if the player is not in debt
      */
     @Override
     public void apply(Game game, Player player) {
+        assertApplicable(game, player);
         long debtDoubled = Math.multiplyExact(player.getMoney(), 2);
         nextPlayer(game, player).changeBalanceBy(debtDoubled);
         player.resetBalanceToZero();

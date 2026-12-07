@@ -3,7 +3,7 @@ package ch.zhaw.it.pm.humanangeryourself.api.action;
 import ch.zhaw.it.pm.humanangeryourself.api.CardType;
 
 /**
- * Represent the action where a player buys a card from an NPC.
+ * Represents the action where a player buys a card from an NPC.
  * <p>
  * The price is not part of the action, it depends on the NPC. The UI finds it with
  * {@code snapshot.npcAt(tile).flatMap(npc -> npc.offerFor(card))}.

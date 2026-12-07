@@ -66,12 +66,13 @@ public class ActionCardPhase extends NonFlowGamePhase {
 
     /**
      * Processes the phase up to the point where a decision of the player is required.
-     *
-     * <p>If the card still needs a target, the possible targets are offered to the player and this
+     * <p>
+     * If the card still needs a target, the possible targets are offered to the player and this
      * phase is returned. Otherwise, the defender gets the chance to block and, unless the card was
-     * blocked, the card is applied.</p>
+     * blocked, the card is applied.
      *
-     * @return this phase if the player still has to select a target, otherwise the next phase
+     * @return {@link PhaseOutcome.Wait} if the player needs to select a target,
+     *         otherwise {@link PhaseOutcome.Transition}
      */
     @Override
     public @NotNull PhaseOutcome process() {
@@ -89,7 +90,8 @@ public class ActionCardPhase extends NonFlowGamePhase {
      *
      * @param player the player making the action, must be the player who has to decide
      * @param action the selected target
-     * @return this phase if another target is required, otherwise the next phase
+     * @return {@link PhaseOutcome.Wait} if the player needs to select another target,
+     *         otherwise {@link PhaseOutcome.Transition}
      * @throws IllegalStateException if the played card does not take any targets
      */
     @Override

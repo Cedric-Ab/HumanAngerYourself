@@ -1,6 +1,7 @@
 package ch.zhaw.it.pm.humanangeryourself.domain.game.phase;
 
 import ch.zhaw.it.pm.humanangeryourself.api.action.Action;
+import ch.zhaw.it.pm.humanangeryourself.api.action.InvalidActionException;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.DecisionInfo;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
 
@@ -29,12 +30,13 @@ public interface GamePhase {
     @NotNull DecisionInfo getDecision();
 
     /**
-     * Handles the player's action and returns the next game phase.
+     * Handles the player's action.
      *
      * @param player the player making the action
      * @param action the action taken by the player
      * @return the outcome of handling the player's action,
      *         which may indicate the next game phase or any other relevant information
+     * @throws InvalidActionException if the action is invalid for the current game phase
      */
     @NotNull PhaseOutcome handle(Player player, Action action);
 }

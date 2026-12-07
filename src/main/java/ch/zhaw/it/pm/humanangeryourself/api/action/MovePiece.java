@@ -1,7 +1,7 @@
 package ch.zhaw.it.pm.humanangeryourself.api.action;
 
 /**
- * Represent the action where a player moves one of their pieces after throwing the die.
+ * Represents the action where a player moves one of their pieces after throwing the die.
  *
  * @param startTile  where the piece is standing now. This does not uniquely identify
  *                   the piece, but since pieces with the same color and position are

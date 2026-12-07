@@ -4,13 +4,10 @@ import java.util.List;
 
 /**
  * Types of action cards.
- * <p>
- * Each type has three properties: whether it is played instantly when drawn, whether it needs a
- * target player, and whether other players can block it.
  */
 public enum CardType {
     /**
-     * The player’s debt is doubled and passed to the next player in clockwise order.
+     * The player’s debt is doubled and passed to the next player.
      */
     DOUBLE_IT(false, false, true),
     /**
@@ -51,7 +48,7 @@ public enum CardType {
      * Creates a card type with the given properties.
      *
      * @param isInstant   whether the card takes effect immediately when it is drawn
-     * @param needsTarget whether the player has to choose a target when playing the card
+     * @param needsTarget whether the player has to choose one or multiple target players when playing the card
      * @param isBlockable whether other players can block the card
      */
     CardType(boolean isInstant, boolean needsTarget, boolean isBlockable) {
@@ -79,9 +76,9 @@ public enum CardType {
     }
 
     /**
-     * Returns whether the player has to choose a target when playing the card.
+     * Returns whether the player has to choose one or multiple target players when playing the card.
      *
-     * @return {@code true} if the card needs a target
+     * @return {@code true} if the card requires a target
      */
     public boolean needsTarget() {
         return targeting;

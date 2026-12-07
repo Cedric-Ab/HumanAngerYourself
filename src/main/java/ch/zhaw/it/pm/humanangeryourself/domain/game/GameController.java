@@ -14,9 +14,8 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * The public interface of the game controller.
- * <p>
  * The game controller is responsible for controlling the game flow and managing the game state.
+ * <p>
  * It provides methods for submitting actions, retrieving decisions, and accessing the game instance.
  */
 public class GameController {

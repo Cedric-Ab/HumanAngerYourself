@@ -42,7 +42,6 @@ public class PrimaryActionChoicePhase extends GamePhaseBase {
      * @param player the player who made the decision
      * @param action the chosen action, either {@link Roll} or {@link Gamble}
      * @return a transition to {@link ChooseMovePhase} after a roll, or {@link GamblingPhase} after a gamble
-     * @throws RuntimeException if the action is neither {@link Roll} nor {@link Gamble}
      */
     @Override
     public @NotNull PhaseOutcome handle(Player player, Action action) {

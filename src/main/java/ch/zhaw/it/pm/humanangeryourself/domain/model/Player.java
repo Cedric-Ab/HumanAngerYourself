@@ -96,10 +96,10 @@ public class Player {
 
     /**
      * Returns the card of the given type that the player holds.
-     * Throws an exception if the player does not hold such a card.
      *
      * @param cardType the type of card to look for
      * @return the card of the given type
+     * @throws IllegalStateException if the player does not hold a card of the given type
      */
     public Card getCard(CardType cardType) {
         return cards.stream()
@@ -150,6 +150,7 @@ public class Player {
      *
      * @param cardType the type of card to remove
      * @see #getCard(CardType)
+     * @see #removeCard(Card)
      */
     public void removeCard(CardType cardType) {
         Card card = getCard(cardType);

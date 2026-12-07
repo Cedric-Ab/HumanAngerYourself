@@ -23,9 +23,8 @@ public class Property {
     /**
      * Creates a new property.
      *
-     * @param owner color of the player that owns the property
-     * @param size  size of the property
-     * @throws NullPointerException if {@code size} is {@code null}
+     * @param owner owner of the property, must not be {@code null}
+     * @param size  size of the property, must not be {@code null}
      */
     public Property(Player owner, PropertySize size) {
         this.owner = Objects.requireNonNull(owner, "owner must not be null");
@@ -81,7 +80,7 @@ public class Property {
     /**
      * Returns the owner of this property.
      *
-     * @return the owner
+     * @return the owner, never {@code null}
      */
     public Player getOwner() {
         return owner;
@@ -90,9 +89,9 @@ public class Property {
     /**
      * Sets the owner of this property.
      *
-     * @param owner new owner
+     * @param owner new owner, must not be {@code null}
      */
     public void setOwner(Player owner) {
-        this.owner = owner;
+        this.owner = Objects.requireNonNull(owner, "owner must not be null");
     }
 }

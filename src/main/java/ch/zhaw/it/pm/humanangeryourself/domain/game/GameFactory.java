@@ -34,8 +34,6 @@ public final class GameFactory {
      * @param config       settings for start money, rules and limits
      * @param playerSetups name and color of every player, in any order
      * @return a new game, ready for the first turn
-     * @throws NullPointerException     if there are not 2 to 4 players or a color is used more than once
-     * @throws IllegalArgumentException if the players are not valid for a game
      * @see Game#Game(GameConfig, MovementRules, GamblingRules, Economy, Board, List)
      */
     public static Game create(GameConfig config, List<PlayerSetup> playerSetups) {
@@ -57,9 +55,6 @@ public final class GameFactory {
      * @param movementRules movement rules to use for the game
      * @param gamblingRules gambling rules to use for the game
      * @return a new game, ready for the first turn
-     * @throws NullPointerException     if there are not 2 to 4 players or
-     *                                  a color is used more than once or any argument is null
-     * @throws IllegalArgumentException if the players are not valid for a game
      * @see Game#Game(GameConfig, MovementRules, GamblingRules, Economy, Board, List)
      */
     public static Game create(GameConfig config, Board board, List<PlayerSetup> playerSetups,

@@ -68,7 +68,6 @@ public class StartOfTurnPhase extends GamePhaseBase {
      * @param player the player who made the decision
      * @param action the chosen action: {@link Roll}, {@link Gamble} or {@link PlayCard}
      * @return a transition to the phase matching the chosen action
-     * @throws RuntimeException if the action is of an unexpected type
      */
     @Override
     public @NotNull PhaseOutcome handle(Player player, Action action) {

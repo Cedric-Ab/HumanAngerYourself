@@ -4,6 +4,7 @@ import ch.zhaw.it.pm.humanangeryourself.api.action.Action;
 import ch.zhaw.it.pm.humanangeryourself.api.action.BuyCard;
 import ch.zhaw.it.pm.humanangeryourself.api.action.BuyProperty;
 import ch.zhaw.it.pm.humanangeryourself.api.action.EndTurn;
+import ch.zhaw.it.pm.humanangeryourself.api.action.InvalidActionException;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Tile;
@@ -55,7 +56,6 @@ public class EndOfTurnPhase extends GamePhaseBase {
      * @param player the player who made the decision
      * @param action the chosen action: {@link EndTurn}, {@link BuyCard} or {@link BuyProperty}
      * @return the outcome of ending the turn or buying a card or property
-     * @throws RuntimeException if the action is of an unexpected type
      */
     @Override
     public @NotNull PhaseOutcome handle(Player player, Action action) {
