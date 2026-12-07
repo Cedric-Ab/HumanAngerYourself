@@ -5,6 +5,7 @@ import ch.zhaw.it.pm.humanangeryourself.api.action.Action;
 import ch.zhaw.it.pm.humanangeryourself.api.action.InvalidActionException;
 import ch.zhaw.it.pm.humanangeryourself.api.action.TargetPiece;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.ApplicableCard;
+import ch.zhaw.it.pm.humanangeryourself.domain.card.Card;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.HasPreconditions;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.Targeted;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
@@ -14,6 +15,7 @@ import ch.zhaw.it.pm.humanangeryourself.domain.model.Tile;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -117,8 +119,8 @@ public class SwitchCard implements ApplicableCard, HasPreconditions, Targeted<Ta
      * stays unchanged if the action is invalid. The validation is repeated here because the
      * state of the game may have changed since the pieces were selected.</p>
      *
-     * @param game   the game in which the card is played
-     * @param player the player who plays the card
+     * @param game   the game in which the card is played; must not be {@code null}
+     * @param player the player who plays the card; must not be {@code null} and must be part of {@code game}
      * @throws InvalidActionException if fewer than two pieces were selected, the first piece does
      *                                not belong to the player, the second piece belongs to the
      *                                player, a selected piece does not exist or one of them
@@ -126,6 +128,7 @@ public class SwitchCard implements ApplicableCard, HasPreconditions, Targeted<Ta
      */
     @Override
     public void apply(Game game, Player player) {
+        Card.requirePlayerInGame(game, player);
         if (requiresFurtherTarget(game, player)) {
             throw new InvalidActionException("two pieces must be selected before the card can be applied");
         }
@@ -150,12 +153,14 @@ public class SwitchCard implements ApplicableCard, HasPreconditions, Targeted<Ta
      * Returns the player whose piece is switched away and who may therefore block the card:
      * the owner of the first selected piece that does not belong to the playing player.
      *
-     * @param game   the game in which the card is played
-     * @param player the player who plays the card
-     * @return the attacked player, or empty if both selected pieces belong to the playing player
+     * @param game   the game in which the card is played; must not be {@code null}
+     * @param player the player who plays the card; must not be {@code null} and must be part of {@code game}
+     * @return a non-null optional containing the attacked player, or empty if no selected piece belongs to another
+     *         player
      */
     @Override
     public Optional<Player> getDefender(Game game, Player player) {
+        Card.requirePlayerInGame(game, player);
         return selectedPieces.stream()
                 .map(TargetPiece::targetPlayer)
                 .filter(color -> color != player.getColor())
@@ -169,12 +174,13 @@ public class SwitchCard implements ApplicableCard, HasPreconditions, Targeted<Ta
      * <p>This is the case if the player has at least one piece on an unsafe tile and at least one
      * other player has one as well. Otherwise there would be nothing to switch.</p>
      *
-     * @param game   the game in which the card is played
-     * @param player the player who wants to play the card
+     * @param game   the game in which the card is played; must not be {@code null}
+     * @param player the player who wants to play the card; must not be {@code null} and must be part of {@code game}
      * @return {@code true} if the player and at least one opponent have a switchable piece
      */
     @Override
     public boolean isApplicable(Game game, Player player) {
+        Card.requirePlayerInGame(game, player);
         boolean hasOwnPiece = hasSwitchablePiece(player);
         boolean hasOpponentPiece = game.getPlayers().stream()
                 .filter(other -> other != player)
@@ -186,12 +192,13 @@ public class SwitchCard implements ApplicableCard, HasPreconditions, Targeted<Ta
     /**
      * Returns whether the player still has to select a piece before the card can be applied.
      *
-     * @param game   the game in which the card is played
-     * @param player the player who plays the card
+     * @param game   the game in which the card is played; must not be {@code null}
+     * @param player the player who plays the card; must not be {@code null} and must be part of {@code game}
      * @return {@code true} if fewer than two pieces have been selected so far
      */
     @Override
     public boolean requiresFurtherTarget(Game game, Player player) {
+        Card.requirePlayerInGame(game, player);
         return selectedPieces.size() < REQUIRED_TARGETS;
     }
 
@@ -201,12 +208,13 @@ public class SwitchCard implements ApplicableCard, HasPreconditions, Targeted<Ta
      * <p>As long as no piece has been selected, these are the player's own pieces on unsafe tiles.
      * After the first selection, these are the pieces of all other players on unsafe tiles.</p>
      *
-     * @param game   the game in which the card is played
-     * @param player the player who plays the card
+     * @param game   the game in which the card is played; must not be {@code null}
+     * @param player the player who plays the card; must not be {@code null} and must be part of {@code game}
      * @return an unmodifiable list of the selectable pieces, empty if there are none
      */
     @Override
     public List<TargetPiece> getPossibleTargets(Game game, Player player) {
+        Card.requirePlayerInGame(game, player);
         boolean selectingOwn = selectedPieces.isEmpty();
 
         return game.getPlayers().stream()
@@ -224,9 +232,10 @@ public class SwitchCard implements ApplicableCard, HasPreconditions, Targeted<Ta
      * player. Both must stand on an unsafe tile. In other words, the target has to be contained in
      * {@link #getPossibleTargets(Game, Player)}.</p>
      *
-     * @param game   the game in which the card is played
-     * @param player the player who plays the card
-     * @param target the piece to select, must be a {@link TargetPiece}
+     * @param game   the game in which the card is played; must not be {@code null}
+     * @param player the player who plays the card; must not be {@code null} and must be part of {@code game}
+     * @param target the piece to select; must not be {@code null} and must be a currently selectable
+     *               {@link TargetPiece}
      * @throws InvalidActionException if the target is not a {@link TargetPiece}, two pieces have
      *                                already been selected or the piece is not one of the currently
      *                                selectable pieces (wrong owner, safe tile, unknown piece or
@@ -234,6 +243,8 @@ public class SwitchCard implements ApplicableCard, HasPreconditions, Targeted<Ta
      */
     @Override
     public void setTarget(Game game, Player player, Action target) {
+        Card.requirePlayerInGame(game, player);
+        Objects.requireNonNull(target, "target must not be null");
         if (!(target instanceof TargetPiece targetPiece)) {
             throw new InvalidActionException("target must be a piece");
         }

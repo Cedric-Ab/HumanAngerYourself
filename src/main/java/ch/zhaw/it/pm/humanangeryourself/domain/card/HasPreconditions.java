@@ -10,8 +10,8 @@ public interface HasPreconditions {
     /**
      * Checks if the card can be applied in the current game state for the given player.
      *
-     * @param game   the game on which the card is being applied
-     * @param player the player attempting to apply the card
+     * @param game   the game on which the card is being applied; must not be {@code null}
+     * @param player the player attempting to apply the card; must not be {@code null} and must be part of {@code game}
      * @return true if the card can be applied, false otherwise
      */
     boolean isApplicable(Game game, Player player);
@@ -19,12 +19,13 @@ public interface HasPreconditions {
     /**
      * Asserts that the card can be applied in the current game state for the given player.
      *
-     * @param game   the game on which the card is being applied
-     * @param player the player attempting to apply the card
+     * @param game   the game on which the card is being applied; must not be {@code null}
+     * @param player the player attempting to apply the card; must not be {@code null} and must be part of {@code game}
      * @throws IllegalStateException if the card cannot be applied
      * @see #isApplicable(Game, Player)
      */
     default void assertApplicable(Game game, Player player) {
+        Card.requirePlayerInGame(game, player);
         if (!isApplicable(game, player)) {
             throw new IllegalStateException("Card cannot be applied because preconditions are not met.");
         }

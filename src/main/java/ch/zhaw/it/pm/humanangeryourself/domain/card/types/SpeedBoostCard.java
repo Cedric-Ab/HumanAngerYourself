@@ -4,7 +4,7 @@ import ch.zhaw.it.pm.humanangeryourself.api.CardType;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.ActionModifier;
 
 /**
- * Hand card that replaces the current die roll with a new roll that is doubled.
+ * Hand card that doubles the current die roll.
  */
 public class SpeedBoostCard implements ActionModifier.RollModifier {
     /**
@@ -22,6 +22,11 @@ public class SpeedBoostCard implements ActionModifier.RollModifier {
         return CardType.SPEED_BOOST;
     }
 
+    /**
+     * Returns the factor applied to the die roll.
+     *
+     * @return {@code 2}
+     */
     @Override
     public int factor() {
         return 2;
