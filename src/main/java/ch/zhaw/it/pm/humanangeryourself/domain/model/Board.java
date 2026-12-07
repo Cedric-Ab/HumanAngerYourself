@@ -25,7 +25,7 @@ import java.util.Set;
  * </p>
  * <ul>
  *     <li>{@code 1 - 60}: main track, counter-clockwise, every 5th tile is a safe space</li>
- *     <li>{@code 100}: shared finish in the centre</li>
+ *     <li>{@code 100}: shared finish in the center</li>
  *     <li>{@code X01 - X04}: home slots of color X</li>
  *     <li>{@code X05 - X14}: staircase of color X, X05 is next to the track, X14 next to the finish</li>
  * </ul>
@@ -34,10 +34,39 @@ import java.util.Set;
  * </p>
  */
 public class Board {
+    private static final Map<PlayerColor, Integer> START_TILE_IDS = Map.of(
+            PlayerColor.RED, 1,
+            PlayerColor.YELLOW, 16,
+            PlayerColor.BLUE, 31,
+            PlayerColor.GREEN, 46
+    );
+
+    private static final Map<PlayerColor, Integer> END_TILE_IDS = Map.of(
+            PlayerColor.RED, 60,
+            PlayerColor.YELLOW, 15,
+            PlayerColor.BLUE, 30,
+            PlayerColor.GREEN, 45
+    );
+
+    private static final Map<PlayerColor, Integer> STAIRCASE_START_TILE_IDS = Map.of(
+            PlayerColor.RED, 105,
+            PlayerColor.YELLOW, 205,
+            PlayerColor.BLUE, 305,
+            PlayerColor.GREEN, 405
+    );
+
+    private static final Map<PlayerColor, Integer> STAIRCASE_END_TILE_IDS = Map.of(
+            PlayerColor.RED, 114,
+            PlayerColor.YELLOW, 214,
+            PlayerColor.BLUE, 314,
+            PlayerColor.GREEN, 414
+    );
+
+    private static final int FINISH_TILE_ID = 100;
+
     private static final int QUARTER_COUNT = 4;
     private static final int TILES_PER_QUARTER = 15;
     private static final int SAFE_INTERVAL = 5;
-    private static final int FINISH_TILE_ID = 100;
     private static final int COLOR_ID_BLOCK = 100;
     private static final int HOME_SLOT_COUNT = 4;
     private static final int STAIRCASE_LENGTH = 10;
@@ -140,6 +169,65 @@ public class Board {
      */
     public List<Tile> getTiles() {
         return List.copyOf(tiles);
+    }
+
+    /**
+     * Returns the length of the main track,
+     * which is the number of tiles that a piece must move to complete a full round.
+     *
+     * @return the length of the main track
+     */
+    public int getTrackLength() {
+        return QUARTER_COUNT * TILES_PER_QUARTER;
+    }
+
+    /**
+     * Returns the starting tile of the main track for the given player's color.
+     *
+     * @param player the player whose starting tile is required
+     * @return the starting tile of the main track for the player's color
+     */
+    public Tile getStartTile(Player player) {
+        return getTileById(START_TILE_IDS.get(player.getColor()));
+    }
+
+    /**
+     * Returns the endpoint tile of the main track for the given player's color.
+     *
+     * @param player the player whose track endpoint is required
+     * @return the endpoint tile of the main track for the player's color
+     */
+    public Tile getEndTile(Player player) {
+        return getTileById(END_TILE_IDS.get(player.getColor()));
+    }
+
+    /**
+     * Returns the first tile of the staircase corresponding to the given player's color.
+     *
+     * @param player the player whose staircase is required
+     * @return the first tile of the staircase for the player's color
+     */
+    public Tile getFirstStaircaseTile(Player player) {
+        return getTileById(STAIRCASE_START_TILE_IDS.get(player.getColor()));
+    }
+
+    /**
+     * Returns the last tile of the staircase corresponding to the given player's color.
+     *
+     * @param player the player whose staircase is required
+     * @return the last tile of the staircase for the player's color
+     */
+    public Tile getLastStaircaseTile(Player player) {
+        return getTileById(STAIRCASE_END_TILE_IDS.get(player.getColor()));
+    }
+
+    /**
+     * Returns the finish tile in the center of the board.
+     *
+     * @return the finish tile
+     */
+    public Tile getFinishTile() {
+        return getTileById(FINISH_TILE_ID);
     }
 
     /**

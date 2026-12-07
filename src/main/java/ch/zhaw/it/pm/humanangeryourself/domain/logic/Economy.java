@@ -7,18 +7,21 @@ import ch.zhaw.it.pm.humanangeryourself.api.action.BuyProperty;
 import ch.zhaw.it.pm.humanangeryourself.api.action.InvalidActionException;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.CardOffer;
 import ch.zhaw.it.pm.humanangeryourself.config.GameConfig;
-import ch.zhaw.it.pm.humanangeryourself.config.PropertyPrice;
+import ch.zhaw.it.pm.humanangeryourself.config.PropertySizeConfiguration;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.Card;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Board;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Piece;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Property;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Tile;
+import ch.zhaw.it.pm.humanangeryourself.domain.model.TileType;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Random;
 import java.util.stream.Stream;
 
 /**
@@ -26,7 +29,6 @@ import java.util.stream.Stream;
  * collecting rent, checking debt limits and handling bankruptcy.
  */
 public class Economy {
-
     private final GameConfig config;
 
     /**
@@ -36,6 +38,119 @@ public class Economy {
      */
     public Economy(GameConfig config) {
         this.config = config;
+    }
+
+    // region Debt & Bankruptcy
+
+    /**
+     * Returns whether the player's debt exceeds the allowed limit.
+     *
+     * @param player the player to check
+     * @return {@code true} if the player is over the debt limit and has to go bankrupt
+     */
+    public boolean isOverDebtLimit(Player player) {
+        return player.getMoney() < -config.debtLimit();
+    }
+
+    /**
+     * Declares the given player bankrupt and updates the board accordingly.
+     * <p>
+     * This includes:
+     * <ul>
+     *     <li>sending all the player's pieces home</li>
+     *     <li>resetting the players balance to the starting balance</li>
+     *     <li>removing all the player's properties from the board</li>
+     *     <li>removing all the player's cards</li>
+     * </ul>
+     * </p>
+     *
+     * @param board  the board the player is playing on
+     * @param player the player who goes bankrupt
+     */
+    public void bankrupt(Board board, Player player) {
+        sendPlayersPiecesBackHome(player);
+        resetBalance(player);
+
+        if (config.bankruptcy().clearCards()) {
+            player.clearCards();
+        }
+        if (config.bankruptcy().clearProperties()) {
+            removePlayersProperties(player, board);
+        }
+    }
+
+    private void sendPlayersPiecesBackHome(Player player) {
+        List<Piece> piecesToSendBackHome = new ArrayList<>(
+                player.getPieces().stream()
+                        .filter(piece -> piece.getCurrentTile().getType() != TileType.HOME)
+                        .filter(piece -> config.bankruptcy().isTileTypeResettable(piece.getCurrentTile().getType()))
+                        .toList()
+        );
+        for (int i = 0; i < config.bankruptcy().numPiecesToSendBackHome() && !piecesToSendBackHome.isEmpty(); i++) {
+            int index = new Random().nextInt(piecesToSendBackHome.size());
+            piecesToSendBackHome.get(index).sendHome();
+            piecesToSendBackHome.remove(index);
+        }
+    }
+
+    private void resetBalance(Player player) {
+        player.resetBalanceToZero();
+        player.changeBalanceBy(config.bankruptcy().getResetMoneyToOrDefault(config.startMoney()));
+    }
+
+    private void removePlayersProperties(Player player, Board board) {
+        board.getTiles().stream()
+                .filter(tile -> tile.getProperty().isPresent())
+                .filter(tile -> tile.getProperty().get().getOwner().equals(player))
+                .forEach(Tile::removeProperty);
+    }
+
+    // endregion
+
+    // region Properties
+
+    /**
+     * Returns all property purchases the given player can currently make.
+     *
+     * @param player the player who wants to buy properties
+     * @param board  the board
+     * @return the possible {@link BuyProperty} actions, empty if none are available
+     */
+    public List<BuyProperty> getBuyableProperties(Player player, Board board) {
+        long budget = player.getMoney();
+        Map<PropertySize, PropertySizeConfiguration> propertyPrices = config.propertyPrices();
+
+        if (budget < propertyPrices.get(PropertySize.SMALL).price()) {
+            // the player can afford nothing
+            return List.of();
+        }
+
+        // tiles where the player can buy properties
+        // (cannot be a Stream, because it is consumed multiple times when creating the Cartesian product below)
+        List<Tile> availableTiles = findPlayersPositions(player)
+                .filter(tile -> isTileBuyable(tile, board))
+                .toList();
+
+        // property sizes the player can afford
+        Stream<PropertySize> availableSizes = propertyPrices.entrySet().stream()
+                .filter(entry -> entry.getValue().price() <= budget)
+                .map(Map.Entry::getKey);
+
+        // find the Cartesian product of available tiles and available sizes, then map to actions
+        return availableSizes.flatMap(entry -> availableTiles.stream()
+                        .map(tile -> new BuyProperty(tile.getId(), entry)))
+                .toList();
+    }
+
+    /**
+     * Checks whether a property could be placed on a given tile right now.
+     *
+     * @param tile  the tile to check for availability
+     * @param board the board
+     * @return true if the tile is buyable, false otherwise
+     */
+    private boolean isTileBuyable(Tile tile, Board board) {
+        return !tile.isSafe() && tile.getProperty().isEmpty() && !isQuarterFull(tile.getQuarter(), board);
     }
 
     /**
@@ -51,18 +166,34 @@ public class Economy {
     }
 
     /**
-     * Buys a card from the NPC on the given tile, deducting its price and adding it to the player's hand.
+     * Checks whether a given quarter already has the maximum number of properties.
      *
-     * @param player   the player who buys the card
-     * @param npcTile  the tile the selling NPC stands on
-     * @param cardType the type of card to buy
+     * @param quarter the quarter to check
+     * @param board   the board
+     * @return true if the quarter can have no more properties, false otherwise
      */
-    public void buyCard(Player player, Tile npcTile, CardType cardType) {
-        CardOffer offer = findBuyableOffer(player, npcTile, cardType)
-                .orElseThrow(() -> new InvalidActionException(player, new BuyCard(npcTile.getId(), cardType),
-                        player + " cannot buy " + cardType + " from the NPC on tile " + npcTile.getId()));
-        player.changeBalanceBy(-offer.price());
-        player.addCard(Card.fromType(cardType));
+    private boolean isQuarterFull(int quarter, Board board) {
+        if (quarter < 0 || quarter >= 4) {
+            throw new IllegalArgumentException("Invalid quarter: " + quarter);
+        }
+        Objects.requireNonNull(board);
+
+        return board.getTilesOfQuarter(quarter).stream()
+                .filter(t -> t.getProperty().isPresent())
+                .count() >= config.maxPropertiesPerQuarter();
+    }
+
+    /**
+     * Finds all tiles a given player's pieces are currently on.
+     *
+     * @param player the player
+     * @return a stream of tiles
+     */
+    private Stream<Tile> findPlayersPositions(Player player) {
+        return player.getPieces()
+                .stream()
+                .map(Piece::getCurrentTile)
+                .distinct();
     }
 
     /**
@@ -102,55 +233,9 @@ public class Economy {
         owner.changeBalanceBy(rent);
     }
 
-    /**
-     * Returns whether the player's debt exceeds the allowed limit.
-     *
-     * @param player the player to check
-     * @return {@code true} if the player is over the debt limit and has to go bankrupt
-     */
-    public boolean isOverDebtLimit(Player player) {
-        return player.getMoney() < -config.debtLimit();
-    }
+    // endregion
 
-    /**
-     * Declares the given player bankrupt and updates the board accordingly.
-     * <p>
-     * This includes:
-     * <ul>
-     *     <li>sending all the player's pieces home</li>
-     *     <li>resetting the players balance to the starting balance</li>
-     *     <li>removing all the player's properties from the board</li>
-     *     <li>removing all the player's cards</li>
-     * </ul>
-     * </p>
-     *
-     * @param board  the board the player is playing on
-     * @param player the player who goes bankrupt
-     */
-    public void bankrupt(Board board, Player player) {
-        player.getPieces().forEach(Piece::sendHome);
-
-        player.resetBalanceToZero();
-        player.changeBalanceBy(config.startMoney());
-
-        player.clearCards();
-
-        removePlayersProperties(player, board);
-    }
-
-    /**
-     * Removes all properties owned by the given player from the board.
-     *
-     * @param player the player whose properties should be removed
-     * @param board  the board the player is playing on
-     */
-    private void removePlayersProperties(Player player, Board board) {
-        board.getTiles().stream()
-                .filter(tile -> tile.getProperty().isPresent())
-                .filter(tile -> tile.getProperty().get().getOwner().equals(player))
-                .forEach(Tile::removeProperty);
-    }
-
+    // region NPCs
 
     /**
      * Returns all cards the given player can buy from NPCs right now.
@@ -173,40 +258,6 @@ public class Economy {
                         .map(offer -> new BuyCard(tile.getId(), offer.cardType())))
                 .toList();
     }
-
-    /**
-     * Returns all property purchases the given player can currently make.
-     *
-     * @param player the player who wants to buy properties
-     * @param board  the board
-     * @return the possible {@link BuyProperty} actions, empty if none are available
-     */
-    public List<BuyProperty> getBuyableProperties(Player player, Board board) {
-        long budget = player.getMoney();
-        Map<PropertySize, PropertyPrice> propertyPrices = config.propertyPrices();
-
-        if (budget < propertyPrices.get(PropertySize.SMALL).price()) {
-            // the player can afford nothing
-            return List.of();
-        }
-
-        // tiles where the player can buy properties
-        // (cannot be a Stream, because it is consumed multiple times when creating the Cartesian product below)
-        List<Tile> availableTiles = findPlayersPositions(player)
-                .filter(tile -> isTileBuyable(tile, board))
-                .toList();
-
-        // property sizes the player can afford
-        Stream<PropertySize> availableSizes = propertyPrices.entrySet().stream()
-                .filter(entry -> entry.getValue().price() <= budget)
-                .map(Map.Entry::getKey);
-
-        // find the Cartesian product of available tiles and available sizes, then map to actions
-        return availableSizes.flatMap(entry -> availableTiles.stream()
-                        .map(tile -> new BuyProperty(tile.getId(), entry)))
-                .toList();
-    }
-
 
     /**
      * Finds the offer for the given card at the NPC on the given tile if the player may buy it.
@@ -237,46 +288,20 @@ public class Economy {
         return !player.isInDebt() && player.getMoney() >= offer.price();
     }
 
-
     /**
-     * Checks whether a property could be placed on a given tile right now.
+     * Buys a card from the NPC on the given tile, deducting its price and adding it to the player's hand.
      *
-     * @param tile  the tile to check for availability
-     * @param board the board
-     * @return true if the tile is buyable, false otherwise
+     * @param player   the player who buys the card
+     * @param npcTile  the tile the selling NPC stands on
+     * @param cardType the type of card to buy
      */
-    private boolean isTileBuyable(Tile tile, Board board) {
-        return !tile.isSafe() && tile.getProperty().isEmpty() && !isQuarterFull(tile.getQuarter(), board);
+    public void buyCard(Player player, Tile npcTile, CardType cardType) {
+        CardOffer offer = findBuyableOffer(player, npcTile, cardType)
+                .orElseThrow(() -> new InvalidActionException(player, new BuyCard(npcTile.getId(), cardType),
+                        player + " cannot buy " + cardType + " from the NPC on tile " + npcTile.getId()));
+        player.changeBalanceBy(-offer.price());
+        player.addCard(Card.fromType(cardType));
     }
 
-    /**
-     * Checks whether a given quarter already has the maximum number of properties.
-     *
-     * @param quarter the quarter to check
-     * @param board   the board
-     * @return true if the quarter can have no more properties, false otherwise
-     */
-    private boolean isQuarterFull(int quarter, Board board) {
-        if (quarter < 0 || quarter >= 4) {
-            throw new IllegalArgumentException("Invalid quarter: " + quarter);
-        }
-        Objects.requireNonNull(board);
-
-        return board.getTilesOfQuarter(quarter).stream()
-                .filter(t -> t.getProperty().isPresent())
-                .count() >= config.maxPropertiesPerQuarter();
-    }
-
-    /**
-     * Finds all tiles a given player's pieces are currently on.
-     *
-     * @param player the player
-     * @return a stream of tiles
-     */
-    private Stream<Tile> findPlayersPositions(Player player) {
-        return player.getPieces()
-                .stream()
-                .map(Piece::getCurrentTile)
-                .distinct();
-    }
+    // endregion
 }
