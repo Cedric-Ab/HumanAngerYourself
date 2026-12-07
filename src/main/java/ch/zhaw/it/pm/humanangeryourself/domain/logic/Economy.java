@@ -30,16 +30,9 @@ public class Economy {
     private final GameConfig config;
 
     /**
-     * Creates a new economy logic instance with the default configuration.
-     */
-    public Economy() {
-        this(GameConfig.defaults());
-    }
-
-    /**
-     * Creates a new economy logic instance with a custom configuration.
+     * Creates a new economy logic instance with the given configuration.
      *
-     * @param config the custom configuration to use
+     * @param config the configuration to use
      */
     public Economy(GameConfig config) {
         this.config = config;
