@@ -40,8 +40,8 @@ public record BankruptcyConfig(
         if (numPiecesToSendBackHome < 0) {
             throw new IllegalArgumentException("numPiecesToSendBackHome must be non-negative");
         }
-        tilesToNotResetPiecesOn = Set.copyOf(Objects.requireNonNull(
-                tilesToNotResetPiecesOn, "tilesToNotResetPiecesOn must not be null"));
+        Objects.requireNonNull(tilesToNotResetPiecesOn, "tilesToNotResetPiecesOn must be present");
+        tilesToNotResetPiecesOn = Set.copyOf(tilesToNotResetPiecesOn);
     }
 
     /**

@@ -36,6 +36,7 @@ public class GamblingPhase extends GamePhaseBase {
     public PhaseOutcome process() {
         GamblingRules gamblingRules = getGamblingRules();
         Turn turn = getTurn();
+
         GambleResult result;
         if (turn.getActionModifier() instanceof GambleModifier modifier) {
             result = gamblingRules.spin(modifier);

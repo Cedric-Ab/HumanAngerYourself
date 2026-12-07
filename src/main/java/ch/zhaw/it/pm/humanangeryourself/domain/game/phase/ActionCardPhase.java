@@ -1,6 +1,7 @@
 package ch.zhaw.it.pm.humanangeryourself.domain.game.phase;
 
 import ch.zhaw.it.pm.humanangeryourself.api.action.Action;
+import ch.zhaw.it.pm.humanangeryourself.api.action.InvalidActionException;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.ActionModifier;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.ApplicableCard;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.Block;
@@ -8,7 +9,6 @@ import ch.zhaw.it.pm.humanangeryourself.domain.card.Card;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.Targeted;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.Objects;
 import java.util.Optional;
@@ -45,7 +45,6 @@ public class ActionCardPhase extends NonFlowGamePhase {
             throw new IllegalArgumentException(
                     "Action card must be either an ApplicableCard or an ActionModifier.");
         }
-
         this.actionCard = actionCard;
     }
 
@@ -86,6 +85,30 @@ public class ActionCardPhase extends NonFlowGamePhase {
     }
 
     /**
+     * Handles the selection of a target for the played card and continues processing.
+     *
+     * @param player the player making the action; must not be {@code null}; must be the player who has to decide
+     * @param action the selected target; must not be {@code null}
+     * @return {@link PhaseOutcome.Wait} if the player needs to select another target,
+     *         otherwise {@link PhaseOutcome.Transition}
+     * @throws InvalidActionException if the player or action is not allowed in this phase
+     * @throws IllegalStateException if decision information has not been set or the card does not accept target actions
+     */
+    @Override
+    public PhaseOutcome handle(Player player, Action action) {
+        validatePlayer(player);
+        validateAction(action);
+
+        if (!(actionCard instanceof Targeted<?> targeted)) {
+            throw new IllegalStateException("Action card does not require a target.");
+        }
+
+        targeted.setTarget(getGame(), player, action);
+
+        return process();
+    }
+
+    /**
      * Applies the card unless it was blocked.
      *
      * @return the next phase
@@ -100,7 +123,7 @@ public class ActionCardPhase extends NonFlowGamePhase {
         }
 
         if (actionCard instanceof ActionModifier modifier) {
-            getGame().getTurn().setActionModifier(modifier);
+            getTurn().setActionModifier(modifier);
             return new PhaseOutcome.Transition(getNextPhase(), executingPlayer, modifier.forcedAction());
         } else {
             return new PhaseOutcome.Transition(getNextPhase());
@@ -108,31 +131,9 @@ public class ActionCardPhase extends NonFlowGamePhase {
     }
 
     /**
-     * Handles the selection of a target for the played card and continues processing.
-     *
-     * @param player the player making the action, must be the player who has to decide
-     * @param action the selected target
-     * @return this phase if another target is required, otherwise the next phase
-     * @throws IllegalStateException if the played card does not take any targets
-     */
-    @Override
-    public @NotNull PhaseOutcome handle(Player player, Action action) {
-        validatePlayer(player);
-        validateAction(action);
-
-        if (!(actionCard instanceof Targeted<?> targeted)) {
-            throw new IllegalStateException("Action card does not require a target.");
-        }
-
-        targeted.setTarget(getGame(), player, action);
-
-        return process();
-    }
-
-    /**
-     * Lets the defender block the card once, if they hold a block card. The block card is
-     * removed from the defender's hand and the card is marked as blocked. Does nothing if the card
-     * cannot be blocked or has no defender. Runs only once per phase.
+     * Resolves any blocks for the action card if it is blockable and has a defender.
+     * <p>
+     * Only executed once per phase. If the card is blocked, the blocked flag is set to true.
      */
     private void resolveBlocks() {
         if (blocksResolved) {

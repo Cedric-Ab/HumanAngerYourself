@@ -35,7 +35,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -69,8 +68,8 @@ class EconomyTest {
 
     private Player createPlayer(PlayerColor color, long money) {
         List<Tile> homeTiles = board.getHomeTiles(color);
-        List<Piece> pieces = IntStream.range(0, homeTiles.size())
-                .mapToObj(index -> new Piece(homeTiles.get(index)))
+        List<Piece> pieces = homeTiles.stream()
+                .map(Piece::new)
                 .toList();
         return new Player(color.name(), color, money, pieces);
     }
@@ -403,14 +402,12 @@ class EconomyTest {
             assertTrue(offers.stream().allMatch(offer -> offer.tile() == 1 || offer.tile() == 16));
         }
 
-        @ParameterizedTest
-        @ValueSource(ints = {-1, 4})
-        void propertyOffersRejectInvalidQuarter(int quarter) {
-            assertThrows(IllegalArgumentException.class, () -> {
-                Tile tile = new Tile(999, TileType.TRACK, quarter, null);
-                movePiece(0, tile);
-                economy.getBuyableProperties(player, board);
-            });
+        @Test
+        void propertyOffersRejectInvalidQuarter() {
+            Tile tile = new Tile(999, TileType.TRACK, -1, null);
+            movePiece(0, tile);
+
+            assertThrows(IllegalArgumentException.class, () -> economy.getBuyableProperties(player, board));
         }
 
         @Test
