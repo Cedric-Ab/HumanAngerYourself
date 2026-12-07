@@ -4,6 +4,7 @@ import ch.zhaw.it.pm.humanangeryourself.api.PlayerColor;
 import ch.zhaw.it.pm.humanangeryourself.api.action.Action;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Information about which actions the decider can take.
@@ -14,4 +15,9 @@ import java.util.List;
 public record DecisionInfo(
         PlayerColor decider,
         List<? extends Action> availableActions
-) { }
+) {
+    public DecisionInfo {
+        Objects.requireNonNull(decider, "decider must not be null");
+        availableActions = List.copyOf(availableActions);
+    }
+}

@@ -40,6 +40,11 @@ public record GameConfig(
         if (startMoney < 0 || debtLimit < 0 || maxHandSize < 1 || maxPropertiesPerQuarter < 1) {
             throw new IllegalArgumentException("GameConfig invalid");
         }
+        for (PropertySize propertySize : PropertySize.values()) {
+            if (!propertyPrices.containsKey(propertySize)) {
+                throw new IllegalArgumentException("%s price not present".formatted(propertySize));
+            }
+        }
         if (npcs.stream().map(NpcConfig::tile).distinct().count() != npcs.size()) {
             throw new IllegalArgumentException("GameConfig invalid: two NPCs on the same tile");
         }
