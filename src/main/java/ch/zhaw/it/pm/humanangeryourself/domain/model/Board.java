@@ -193,40 +193,44 @@ public class Board {
     /**
      * Returns the starting tile of the main track for the given player's color.
      *
-     * @param player the player whose starting tile is required
+     * @param player the player whose starting tile is required; must not be {@code null}
      * @return the starting tile of the main track for the player's color
      */
     public Tile getStartTile(Player player) {
+        Objects.requireNonNull(player, "player must not be null");
         return getTileById(START_TILE_IDS.get(player.getColor()));
     }
 
     /**
      * Returns the endpoint tile of the main track for the given player's color.
      *
-     * @param player the player whose track endpoint is required
+     * @param player the player whose track endpoint is required; must not be {@code null}
      * @return the endpoint tile of the main track for the player's color
      */
     public Tile getEndTile(Player player) {
+        Objects.requireNonNull(player, "player must not be null");
         return getTileById(END_TILE_IDS.get(player.getColor()));
     }
 
     /**
      * Returns the first tile of the staircase corresponding to the given player's color.
      *
-     * @param player the player whose staircase is required
+     * @param player the player whose staircase is required; must not be {@code null}
      * @return the first tile of the staircase for the player's color
      */
     public Tile getFirstStaircaseTile(Player player) {
+        Objects.requireNonNull(player, "player must not be null");
         return getTileById(STAIRCASE_START_TILE_IDS.get(player.getColor()));
     }
 
     /**
      * Returns the last tile of the staircase corresponding to the given player's color.
      *
-     * @param player the player whose staircase is required
+     * @param player the player whose staircase is required; must not be {@code null}
      * @return the last tile of the staircase for the player's color
      */
     public Tile getLastStaircaseTile(Player player) {
+        Objects.requireNonNull(player, "player must not be null");
         return getTileById(STAIRCASE_END_TILE_IDS.get(player.getColor()));
     }
 

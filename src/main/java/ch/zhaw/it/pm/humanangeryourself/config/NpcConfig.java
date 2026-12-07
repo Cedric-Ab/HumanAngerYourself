@@ -7,13 +7,13 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Settings for one NPC shop, position, which cards it sells and at which price.
+ * Configures an NPC shop's name, board location, and card offers.
  *
  * @param name   name of the NPC; must not be {@code null}
  * @param tile   id of the safe tile the NPC stands on; it must identify a safe tile when the game board is created
  * @param offers cards the NPC sells with their prices; must not be {@code null}; must not contain {@code null}
- *               elements; must contain at least one offer with a non-negative price for a non-instant card type;
- *               card types must be unique
+ *               elements; must contain at least one offer; every offer must have a non-negative price and a
+ *               non-instant card type; card types must be unique
  */
 public record NpcConfig(String name, int tile, List<CardOffer> offers) {
 
@@ -25,8 +25,8 @@ public record NpcConfig(String name, int tile, List<CardOffer> offers) {
      * @param name   name of the NPC; must not be {@code null}
      * @param tile   id of the safe tile the NPC stands on; it must identify a safe tile when the game board is created
      * @param offers cards the NPC sells with their prices; must not be {@code null}; must not contain {@code null}
-     *               elements; must contain at least one offer with a non-negative price for a non-instant card type;
-     *               card types must be unique
+     *               elements; must contain at least one offer; every offer must have a non-negative price and a
+     *               non-instant card type; card types must be unique
      */
     public NpcConfig {
         Objects.requireNonNull(name, "name must not be null");

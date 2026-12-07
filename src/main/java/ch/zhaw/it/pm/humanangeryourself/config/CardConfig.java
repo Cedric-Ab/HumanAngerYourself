@@ -1,14 +1,13 @@
 package ch.zhaw.it.pm.humanangeryourself.config;
 
 /**
- * Holds the configurable values for the card mechanics of the game.
+ * Defines configurable values for the card mechanics.
  * <p>
- * This is an immutable configuration record. Use {@link #defaults()} to obtain
- * the standard game settings.
+ * Use {@link #defaults()} to obtain the standard game settings.
  *
- * @param maxHandSize maximum number of cards a player can hold; TODO
- * @param jackpot     the amount awarded when a jackpot card is drawn; TODO
- * @param charity     the amount deducted when a charity card is drawn; TODO
+ * @param maxHandSize maximum number of cards a player can hold; must be at least one
+ * @param jackpot     amount awarded when a jackpot card is drawn; must be non-negative
+ * @param charity     amount deducted when a charity card is drawn; must be non-negative
  */
 public record CardConfig(
         int maxHandSize,
@@ -16,9 +15,9 @@ public record CardConfig(
         int charity
 ) {
     /**
-     * Creates card settings.
-     * TODO
+     * Validates the card settings.
      *
+     * @param maxHandSize maximum number of cards a player can hold; must be at least one
      * @param jackpot the amount awarded when a jackpot card is drawn; must be non-negative
      * @param charity the amount deducted when a charity card is drawn; must be non-negative
      */

@@ -62,11 +62,11 @@ public sealed interface ActionModifier extends Card {
         }
 
         /**
-         * The factor by which the rolled value is multiplied.
+         * Returns the positive factor by which the rolled value is multiplied.
          * <p>
          * For example, a factor of 2 turns the possible rolls 1 to 6 into 2, 4, 6, 8, 10 and 12.</p>
          *
-         * @return the factor by which the rolled value is multiplied
+         * @return the factor by which the rolled value is multiplied; must be positive
          */
         int factor();
     }

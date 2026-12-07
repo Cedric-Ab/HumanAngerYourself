@@ -88,11 +88,12 @@ public sealed interface PrimaryActionResult {
          *
          * @param factor the factor to apply to the effective roll; must be positive
          * @return a new RollResult with the same die roll and the modified effective roll
+         * @throws ArithmeticException if the product exceeds the range of {@code int}
          * @see #withEffectiveRoll(int)
          */
         public RollResult applyFactor(int factor) {
             if (factor <= 0) throw new IllegalArgumentException("Factor must be greater than 0, but was " + factor);
-            return this.withEffectiveRoll(this.effectiveRoll * factor);
+            return this.withEffectiveRoll(Math.multiplyExact(this.effectiveRoll, factor));
         }
     }
 }

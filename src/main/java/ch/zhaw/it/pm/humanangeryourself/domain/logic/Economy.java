@@ -56,12 +56,12 @@ public class Economy {
     /**
      * Declares the given player bankrupt and updates the board accordingly.
      * <p>
-     * This includes:
+     * Applies the configured bankruptcy settings:
      * <ul>
-     *     <li>sending all the player's pieces home</li>
-     *     <li>resetting the players balance to the starting balance</li>
-     *     <li>removing all the player's properties from the board</li>
-     *     <li>removing all the player's cards</li>
+     *     <li>sends up to the configured number of eligible pieces home, excluding those on exempt tile types</li>
+     *     <li>resets the player's balance to the configured amount or the starting balance</li>
+     *     <li>removes the player's properties if property clearing is enabled</li>
+     *     <li>removes the player's cards if card clearing is enabled</li>
      * </ul>
      *
      * @param board  the board the player is playing on; must not be {@code null}
@@ -161,7 +161,8 @@ public class Economy {
     /**
      * Executes the purchase of a property.
      * <p>
-     * Assumes the player can do that (performs no checks).
+     * Does not check whether the player can afford the purchase or whether the tile meets purchase rules beyond
+     * rejecting an existing property.
      *
      * @param player the player who wants to buy; must not be {@code null}
      * @param tile   the tile the property is on; must not be {@code null}

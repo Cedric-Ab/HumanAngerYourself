@@ -50,7 +50,7 @@ public class MovementRules {
     /**
      * Simulates a die roll with the modifier's multiplier.
      *
-     * @param modifier the modifier applied to the roll; must not be {@code null}
+     * @param modifier the modifier applied to the roll; must not be {@code null}; its factor must be positive
      * @return a new RollResult with the die roll
      *         and effective roll equal to the die roll multiplied by the modifier's factor
      */
