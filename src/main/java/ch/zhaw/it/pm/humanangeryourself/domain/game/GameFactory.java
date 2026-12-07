@@ -44,7 +44,7 @@ public final class GameFactory {
                 .sorted(Comparator.comparingInt(setup -> board.getQuarterOf(setup.color())))
                 .map(setup -> createPlayer(setup, board, config.startMoney()))
                 .toList();
-        return new Game(config, new MovementRules(config, board), new GamblingRules(config.gambling()),
+        return new Game(config, new MovementRules(board), new GamblingRules(config.gambling()),
                 new Economy(config), board, players);
     }
 
@@ -95,7 +95,7 @@ public final class GameFactory {
      */
     private static Player createPlayer(PlayerSetup setup, Board board, long startMoney) {
         List<Piece> pieces = board.getHomeTiles(setup.color()).stream()
-                .map(homeTile -> new Piece(homeTile.getId(), homeTile))
+                .map(Piece::new)
                 .toList();
         return new Player(setup.name(), setup.color(), startMoney, pieces);
     }

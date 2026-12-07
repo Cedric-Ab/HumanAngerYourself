@@ -34,7 +34,7 @@ public class Economy {
     /**
      * Creates a new economy logic instance with the given configuration.
      *
-     * @param config the custom configuration to use
+     * @param config the configuration to use
      */
     public Economy(GameConfig config) {
         this.config = config;

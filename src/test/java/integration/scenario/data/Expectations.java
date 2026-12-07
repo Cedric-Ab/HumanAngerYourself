@@ -82,6 +82,7 @@ public record Expectations(
                                 actual.contains(forbidden),
                                 attributeName + " should not contain " + forbidden
                         ));
+                default -> throw new IllegalStateException("Unexpected value: " + mode);
             }
         }
 

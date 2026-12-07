@@ -7,10 +7,6 @@ import java.util.Objects;
  */
 public class Piece {
     /**
-     * The unique piece ID.
-     */
-    private final int id;
-    /**
      * Tile the piece starts on and returns to when it is sent home.
      */
     private final Tile homeTile;
@@ -25,19 +21,9 @@ public class Piece {
      * @param homeTile home tile of the piece
      * @throws NullPointerException if {@code homeTile} is {@code null}
      */
-    public Piece(int id, Tile homeTile) {
+    public Piece(Tile homeTile) {
         this.homeTile = Objects.requireNonNull(homeTile, "homeTile must not be null");
         this.currentTile = homeTile;
-        this.id = id;
-    }
-
-    /**
-     * Returns the ID of the piece.
-     *
-     * @return the ID
-     */
-    public int getId() {
-        return id;
     }
 
     /**

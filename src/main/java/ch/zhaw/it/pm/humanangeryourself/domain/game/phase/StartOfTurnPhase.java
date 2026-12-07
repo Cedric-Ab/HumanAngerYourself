@@ -86,7 +86,8 @@ public class StartOfTurnPhase extends GamePhaseBase {
     }
 
     private GamePhase playCard(Player player, Card card) {
-        ActionCardPhase cardPhase = new ActionCardPhase(getGame(), new PrimaryActionChoicePhase(getGame()), player, card);
+        ActionCardPhase cardPhase = new ActionCardPhase(getGame(), new PrimaryActionChoicePhase(getGame()),
+                player, card);
         player.removeCard(card);
         return cardPhase;
     }

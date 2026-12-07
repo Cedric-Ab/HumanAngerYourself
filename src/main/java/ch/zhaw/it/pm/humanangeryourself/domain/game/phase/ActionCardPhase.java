@@ -21,7 +21,7 @@ import java.util.Optional;
  * A block cannot be blocked again. A blocked card has no effect, otherwise it is applied.</p>
  */
 public class ActionCardPhase extends NonFlowGamePhase {
-    private final Player player;
+    private final Player executingPlayer;
     private final Card actionCard;
 
     private boolean blocksResolved = false;
@@ -40,10 +40,11 @@ public class ActionCardPhase extends NonFlowGamePhase {
         super(game, nextPhase);
 
         if (!(actionCard instanceof ApplicableCard || actionCard instanceof ActionModifier)) {
-            throw new IllegalArgumentException("Action card must be either an ApplicableCard or an ActionModifier.");
+            throw new IllegalArgumentException(
+                    "Action card must be either an ApplicableCard or an ActionModifier.");
         }
 
-        this.player = player;
+        this.executingPlayer = player;
         this.actionCard = actionCard;
     }
 
@@ -73,34 +74,12 @@ public class ActionCardPhase extends NonFlowGamePhase {
      */
     @Override
     public @NotNull PhaseOutcome process() {
-        if (actionCard instanceof Targeted<?> targeted && targeted.requiresFurtherTarget(getGame(), player)) {
-            setDecisionInfo(player, targeted.getPossibleTargets(getGame(), player));
+        if (actionCard instanceof Targeted<?> targeted && targeted.requiresFurtherTarget(getGame(), executingPlayer)) {
+            setDecisionInfo(executingPlayer, targeted.getPossibleTargets(getGame(), executingPlayer));
             return new PhaseOutcome.Wait();
         } else {
             resolveBlocks();
             return applyCard();
-        }
-    }
-
-    /**
-     * Applies the card unless it was blocked.
-     *
-     * @return the next phase
-     */
-    private PhaseOutcome applyCard() {
-        if (blocked) {
-            return new PhaseOutcome.Transition(getNextPhase());
-        }
-
-        if (actionCard instanceof ApplicableCard applicableCard) {
-            applicableCard.apply(getGame(), player);
-        }
-
-        if (actionCard instanceof ActionModifier modifier) {
-            getGame().getTurn().setActionModifier(modifier);
-            return new PhaseOutcome.Transition(getNextPhase(), player, modifier.forcedAction());
-        } else {
-            return new PhaseOutcome.Transition(getNextPhase());
         }
     }
 
@@ -127,9 +106,31 @@ public class ActionCardPhase extends NonFlowGamePhase {
     }
 
     /**
-     * Lets the defender block the card once, if they hold a block card. The block card is
-     * removed from the defender's hand and the card is marked as blocked. Does nothing if the card
-     * cannot be blocked or has no defender. Runs only once per phase.
+     * Applies the card unless it was blocked.
+     *
+     * @return the next phase
+     */
+    private PhaseOutcome applyCard() {
+        if (blocked) {
+            return new PhaseOutcome.Transition(getNextPhase());
+        }
+
+        if (actionCard instanceof ApplicableCard applicableCard) {
+            applicableCard.apply(getGame(), executingPlayer);
+        }
+
+        if (actionCard instanceof ActionModifier modifier) {
+            getTurn().setActionModifier(modifier);
+            return new PhaseOutcome.Transition(getNextPhase(), executingPlayer, modifier.forcedAction());
+        } else {
+            return new PhaseOutcome.Transition(getNextPhase());
+        }
+    }
+
+    /**
+     * Resolves any blocks for the action card if it is blockable and has a defender.
+     * <p>
+     * Only executed once per phase. If the card is blocked, the blocked flag is set to true.
      */
     private void resolveBlocks() {
         if (blocksResolved) {
@@ -137,17 +138,14 @@ public class ActionCardPhase extends NonFlowGamePhase {
         }
         blocksResolved = true;
 
-        if (!actionCard.type().isBlockable()) {
-            return;
-        }
-        if (!(actionCard instanceof ApplicableCard applicableCard)) {
-            return;
-        }
-        Optional<Player> defender = applicableCard.getDefender(getGame(), player);
-        if (defender.isEmpty()) {
+        if (!actionCard.type().isBlockable() || !(actionCard instanceof ApplicableCard applicableCard)) {
             return;
         }
 
+        Optional<Player> defender = applicableCard.getDefender(getGame(), executingPlayer);
+        if (defender.isEmpty()) {
+            return;
+        }
         blocked = takeBlock(defender.get()).isPresent();
     }
 }

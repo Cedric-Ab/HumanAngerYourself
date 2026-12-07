@@ -5,7 +5,6 @@ package ch.zhaw.it.pm.humanangeryourself.domain.game;
  */
 @FunctionalInterface
 public interface GameObserver {
-
     /**
      * Called once after every submitted action, when all phase transitions are done.
      */

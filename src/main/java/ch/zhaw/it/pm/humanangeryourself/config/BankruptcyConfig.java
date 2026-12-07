@@ -2,6 +2,7 @@ package ch.zhaw.it.pm.humanangeryourself.config;
 
 import ch.zhaw.it.pm.humanangeryourself.domain.model.TileType;
 
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
@@ -27,9 +28,12 @@ public record BankruptcyConfig(
      * @throws IllegalArgumentException if {@code numPiecesToSendBackHome} is negative
      */
     public BankruptcyConfig {
+        Objects.requireNonNull(resetMoneyTo, "resetMoneyTo must be present");
         if (numPiecesToSendBackHome < 0) {
             throw new IllegalArgumentException("numPiecesToSendBackHome must be non-negative");
         }
+        Objects.requireNonNull(tilesToNotResetPiecesOn, "tilesToNotResetPiecesOn must be present");
+        tilesToNotResetPiecesOn = Set.copyOf(tilesToNotResetPiecesOn);
     }
 
     /**
@@ -59,6 +63,7 @@ public record BankruptcyConfig(
      * @return true if the tile type requires resetting pieces, false otherwise
      */
     public boolean isTileTypeResettable(TileType tileType) {
+        Objects.requireNonNull(tileType, "tileType must be present");
         return !tilesToNotResetPiecesOn.contains(tileType);
     }
 }

@@ -52,17 +52,6 @@ class PropertyTest {
     }
 
     /**
-     * A size without a configured price fails instead of returning nonsense.
-     */
-    @Test
-    void missingPriceFails() {
-        GameConfig config = configWith(Map.of(PropertySize.SMALL, new PropertySizeConfiguration(1, 1)));
-        Property property = new Property(alice, PropertySize.LARGE);
-
-        assertThrows(IllegalStateException.class, () -> property.getPrice(config));
-    }
-
-    /**
      * A property can't exist without an owner.
      */
     @Test

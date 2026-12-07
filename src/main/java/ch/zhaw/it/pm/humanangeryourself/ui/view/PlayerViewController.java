@@ -1,5 +1,15 @@
 package ch.zhaw.it.pm.humanangeryourself.ui.view;
 
+import javafx.fxml.FXML;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ContentDisplay;
+import javafx.scene.control.Label;
+import javafx.scene.control.Tooltip;
+import javafx.scene.layout.StackPane;
+import javafx.scene.layout.TilePane;
+import javafx.scene.layout.VBox;
+
 import ch.zhaw.it.pm.humanangeryourself.api.CardType;
 import ch.zhaw.it.pm.humanangeryourself.api.PlayerColor;
 import ch.zhaw.it.pm.humanangeryourself.api.PropertySize;
@@ -20,16 +30,6 @@ import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.GambleR
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.GambleResult.MoneyResult;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.RollResult;
 import ch.zhaw.it.pm.humanangeryourself.ui.viewmodel.GameViewModel;
-
-import javafx.fxml.FXML;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
-import javafx.scene.control.ContentDisplay;
-import javafx.scene.control.Label;
-import javafx.scene.control.Tooltip;
-import javafx.scene.layout.StackPane;
-import javafx.scene.layout.TilePane;
-import javafx.scene.layout.VBox;
 
 import java.util.Arrays;
 import java.util.Comparator;
@@ -312,6 +312,7 @@ public class PlayerViewController {
         }
     }
 
+    @SuppressWarnings("OptionalUsedAsFieldOrParameterType")
     private void bindButton(Button button, Optional<? extends Action> action) {
         button.setDisable(action.isEmpty());
         button.setOnAction(event -> action.ifPresent(viewModel::submit));
@@ -319,8 +320,8 @@ public class PlayerViewController {
 
     private Optional<BuyProperty> findPropertyAction(GameSnapshot snapshot, PropertySize size) {
         return snapshot.decision().availableActions().stream()
-                .filter(action -> action instanceof BuyProperty buyProperty
-                        && buyProperty.size() == size && isSelected(buyProperty.tile()))
+                .filter(action -> action instanceof BuyProperty(int tile, PropertySize size1)
+                        && size1 == size && isSelected(tile))
                 .map(BuyProperty.class::cast)
                 .findFirst();
     }

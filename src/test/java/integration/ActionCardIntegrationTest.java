@@ -13,7 +13,8 @@ import ch.zhaw.it.pm.humanangeryourself.api.action.Gamble;
 import ch.zhaw.it.pm.humanangeryourself.api.action.PlayCard;
 import ch.zhaw.it.pm.humanangeryourself.api.action.Roll;
 import ch.zhaw.it.pm.humanangeryourself.api.action.TargetPiece;
-import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult;
+import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.GambleResult.CardResult;
+import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.GambleResult.MoneyResult;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.RollResult;
 import ch.zhaw.it.pm.humanangeryourself.config.GameConfig;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.Card;
@@ -102,12 +103,13 @@ public class ActionCardIntegrationTest extends BaseIntegrationTest {
             setGambleResult(CardType.DOUBLE_IT, TryAgainCard.class);
             playCard(CardType.TRY_AGAIN);
 
-            assertInstanceOf(PrimaryActionResult.GambleResult.CardResult.class,
+            assertInstanceOf(CardResult.class,
                     getSnapshot().primaryActionResult(),
                     "Expected Try Again to guarantee a gambling card result");
             assertEquals(CardType.DOUBLE_IT,
-                    ((PrimaryActionResult.GambleResult.CardResult) getSnapshot().primaryActionResult()).cardType(),
-                    "Expected Try Again to guarantee a gambling card result of Double It (the value set by the test rig)");
+                    ((CardResult) getSnapshot().primaryActionResult()).cardType(),
+                    "Expected Try Again to guarantee a gambling card result of Double It " +
+                            "(the value set by the test rig)");
 
             assertFalse(getSnapshot().viewerCards().contains(CardType.TRY_AGAIN),
                     "Expected Try Again card to be consumed after use");
@@ -221,7 +223,7 @@ public class ActionCardIntegrationTest extends BaseIntegrationTest {
                 setGambleResult(1000, MoneyTigerCard.class);
                 playCard(CardType.MONEY_TIGER);
 
-                assertInstanceOf(PrimaryActionResult.GambleResult.MoneyResult.class,
+                assertInstanceOf(MoneyResult.class,
                         getSnapshot().primaryActionResult(),
                         "Expected Money Tiger to guarantee a gambling payout");
             }
@@ -234,7 +236,7 @@ public class ActionCardIntegrationTest extends BaseIntegrationTest {
                 setGambleResult(1000, MoneyTigerCard.class);
                 playCard(CardType.MONEY_TIGER);
 
-                long actualAmount = ((PrimaryActionResult.GambleResult.MoneyResult) getSnapshot().primaryActionResult()).amount();
+                long actualAmount = ((MoneyResult) getSnapshot().primaryActionResult()).amount();
                 assertEquals(1000, actualAmount,
                         "Expected Money Tiger to double the gambling payout to 1000 (the value set by the test rig)");
             }

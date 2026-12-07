@@ -36,13 +36,20 @@ public record GameConfig(
     public GameConfig {
         Objects.requireNonNull(gambling, "gambling must be present");
         Objects.requireNonNull(cards, "cards must be present");
-        propertyPrices = Map.copyOf(propertyPrices);
+        Objects.requireNonNull(bankruptcy, "bankruptcy must be present");
         if (startMoney < 0 || debtLimit < 0 || maxPropertiesPerQuarter < 1) {
             throw new IllegalArgumentException("GameConfig invalid");
         }
+        for (PropertySize propertySize : PropertySize.values()) {
+            if (!propertyPrices.containsKey(propertySize)) {
+                throw new IllegalArgumentException("%s price not present".formatted(propertySize));
+            }
+        }
+        propertyPrices = Map.copyOf(propertyPrices);
         if (npcs.stream().map(NpcConfig::tile).distinct().count() != npcs.size()) {
             throw new IllegalArgumentException("GameConfig invalid: two NPCs on the same tile");
         }
+        npcs = List.copyOf(npcs);
     }
 
     /**

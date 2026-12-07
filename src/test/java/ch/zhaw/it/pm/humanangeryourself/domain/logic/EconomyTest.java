@@ -70,7 +70,7 @@ class EconomyTest {
     private Player createPlayer(PlayerColor color, long money) {
         List<Tile> homeTiles = board.getHomeTiles(color);
         List<Piece> pieces = IntStream.range(0, homeTiles.size())
-                .mapToObj(index -> new Piece(index, homeTiles.get(index)))
+                .mapToObj(index -> new Piece(homeTiles.get(index)))
                 .toList();
         return new Player(color.name(), color, money, pieces);
     }

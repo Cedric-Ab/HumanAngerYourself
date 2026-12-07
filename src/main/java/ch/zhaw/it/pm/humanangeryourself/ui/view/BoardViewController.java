@@ -294,7 +294,7 @@ public class BoardViewController {
         for (int slot = 0; slot < piecesOnTile.size(); slot++) {
             Point2D center = tile.localToParent(
                     bounds.getCenterX() + (slot % gridSize - gridCenter) * spacing,
-                    bounds.getCenterY() + (slot / gridSize - gridCenter) * spacing);
+                    bounds.getCenterY() + ((double) slot / gridSize - gridCenter) * spacing);
             PieceInfo pieceInfo = piecesOnTile.get(slot);
             Circle piece = createPiece(pieceInfo.color(), center.getX(), center.getY(), radius);
             highlight.accept(pieceInfo, piece);

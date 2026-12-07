@@ -5,7 +5,6 @@ import ch.zhaw.it.pm.humanangeryourself.api.action.BuyCard;
 import ch.zhaw.it.pm.humanangeryourself.api.action.BuyProperty;
 import ch.zhaw.it.pm.humanangeryourself.api.action.EndTurn;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
-import ch.zhaw.it.pm.humanangeryourself.domain.logic.Economy;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Tile;
 
@@ -38,8 +37,8 @@ public class EndOfTurnPhase extends GamePhaseBase {
     public @NotNull PhaseOutcome process() {
         List<BuyCard> buyCardList = getBuyableNpcCards();
 
-        List<BuyProperty> buyPropertyList = getGame().getEconomy()
-                .getBuyableProperties(getCurrentPlayer(), getGame().getBoard());
+        List<BuyProperty> buyPropertyList = getEconomy()
+                .getBuyableProperties(getCurrentPlayer(), getBoard());
 
         List<Action> actions = new ArrayList<>();
         actions.add(new EndTurn());
@@ -77,12 +76,10 @@ public class EndOfTurnPhase extends GamePhaseBase {
      * @return the {@link StartOfTurnPhase} of the next player
      */
     private PhaseOutcome endTurn() {
-        Economy economy = getGame().getEconomy();
+        getEconomy().payAllRent(getCurrentPlayer());
 
-        economy.payAllRent(getCurrentPlayer());
-
-        if (economy.isOverDebtLimit(getCurrentPlayer())) {
-            economy.bankrupt(getGame().getBoard(), getCurrentPlayer());
+        if (getEconomy().isOverDebtLimit(getCurrentPlayer())) {
+            getEconomy().bankrupt(getBoard(), getCurrentPlayer());
         }
 
         getGame().nextTurn();
@@ -99,9 +96,9 @@ public class EndOfTurnPhase extends GamePhaseBase {
      * @return a {@link DiscardPhase} that leads back to this phase
      */
     private PhaseOutcome buyCard(Player player, BuyCard buyCard) {
-        Tile npcTile = getGame().getBoard().getTileById(buyCard.tile());
-        getGame().getEconomy().buyCard(player, npcTile, buyCard.card());
-        getGame().getTurn().markNpcCardBought();
+        Tile npcTile = getTileById(buyCard.tile());
+        getEconomy().buyCard(player, npcTile, buyCard.card());
+        getTurn().markNpcCardBought();
 
         return new PhaseOutcome.Transition(new DiscardPhase(getGame(), this, player));
     }
@@ -114,7 +111,8 @@ public class EndOfTurnPhase extends GamePhaseBase {
      * @return a wait outcome with an updated decision
      */
     private PhaseOutcome buyProperty(Player player, BuyProperty buyProperty) {
-        getGame().getEconomy().buyProperty(player, getGame().getBoard().getTileById(buyProperty.tile()), buyProperty.size());
+        Tile tile = getTileById(buyProperty.tile());
+        getEconomy().buyProperty(player, tile, buyProperty.size());
         return process();
     }
 
@@ -125,9 +123,9 @@ public class EndOfTurnPhase extends GamePhaseBase {
      * @return the possible {@link BuyCard} actions, empty if a card was already bought this turn
      */
     private List<BuyCard> getBuyableNpcCards() {
-        if (getGame().getTurn().hasBoughtNpcCard()) {
+        if (getTurn().hasBoughtNpcCard()) {
             return List.of();
         }
-        return getGame().getEconomy().getBuyableCards(getCurrentPlayer());
+        return getEconomy().getBuyableCards(getCurrentPlayer());
     }
 }

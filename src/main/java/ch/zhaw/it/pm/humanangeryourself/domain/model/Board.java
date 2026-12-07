@@ -253,7 +253,8 @@ public class Board {
     private void requireAllNpcsPlaced(Map<Integer, Npc> npcsByTileId) {
         for (int tileId : npcsByTileId.keySet()) {
             if (getTileById(tileId).getNpc().isEmpty()) {
-                throw new IllegalArgumentException("NPC on tile " + tileId + " could not be placed, tile is not on the track");
+                throw new IllegalArgumentException("NPC on tile %d could not be placed, tile is not on the track"
+                        .formatted(tileId));
             }
         }
     }
