@@ -68,7 +68,7 @@ public class GameViewModel implements GameListener {
         }
         bankruptPlayer.set(null);
         this.snapshot.set(newSnapshot);
-        bankruptPlayer.set(findBankruptPlayer(previous, snapshot));
+        bankruptPlayer.set(findBankruptPlayer(previous, newSnapshot));
     }
 
     /**
