@@ -36,6 +36,7 @@ public record GameConfig(
     public GameConfig {
         Objects.requireNonNull(gambling, "gambling must be present");
         Objects.requireNonNull(cards, "cards must be present");
+        Objects.requireNonNull(bankruptcy, "bankruptcy must be present");
         if (startMoney < 0 || debtLimit < 0 || maxPropertiesPerQuarter < 1) {
             throw new IllegalArgumentException("GameConfig invalid");
         }
