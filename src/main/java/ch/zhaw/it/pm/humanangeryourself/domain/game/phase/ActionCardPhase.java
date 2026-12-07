@@ -24,6 +24,7 @@ public class ActionCardPhase extends NonFlowGamePhase {
     private final Player executingPlayer;
     private final Card actionCard;
 
+    private boolean blocksResolved = false;
     private boolean blocked = false;
 
     /**
@@ -129,8 +130,15 @@ public class ActionCardPhase extends NonFlowGamePhase {
 
     /**
      * Resolves any blocks for the action card if it is blockable and has a defender.
+     * <p>
+     * Only executed once per phase. If the card is blocked, the blocked flag is set to true.
      */
     private void resolveBlocks() {
+        if (blocksResolved) {
+            return;
+        }
+        blocksResolved = true;
+
         if (!actionCard.type().isBlockable() || !(actionCard instanceof ApplicableCard applicableCard)) {
             return;
         }
