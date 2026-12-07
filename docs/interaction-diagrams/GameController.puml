@@ -1,0 +1,38 @@
+@startuml
+
+participant GameService
+participant GameController
+participant Game
+participant "currentPhase : GamePhase" as GamePhase
+participant "PhaseOutcome.Transition" as Transition
+participant "PhaseOutcome.ForcedAction" as ForcedAction
+
+GameService -> GameController : submit(decider, action)
+
+GameController -> Game : player = getPlayer(decider)
+GameController -> GamePhase : outcome = handle(player, action)
+GamePhase --> GameController : outcome
+
+loop while outcome is a Transition
+    GameController -> Transition : currentPhase = nextPhase()
+    GameController -> GamePhase : outcome = process()
+    GamePhase --> GameController : outcome
+
+    GameController -> Transition : forcedAction = forcedAction()
+    alt forcedAction is present
+        GameController -> ForcedAction : player = player()
+        GameController -> ForcedAction : action = action()
+        GameController -> GamePhase : outcome = handle(player, action)
+        GamePhase --> GameController : outcome
+    end
+end
+
+alt outcome is Finished
+    GameController -> GameController : finished = true
+end
+
+loop for each observer
+    GameController -> GameService : onGameChanged()
+end
+
+@enduml
