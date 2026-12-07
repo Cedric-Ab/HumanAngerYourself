@@ -55,7 +55,7 @@ public class DoubleItCard implements ApplicableCard, HasPreconditions {
      */
     @Override
     public void apply(Game game, Player player) {
-        long debtDoubled = player.getMoney() * 2;
+        long debtDoubled = Math.multiplyExact(player.getMoney(), 2);
         nextPlayer(game, player).changeBalanceBy(debtDoubled);
         player.resetBalanceToZero();
     }
