@@ -11,10 +11,6 @@ import java.util.Objects;
  * Hand card that performs a gambling spin and pays out double the winnings.
  */
 public class MoneyTigerCard implements ActionModifier.GambleModifier {
-    /**
-     * Creates a new instance of the MoneyTigerCard.
-     */
-    public MoneyTigerCard() { }
 
     /**
      * Returns the type of this card.

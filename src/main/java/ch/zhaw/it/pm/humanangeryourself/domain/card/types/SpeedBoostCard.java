@@ -7,10 +7,6 @@ import ch.zhaw.it.pm.humanangeryourself.domain.card.ActionModifier;
  * Hand card that doubles the current die roll.
  */
 public class SpeedBoostCard implements ActionModifier.RollModifier {
-    /**
-     * Creates a new instance of {@link SpeedBoostCard}.
-     */
-    public SpeedBoostCard() { }
 
     /**
      * Returns the type of this card.
