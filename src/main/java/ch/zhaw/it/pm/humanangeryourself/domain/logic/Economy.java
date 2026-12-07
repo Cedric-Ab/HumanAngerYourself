@@ -72,6 +72,8 @@ public class Economy {
         Objects.requireNonNull(player, "player must not be null");
         sendPlayersPiecesBackHome(player);
 
+        resetBalance(player);
+
         if (config.bankruptcy().clearCards()) {
             player.clearCards();
         }
