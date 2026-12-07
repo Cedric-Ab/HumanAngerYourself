@@ -33,6 +33,6 @@ public class CharityCard implements ApplicableCard {
      */
     @Override
     public void apply(Game game, Player player) {
-        player.changeBalanceBy(game.getConfig().cards().charity());
+        player.changeBalanceBy(-game.getConfig().cards().charity());
     }
 }

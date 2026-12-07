@@ -22,6 +22,6 @@ public record CardConfig(
      * @return a new {@code CardConfig} containing the default values
      */
     public static CardConfig defaults() {
-        return new CardConfig(250000, -150000);
+        return new CardConfig(250000, 150000);
     }
 }
