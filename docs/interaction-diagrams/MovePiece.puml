@@ -1,6 +1,5 @@
 @startuml
 
-participant GameService
 participant GameController
 participant ChooseMovePhase
 participant Game
@@ -8,51 +7,47 @@ participant Board
 participant Player
 participant Piece
 participant MovementRules
+participant Turn
+participant RollResult
+participant GameOverPhase
+participant RollAgainPhase
 participant EndOfTurnPhase
+participant Transition
 
-GameService -> GameController : submit(player, MovePiece)
-
-GameController -> ChooseMovePhase : handle(player, action)
-
-ChooseMovePhase -> Game : board = getBoard()
-
-ChooseMovePhase -> Board : startTile = getTileById(startTileID)
-ChooseMovePhase -> Board : endTile = getTileById(targetTileID)
+GameController -> ChooseMovePhase : handle(player, MovePiece)
 
 ChooseMovePhase -> Player : piece = getPiece(startTile)
-
 ChooseMovePhase -> Piece : moveTo(endTile)
 
 ChooseMovePhase -> Game : movementRules = getMovementRules()
-
-ChooseMovePhase -> MovementRules : piecesToSendBackHome = piecesToSendBackHome(piece)
-
-note right of MovementRules
-    The internal behavior of MovementRules.piecesToSendBackHome()
-    is intentionally omitted because it is not
-    relevant to this interaction diagram.
-end note
-
-
+ChooseMovePhase -> Game : players = getPlayers()
+ChooseMovePhase -> MovementRules : piecesToSendBackHome = piecesToSendBackHome(piece, player, players)
 loop for each pieceToSendBackHome
     ChooseMovePhase -> Piece : sendHome()
 end
 
-create EndOfTurnPhase
-ChooseMovePhase -> EndOfTurnPhase : nextPhase = new(game)
+ChooseMovePhase -> MovementRules : allPiecesInFinishArea = areAllPiecesInFinishArea(player)
 
-ChooseMovePhase --> GameController : nextPhase
+alt allPiecesInFinishArea
+    create GameOverPhase
+    ChooseMovePhase -> GameOverPhase : nextPhase = new(game, currentPlayer)
+else not allPiecesInFinishArea
+    ChooseMovePhase -> Game : turn = getTurn()
+    ChooseMovePhase -> Turn : primaryActionResult = getPrimaryActionResult()
+    alt primaryActionResult is a RollResult
+        ChooseMovePhase -> RollResult : dieRoll = dieRoll()
+        alt dieRoll == 6
+            create RollAgainPhase
+            ChooseMovePhase -> RollAgainPhase : nextPhase = new(game)
+        else dieRoll != 6
+            create EndOfTurnPhase
+            ChooseMovePhase -> EndOfTurnPhase : nextPhase = new(game)
+        end
+    end
+end
 
-GameController -> EndOfTurnPhase : process()
-
-note left of EndOfTurnPhase
-    The internal behavior of EndOfTurnPhase.process()
-    is intentionally omitted because it is not
-    relevant to this interaction diagram.
-end note
-
-EndOfTurnPhase --> GameController : this
-
-GameController ->> GameService : onGameChanged()
+create Transition
+ChooseMovePhase -> Transition : transition = new(nextPhase)
+ChooseMovePhase --> GameController : transition
 
 @enduml

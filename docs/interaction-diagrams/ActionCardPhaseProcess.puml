@@ -4,7 +4,7 @@ participant GameController
 participant ActionCardPhase
 participant Game
 participant Turn
-participant "actionCard : Card" as ActionCard
+participant Card
 participant CardType
 participant "player : Player" as Player
 participant "defender : Player" as Defender
@@ -14,7 +14,7 @@ participant Transition
 
 GameController -> ActionCardPhase : process()
 
-alt actionCard is Targeted and requires further target
+alt card is Targeted and requires further target
     ActionCardPhase -> ActionCard : requiresFurtherTarget(game, player)
     ActionCardPhase -> ActionCard : possibleTargets = getPossibleTargets(game, player)
     create DecisionInfo
@@ -27,7 +27,7 @@ else no further target required
     ActionCardPhase -> CardType : blockable = isBlockable()
 
     alt blockable
-        alt actionCard is ApplicableCard
+        alt card is ApplicableCard
             ActionCardPhase -> ActionCard : defender = getDefender(game, player)
             alt defender is present
                 ActionCard --> ActionCardPhase : defender
@@ -42,22 +42,22 @@ else no further target required
 
     alt card is blocked
     else card is not blocked
-        alt actionCard is ApplicableCard
+        alt card is ApplicableCard
             ActionCardPhase -> ActionCard : apply(game, player)
         end
 
-        alt actionCard is ActionModifier
+        alt card is ActionModifier
             ActionCardPhase -> Game : turn = getTurn()
-            ActionCardPhase -> Turn : setActionModifier(actionCard)
+            ActionCardPhase -> Turn : setActionModifier(card)
             ActionCardPhase -> ActionCard : forcedAction = forcedAction()
         end
     end
 
     ActionCardPhase -> ActionCardPhase : nextPhase = getNextPhase()
-    alt card is not blocked and actionCard is ActionModifier
+    alt card is not blocked and card is ActionModifier
         create Transition
         ActionCardPhase -> Transition : transition = new(nextPhase, player, forcedAction)
-    else card is blocked or actionCard is not ActionModifier
+    else card is blocked or card is not ActionModifier
         create Transition
         ActionCardPhase -> Transition : transition = new(nextPhase)
     end

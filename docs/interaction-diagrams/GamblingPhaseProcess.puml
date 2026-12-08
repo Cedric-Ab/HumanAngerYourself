@@ -5,7 +5,7 @@ participant GamblingPhase
 participant Game
 participant Turn
 participant GamblingRules
-participant "result : GambleResult" as Result
+participant "GambleResult" as Result
 participant Player
 participant Card
 participant EndOfTurnPhase
@@ -20,20 +20,20 @@ GamblingPhase -> Turn : actionModifier = getActionModifier()
 GamblingPhase -> Game : gamblingRules = getGamblingRules()
 
 alt actionModifier is a GambleModifier
-    GamblingPhase -> GamblingRules : result = spin(actionModifier)
+    GamblingPhase -> GamblingRules : gambleResult = spin(actionModifier)
 else no gamble modifier
-    GamblingPhase -> GamblingRules : result = spin()
+    GamblingPhase -> GamblingRules : gambleResult = spin()
 end
 
-GamblingPhase -> Turn : setPrimaryActionResult(result)
+GamblingPhase -> Turn : setPrimaryActionResult(gambleResult)
 GamblingPhase -> Turn : currentPlayer = getPlayer()
 
-alt result is a MoneyResult
+alt gambleResult is a MoneyResult
     GamblingPhase -> Result : amount = amount()
     GamblingPhase -> Player : changeBalanceBy(amount)
     create EndOfTurnPhase
     GamblingPhase -> EndOfTurnPhase : nextPhase = new(game)
-else result is a CardResult
+else gambleResult is a CardResult
     GamblingPhase -> Result : cardType = cardType()
     GamblingPhase -> Card : card = fromType(cardType)
     create EndOfTurnPhase

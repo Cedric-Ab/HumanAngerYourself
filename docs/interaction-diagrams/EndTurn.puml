@@ -6,41 +6,37 @@ participant Game
 participant Economy
 participant Turn
 participant Board
-participant "currentPlayer : Player" as Player
-participant "owner : Player" as Owner
-participant "piece : Piece" as Piece
-participant "tile : Tile" as Tile
-participant "property : Property" as Property
+participant Player
+participant Piece
+participant Tile
+participant Property
 participant StartOfTurnPhase
 participant Transition
 
 GameController -> EndOfTurnPhase : handle(player, EndTurn)
 
 EndOfTurnPhase -> Game : economy = getEconomy()
-EndOfTurnPhase -> Turn : currentPlayer = getPlayer()
-EndOfTurnPhase -> Economy : payAllRent(currentPlayer)
+EndOfTurnPhase -> Turn : player = getPlayer()
+EndOfTurnPhase -> Economy : payAllRent(player)
 Economy -> Player : pieces = getPieces()
 loop for each piece
     Economy -> Piece : tile = getCurrentTile()
     Economy -> Tile : property = getProperty()
     alt property is present
-        Economy -> Property : rent = getRent(...)
-        Economy -> Property : owner = getOwner()
-        alt owner is not currentPlayer
-            Economy -> Player : changeBalanceBy(-rent)
-            Economy -> Owner : changeBalanceBy(rent)
-        end
+        note right Economy
+            Details of payRent()
+            ommited for clarity
+        end note
+        Economy -> Economy : payRent(player, property)
     end
 end
 Economy --> EndOfTurnPhase
 
-EndOfTurnPhase -> Economy : overDebtLimit = isOverDebtLimit(currentPlayer)
-Economy -> Player : money = getMoney()
-Economy --> EndOfTurnPhase : money < -debtLimit
+EndOfTurnPhase -> Economy : overDebtLimit = isOverDebtLimit(player)
 
 alt overDebtLimit
     EndOfTurnPhase -> Game : board = getBoard()
-    EndOfTurnPhase -> Economy : bankrupt(board, currentPlayer)
+    EndOfTurnPhase -> Economy : bankrupt(board, player)
     Economy -> Player : pieces = getPieces()
     loop for each piece
         Economy -> Piece : sendHome()
@@ -53,7 +49,7 @@ alt overDebtLimit
         Economy -> Tile : property = getProperty()
         alt property is present
             Economy -> Property : owner = getOwner()
-            alt owner equals currentPlayer
+            alt owner equals player
                 Economy -> Tile : removeProperty()
             end
         end
