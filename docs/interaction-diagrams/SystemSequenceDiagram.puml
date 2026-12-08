@@ -1,0 +1,47 @@
+@startuml
+
+'title System sequence diagram - Player turn
+
+actor "Current Player" as Player
+participant "Human Anger Yourself\n(GameService)" as System
+actor "Other Player" as OtherPlayer
+
+Player -> System : getSnapshot()
+System --> Player : GameSnapshot(availableActions: [Roll(), Gamble()])
+
+alt [. player selects Roll()]
+    Player -> System : submit(action: Roll())
+    System -> Player : onGameChanged(GameSnapshot(RollResult, availableActions))
+    System -> OtherPlayer : onGameChanged(GameSnapshot(RollResult, availableActions))
+
+    alt [. possible moves are available]
+        Player -> System : submit(action: MovePiece(startTile, targetTile))
+        opt [target tile contains an opponent piece]
+            note right of System
+                The opponent's piece is sent home automatically.
+            end note
+        end
+        System -> Player : onGameChanged(GameSnapshot(updated board, availableActions))
+        System -> OtherPlayer : onGameChanged(GameSnapshot(updated board, availableActions))
+    else [. no possible moves]
+        note right of System
+            The turn advances automatically to its end-of-turn decision.
+        end note
+    end
+else [. player selects Gamble()]
+    Player -> System : submit(action: Gamble())
+
+    alt [. result is MoneyResult(amount)]
+        note right of System
+            The player's balance is updated by amount.
+        end note
+    else [. result is CardResult(cardType)]
+        note right of System
+            The card is added to the hand or resolved by its card rules.
+        end note
+    end
+    System -> Player : onGameChanged(GameSnapshot(GambleResult, availableActions))
+    System -> OtherPlayer : onGameChanged(GameSnapshot(GambleResult, availableActions))
+end
+
+@enduml
