@@ -3,7 +3,7 @@
 participant GameController
 participant StartOfTurnPhase
 participant GamblingPhase
-participant "PhaseOutcome.Transition" as Transition
+participant Transition
 
 GameController -> StartOfTurnPhase : handle(player, Gamble)
 create GamblingPhase

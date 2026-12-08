@@ -12,7 +12,7 @@ participant "piece : Piece" as Piece
 participant "tile : Tile" as Tile
 participant "property : Property" as Property
 participant StartOfTurnPhase
-participant "PhaseOutcome.Transition" as Transition
+participant Transition
 
 GameController -> EndOfTurnPhase : handle(player, EndTurn)
 

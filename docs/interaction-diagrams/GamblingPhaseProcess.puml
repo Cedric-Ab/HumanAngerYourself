@@ -11,7 +11,7 @@ participant Card
 participant EndOfTurnPhase
 participant ActionCardPhase
 participant DiscardPhase
-participant "PhaseOutcome.Transition" as Transition
+participant Transition
 
 GameController -> GamblingPhase : process()
 

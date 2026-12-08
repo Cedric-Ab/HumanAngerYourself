@@ -7,8 +7,8 @@ participant Turn
 participant MovementRules
 participant DecisionInfo
 participant EndOfTurnPhase
-participant "PhaseOutcome.Transition" as Transition
-participant "PhaseOutcome.Wait" as Wait
+participant Transition
+participant Wait
 
 GameController -> ChooseMovePhase : process()
 

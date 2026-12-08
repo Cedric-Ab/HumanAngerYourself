@@ -5,12 +5,12 @@ participant ActionCardPhase
 participant Game
 participant Turn
 participant "actionCard : Card" as ActionCard
-participant "cardType : CardType" as CardType
+participant CardType
 participant "player : Player" as Player
 participant "defender : Player" as Defender
 participant DecisionInfo
-participant "PhaseOutcome.Wait" as Wait
-participant "PhaseOutcome.Transition" as Transition
+participant Wait
+participant Transition
 
 GameController -> ActionCardPhase : process()
 

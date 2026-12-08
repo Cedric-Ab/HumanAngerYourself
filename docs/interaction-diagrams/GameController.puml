@@ -4,8 +4,8 @@ participant GameService
 participant GameController
 participant Game
 participant "currentPhase : GamePhase" as GamePhase
-participant "PhaseOutcome.Transition" as Transition
-participant "PhaseOutcome.ForcedAction" as ForcedAction
+participant Transition
+participant ForcedAction
 
 GameService -> GameController : submit(decider, action)
 
