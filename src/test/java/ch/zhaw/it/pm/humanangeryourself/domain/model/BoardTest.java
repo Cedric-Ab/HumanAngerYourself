@@ -1,5 +1,8 @@
 package ch.zhaw.it.pm.humanangeryourself.domain.model;
 
+import ch.zhaw.it.pm.humanangeryourself.api.CardType;
+import ch.zhaw.it.pm.humanangeryourself.api.snapshot.CardOffer;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -122,7 +125,7 @@ class BoardTest {
      */
     @Test
     void placesNpcOnItsTile() {
-        Npc npc = new Npc("Trader", List.of());
+        Npc npc = new Npc("Trader", List.of(new CardOffer(CardType.BLOCK, 100)));
 
         Board boardWithNpc = new Board(Map.of(10, npc));
 
@@ -138,7 +141,7 @@ class BoardTest {
     @ParameterizedTest
     @ValueSource(ints = {1, 100, 101, 105, 999})
     void rejectsMisplacedNpc(int tileId) {
-        Map<Integer, Npc> npcs = Map.of(tileId, new Npc("Trader", List.of()));
+        Map<Integer, Npc> npcs = Map.of(tileId, new Npc("Trader", List.of(new CardOffer(CardType.BLOCK, 100))));
 
         assertThrows(IllegalArgumentException.class, () -> new Board(npcs));
     }

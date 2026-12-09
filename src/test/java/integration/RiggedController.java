@@ -47,7 +47,7 @@ public class RiggedController extends GameController {
         GameConfig config = GameConfig.defaults();
         Board board = GameFactory.createBoard(config);
 
-        MovementRules movementRules = new MovementRules(config, board);
+        MovementRules movementRules = new MovementRules(board);
         GamblingRules gamblingRules = new GamblingRules(config.gambling());
 
         return GameFactory.create(config, board, List.of(

@@ -25,7 +25,7 @@ import java.util.Set;
  * </p>
  * <ul>
  *     <li>{@code 1 - 60}: main track, counter-clockwise, every 5th tile is a safe space</li>
- *     <li>{@code 100}: shared finish in the centre</li>
+ *     <li>{@code 100}: shared finish in the center</li>
  *     <li>{@code X01 - X04}: home slots of color X</li>
  *     <li>{@code X05 - X14}: staircase of color X, X05 is next to the track, X14 next to the finish</li>
  * </ul>
@@ -34,10 +34,39 @@ import java.util.Set;
  * </p>
  */
 public class Board {
+    private static final Map<PlayerColor, Integer> START_TILE_IDS = Map.of(
+            PlayerColor.RED, 1,
+            PlayerColor.YELLOW, 16,
+            PlayerColor.BLUE, 31,
+            PlayerColor.GREEN, 46
+    );
+
+    private static final Map<PlayerColor, Integer> END_TILE_IDS = Map.of(
+            PlayerColor.RED, 60,
+            PlayerColor.YELLOW, 15,
+            PlayerColor.BLUE, 30,
+            PlayerColor.GREEN, 45
+    );
+
+    private static final Map<PlayerColor, Integer> STAIRCASE_START_TILE_IDS = Map.of(
+            PlayerColor.RED, 105,
+            PlayerColor.YELLOW, 205,
+            PlayerColor.BLUE, 305,
+            PlayerColor.GREEN, 405
+    );
+
+    private static final Map<PlayerColor, Integer> STAIRCASE_END_TILE_IDS = Map.of(
+            PlayerColor.RED, 114,
+            PlayerColor.YELLOW, 214,
+            PlayerColor.BLUE, 314,
+            PlayerColor.GREEN, 414
+    );
+
+    private static final int FINISH_TILE_ID = 100;
+
     private static final int QUARTER_COUNT = 4;
     private static final int TILES_PER_QUARTER = 15;
     private static final int SAFE_INTERVAL = 5;
-    private static final int FINISH_TILE_ID = 100;
     private static final int COLOR_ID_BLOCK = 100;
     private static final int HOME_SLOT_COUNT = 4;
     private static final int STAIRCASE_LENGTH = 10;
@@ -48,12 +77,16 @@ public class Board {
     /**
      * Creates the board and places the given NPCs on it.
      *
-     * @param npcsByTileId NPCs to place, by the id of the safe tile they stand on
-     * @throws NullPointerException     if {@code npcsByTileId} is {@code null}
+     * @param npcsByTileId NPCs to place, by the id of the safe tile they stand on; the map and its keys and values
+     *                     must not be {@code null}
      * @throws IllegalArgumentException if an NPC is placed on a tile that does not exist or is not a safe space
      */
     public Board(Map<Integer, Npc> npcsByTileId) {
         Objects.requireNonNull(npcsByTileId, "npcsByTileId must not be null");
+        for (Map.Entry<Integer, Npc> entry : npcsByTileId.entrySet()) {
+            Objects.requireNonNull(entry.getKey(), "NPC tile id must not be null");
+            Objects.requireNonNull(entry.getValue(), "NPC must not be null");
+        }
         for (int quarter = 0; quarter < QUARTER_COUNT; quarter++) {
             addTrackTiles(quarter, npcsByTileId);
         }
@@ -68,10 +101,11 @@ public class Board {
     /**
      * Returns all properties owned by the given player.
      *
-     * @param player owner to look for
-     * @return list of the player's properties
+     * @param player owner to look for; must not be {@code null}
+     * @return an unmodifiable list of the player's properties
      */
     public List<Property> getPropertiesOfPlayer(Player player) {
+        Objects.requireNonNull(player, "player must not be null");
         return tiles.stream()
                 .map(Tile::getProperty)
                 .flatMap(Optional::stream)
@@ -82,7 +116,7 @@ public class Board {
     /**
      * Returns the quarter of the board that belongs to the given color.
      *
-     * @param color color of a player
+     * @param color color of a player; must not be {@code null}
      * @return quarter of the color, from 0 to 3 in moving direction
      */
     public int getQuarterOf(PlayerColor color) {
@@ -97,8 +131,8 @@ public class Board {
     /**
      * Returns the home tiles of the given color, where its pieces start.
      *
-     * @param color color of a player
-     * @return the home tiles of the color, ordered by id
+     * @param color color of a player; must not be {@code null}
+     * @return an unmodifiable list of the color's home tiles, ordered by id
      */
     public List<Tile> getHomeTiles(PlayerColor color) {
         int quarter = getQuarterOf(color);
@@ -124,10 +158,14 @@ public class Board {
     /**
      * Returns all tiles of the given quarter.
      *
-     * @param quarter quarter of the tiles
-     * @return list of all tiles of the quarter
+     * @param quarter quarter of the tiles, from 0 to 3
+     * @return an unmodifiable list of all tiles of the quarter
+     * @throws IllegalArgumentException if {@code quarter} is outside 0 to 3
      */
     public List<Tile> getTilesOfQuarter(int quarter) {
+        if (quarter < 0 || quarter >= QUARTER_COUNT) {
+            throw new IllegalArgumentException("quarter must be between 0 and 3");
+        }
         return tiles.stream()
                 .filter(tile -> tile.getQuarter() == quarter)
                 .toList();
@@ -136,10 +174,73 @@ public class Board {
     /**
      * Returns all tiles of the board.
      *
-     * @return list of all tiles
+     * @return an unmodifiable list of all tiles
      */
     public List<Tile> getTiles() {
         return List.copyOf(tiles);
+    }
+
+    /**
+     * Returns the length of the main track,
+     * which is the number of tiles that a piece must move to complete a full round.
+     *
+     * @return the length of the main track
+     */
+    public int getTrackLength() {
+        return QUARTER_COUNT * TILES_PER_QUARTER;
+    }
+
+    /**
+     * Returns the starting tile of the main track for the given player's color.
+     *
+     * @param player the player whose starting tile is required; must not be {@code null}
+     * @return the starting tile of the main track for the player's color
+     */
+    public Tile getStartTile(Player player) {
+        Objects.requireNonNull(player, "player must not be null");
+        return getTileById(START_TILE_IDS.get(player.getColor()));
+    }
+
+    /**
+     * Returns the endpoint tile of the main track for the given player's color.
+     *
+     * @param player the player whose track endpoint is required; must not be {@code null}
+     * @return the endpoint tile of the main track for the player's color
+     */
+    public Tile getEndTile(Player player) {
+        Objects.requireNonNull(player, "player must not be null");
+        return getTileById(END_TILE_IDS.get(player.getColor()));
+    }
+
+    /**
+     * Returns the first tile of the staircase corresponding to the given player's color.
+     *
+     * @param player the player whose staircase is required; must not be {@code null}
+     * @return the first tile of the staircase for the player's color
+     */
+    public Tile getFirstStaircaseTile(Player player) {
+        Objects.requireNonNull(player, "player must not be null");
+        return getTileById(STAIRCASE_START_TILE_IDS.get(player.getColor()));
+    }
+
+    /**
+     * Returns the last tile of the staircase corresponding to the given player's color.
+     *
+     * @param player the player whose staircase is required; must not be {@code null}
+     * @return the last tile of the staircase for the player's color
+     */
+    public Tile getLastStaircaseTile(Player player) {
+        Objects.requireNonNull(player, "player must not be null");
+        return getTileById(STAIRCASE_END_TILE_IDS.get(player.getColor()));
+    }
+
+    /**
+     * Returns the finish tile in the center of the board.
+     *
+     * @return the finish tile
+     */
+    public Tile getFinishTile() {
+        return getTileById(FINISH_TILE_ID);
     }
 
     /**
@@ -165,7 +266,8 @@ public class Board {
     private void requireAllNpcsPlaced(Map<Integer, Npc> npcsByTileId) {
         for (int tileId : npcsByTileId.keySet()) {
             if (getTileById(tileId).getNpc().isEmpty()) {
-                throw new IllegalArgumentException("NPC on tile " + tileId + " could not be placed, tile is not on the track");
+                throw new IllegalArgumentException("NPC on tile %d could not be placed, tile is not on the track"
+                        .formatted(tileId));
             }
         }
     }

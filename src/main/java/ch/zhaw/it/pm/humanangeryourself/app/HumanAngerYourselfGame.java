@@ -15,10 +15,12 @@ import ch.zhaw.it.pm.humanangeryourself.ui.view.StartScreenViewLoader;
 import ch.zhaw.it.pm.humanangeryourself.ui.viewmodel.GameViewModel;
 
 import java.util.List;
+import java.util.Objects;
 
 /**
- * JavaFX application of the game "Human Anger Yourself".
- * It wires up the game controller, the service and the view model and opens the main window.
+ * Starts the JavaFX game UI and connects player setup, game creation, and game views.
+ * <p>
+ * Shows the start screen and opens a game view for the selected players.
  */
 public class HumanAngerYourselfGame extends Application {
     /**
@@ -28,12 +30,13 @@ public class HumanAngerYourselfGame extends Application {
     }
 
     /**
-     * Start method for the JavaFX application.
+     * Starts the application by showing the start screen on the primary stage.
      *
-     * @param stage the primary stage for this application, onto which the application scene can be set
+     * @param stage the JavaFX-provided primary stage; must not be {@code null}
      */
     @Override
     public void start(Stage stage) {
+        Objects.requireNonNull(stage, "stage must not be null");
         StartScreenViewLoader startScreen = new StartScreenViewLoader(playerSetups ->
                 showGame(stage, createViewModel(GameConfig.defaults(), playerSetups)));
         stage.setTitle("Human Anger Yourself");

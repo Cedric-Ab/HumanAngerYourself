@@ -1,8 +1,8 @@
 package ch.zhaw.it.pm.humanangeryourself.domain.card.types;
 
 import ch.zhaw.it.pm.humanangeryourself.api.CardType;
-import ch.zhaw.it.pm.humanangeryourself.api.action.InvalidActionException;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.ApplicableCard;
+import ch.zhaw.it.pm.humanangeryourself.domain.card.Card;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.HasPreconditions;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
@@ -15,6 +15,10 @@ import java.util.Optional;
  * next player in turn order.
  */
 public class DoubleItCard implements ApplicableCard, HasPreconditions {
+    /**
+     * Creates a new instance of {@link DoubleItCard}.
+     */
+    public DoubleItCard() { }
 
     /**
      * Returns the player after the given one in turn order, wrapping around at the end of the list.
@@ -44,14 +48,16 @@ public class DoubleItCard implements ApplicableCard, HasPreconditions {
      * order (wrapping around at the end of the player list), and resets the
      * playing player's balance to zero.
      *
-     * @param game   the game in which the card is played
-     * @param player the player who plays the card; must be in debt
-     * @throws InvalidActionException if the player's balance is positive, i.e. the
-     *                                player is not in debt
+     * @param game   the game in which the card is played; must not be {@code null}
+     * @param player the player who plays the card; must not be {@code null}; must be part of {@code game}; must be in
+     *               debt
+     * @throws ArithmeticException if doubling the debt or adding it to the next player's balance overflows
      */
     @Override
     public void apply(Game game, Player player) {
-        long debtDoubled = player.getMoney() * 2;
+        Card.requirePlayerInGame(game, player);
+        assertApplicable(game, player);
+        long debtDoubled = Math.multiplyExact(player.getMoney(), 2);
         nextPlayer(game, player).changeBalanceBy(debtDoubled);
         player.resetBalanceToZero();
     }
@@ -59,12 +65,13 @@ public class DoubleItCard implements ApplicableCard, HasPreconditions {
     /**
      * Returns the player who receives the debt and may therefore block the card.
      *
-     * @param game   the game in which the card is played
-     * @param player the player who plays the card
-     * @return the next player in turn order
+     * @param game   the game in which the card is played; must not be {@code null}
+     * @param player the player who plays the card; must not be {@code null}; must be part of {@code game}
+     * @return a non-null optional containing the next player in turn order
      */
     @Override
     public Optional<Player> getDefender(Game game, Player player) {
+        Card.requirePlayerInGame(game, player);
         return Optional.of(nextPlayer(game, player));
     }
 
@@ -73,12 +80,13 @@ public class DoubleItCard implements ApplicableCard, HasPreconditions {
      *
      * <p>This is the case if the player is in debt.</p>
      *
-     * @param game   the game in which the card is played
-     * @param player the player who wants to play the card
+     * @param game   the game in which the card is played; must not be {@code null}
+     * @param player the player who wants to play the card; must not be {@code null}; must be part of {@code game}
      * @return {@code true} if the player is in debt
      */
     @Override
     public boolean isApplicable(Game game, Player player) {
+        Card.requirePlayerInGame(game, player);
         return player.isInDebt();
     }
 }

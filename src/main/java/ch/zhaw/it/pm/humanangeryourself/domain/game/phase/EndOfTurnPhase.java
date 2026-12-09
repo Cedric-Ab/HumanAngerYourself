@@ -4,27 +4,24 @@ import ch.zhaw.it.pm.humanangeryourself.api.action.Action;
 import ch.zhaw.it.pm.humanangeryourself.api.action.BuyCard;
 import ch.zhaw.it.pm.humanangeryourself.api.action.BuyProperty;
 import ch.zhaw.it.pm.humanangeryourself.api.action.EndTurn;
+import ch.zhaw.it.pm.humanangeryourself.api.action.InvalidActionException;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
-import ch.zhaw.it.pm.humanangeryourself.domain.logic.Economy;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Tile;
-
-import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Game phase at the end of a turn. The current player can buy cards and properties
- * and then end the turn, which starts the {@link StartOfTurnPhase} of the next player.
+ * Offers the current player available card and property purchases, or the option to end their turn.
  */
 public class EndOfTurnPhase extends GamePhaseBase {
     /**
      * Creates a new instance of a game phase associated with the specified game.
      *
-     * @param game the game instance this phase belongs to
+     * @param game the game instance this phase belongs to; must not be {@code null}
      */
-    public EndOfTurnPhase(@NotNull Game game) {
+    public EndOfTurnPhase(Game game) {
         super(game);
     }
 
@@ -35,11 +32,11 @@ public class EndOfTurnPhase extends GamePhaseBase {
      * @return a wait outcome for the player's decision
      */
     @Override
-    public @NotNull PhaseOutcome process() {
+    public PhaseOutcome process() {
         List<BuyCard> buyCardList = getBuyableNpcCards();
 
-        List<BuyProperty> buyPropertyList = getGame().getEconomy()
-                .getBuyableProperties(getCurrentPlayer(), getGame().getBoard());
+        List<BuyProperty> buyPropertyList = getEconomy()
+                .getBuyableProperties(getCurrentPlayer(), getBoard());
 
         List<Action> actions = new ArrayList<>();
         actions.add(new EndTurn());
@@ -53,13 +50,15 @@ public class EndOfTurnPhase extends GamePhaseBase {
     /**
      * Handles the player's choice: ending the turn or buying a card or property.
      *
-     * @param player the player who made the decision
-     * @param action the chosen action: {@link EndTurn}, {@link BuyCard} or {@link BuyProperty}
+     * @param player the player who made the decision; must not be {@code null}; must be the decision maker
+     * @param action the chosen action; must not be {@code null}; must be {@link EndTurn}, {@link BuyCard}, or
+     *               {@link BuyProperty}
      * @return the outcome of ending the turn or buying a card or property
-     * @throws RuntimeException if the action is of an unexpected type
+     * @throws InvalidActionException if the player or action is not allowed in this phase
+     * @throws IllegalStateException  if the available action list contains an unsupported action
      */
     @Override
-    public @NotNull PhaseOutcome handle(Player player, Action action) {
+    public PhaseOutcome handle(Player player, Action action) {
         validatePlayer(player);
         validateAction(action);
 
@@ -67,22 +66,21 @@ public class EndOfTurnPhase extends GamePhaseBase {
             case EndTurn ignored -> endTurn();
             case BuyCard buyCard -> buyCard(player, buyCard);
             case BuyProperty buyProperty -> buyProperty(player, buyProperty);
-            default -> throw new RuntimeException("Unexpected action type: " + action.getClass().getName());
+            default ->
+                    throw new IllegalStateException("Unexpected available action type: " + action.getClass().getName());
         };
     }
 
     /**
      * Ends the current turn and passes the turn to the next player.
      *
-     * @return the {@link StartOfTurnPhase} of the next player
+     * @return a transition to the {@link StartOfTurnPhase} of the next player
      */
     private PhaseOutcome endTurn() {
-        Economy economy = getGame().getEconomy();
+        getEconomy().payAllRent(getCurrentPlayer());
 
-        economy.payAllRent(getCurrentPlayer());
-
-        if (economy.isOverDebtLimit(getCurrentPlayer())) {
-            economy.bankrupt(getGame().getBoard(), getCurrentPlayer());
+        if (getEconomy().isOverDebtLimit(getCurrentPlayer())) {
+            getEconomy().bankrupt(getBoard(), getCurrentPlayer());
         }
 
         getGame().nextTurn();
@@ -96,12 +94,12 @@ public class EndOfTurnPhase extends GamePhaseBase {
      *
      * @param player  the player who buys the card
      * @param buyCard the chosen purchase
-     * @return a {@link DiscardPhase} that leads back to this phase
+     * @return a transition to a {@link DiscardPhase} that leads back to this phase
      */
     private PhaseOutcome buyCard(Player player, BuyCard buyCard) {
-        Tile npcTile = getGame().getBoard().getTileById(buyCard.tile());
-        getGame().getEconomy().buyCard(player, npcTile, buyCard.card());
-        getGame().getTurn().markNpcCardBought();
+        Tile npcTile = getTileById(buyCard.tile());
+        getEconomy().buyCard(player, npcTile, buyCard.card());
+        getTurn().markNpcCardBought();
 
         return new PhaseOutcome.Transition(new DiscardPhase(getGame(), this, player));
     }
@@ -114,7 +112,8 @@ public class EndOfTurnPhase extends GamePhaseBase {
      * @return a wait outcome with an updated decision
      */
     private PhaseOutcome buyProperty(Player player, BuyProperty buyProperty) {
-        getGame().getEconomy().buyProperty(player, getGame().getBoard().getTileById(buyProperty.tile()), buyProperty.size());
+        Tile tile = getTileById(buyProperty.tile());
+        getEconomy().buyProperty(player, tile, buyProperty.size());
         return process();
     }
 
@@ -125,9 +124,9 @@ public class EndOfTurnPhase extends GamePhaseBase {
      * @return the possible {@link BuyCard} actions, empty if a card was already bought this turn
      */
     private List<BuyCard> getBuyableNpcCards() {
-        if (getGame().getTurn().hasBoughtNpcCard()) {
+        if (getTurn().hasBoughtNpcCard()) {
             return List.of();
         }
-        return getGame().getEconomy().getBuyableCards(getCurrentPlayer());
+        return getEconomy().getBuyableCards(getCurrentPlayer());
     }
 }

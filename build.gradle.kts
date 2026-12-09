@@ -43,8 +43,8 @@ java {
 }
 
 application {
-    // Define the main class for the application.
-    mainClass = "ch.zhaw.it.pm.humanangeryourself.app.HumanAngerYourselfGame"
+    // Define the entry class for the application.
+    mainClass = "ch.zhaw.it.pm.humanangeryourself.app.Launcher"
 }
 
 javafx {

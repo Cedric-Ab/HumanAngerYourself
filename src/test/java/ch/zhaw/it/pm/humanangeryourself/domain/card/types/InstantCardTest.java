@@ -17,7 +17,7 @@ class InstantCardTest extends CardTestBase {
 
     @BeforeEach
     void setUp() {
-        useCardConfig(new CardConfig(500, -300));
+        useCardConfig(new CardConfig(10, 500, 300));
     }
 
     /**

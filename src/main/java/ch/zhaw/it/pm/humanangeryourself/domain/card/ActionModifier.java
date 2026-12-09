@@ -7,6 +7,8 @@ import ch.zhaw.it.pm.humanangeryourself.api.action.Roll;
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.GambleResult;
 import ch.zhaw.it.pm.humanangeryourself.config.GamblingConfig;
 
+import java.util.Objects;
+
 /**
  * A card that forces the player's next action and modifies how it is carried out,
  * for example by changing the gambling odds or the values of a roll.
@@ -34,19 +36,19 @@ public sealed interface ActionModifier extends Card {
         /**
          * Returns the gambling configuration for this modifier.
          *
-         * @param currentConfig the current gambling configuration
-         * @return the gambling configuration
+         * @param currentConfig the current gambling configuration; must not be {@code null}
+         * @return the non-null gambling configuration for this modifier
          */
         GamblingConfig getGamblingConfig(GamblingConfig currentConfig);
 
         /**
          * Transforms the sampled gambling result.
          *
-         * @param result the result of the spin
-         * @return the result to apply
+         * @param result the result of the spin; must not be {@code null}
+         * @return the non-null result to apply
          */
         default GambleResult modifyResult(GambleResult result) {
-            return result;
+            return Objects.requireNonNull(result, "result must not be null");
         }
     }
 
@@ -60,11 +62,11 @@ public sealed interface ActionModifier extends Card {
         }
 
         /**
-         * The factor by which the rolled value is multiplied.
+         * Returns the positive factor by which the rolled value is multiplied.
          * <p>
          * For example, a factor of 2 turns the possible rolls 1 to 6 into 2, 4, 6, 8, 10 and 12.</p>
          *
-         * @return the factor by which the rolled value is multiplied
+         * @return the factor by which the rolled value is multiplied; must be positive
          */
         int factor();
     }

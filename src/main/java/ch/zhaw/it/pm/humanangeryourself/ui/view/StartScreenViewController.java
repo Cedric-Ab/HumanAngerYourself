@@ -18,8 +18,8 @@ import java.util.Objects;
 import java.util.function.Consumer;
 
 /**
- * Controller of the start screen, where up to four players enter their names
- * before the game starts.
+ * Controls the start screen, where up to four players enter their names before the game starts.
+ * <p>
  * Each name field belongs to one color, empty fields are left out of the game.
  */
 public class StartScreenViewController {
@@ -44,13 +44,17 @@ public class StartScreenViewController {
     private Consumer<List<PlayerSetup>> onGameStart;
 
     /**
-     * Creates the controller. Called by the FXML loader.
+     * Creates the controller.
+     * <p>
+     * Called by the FXML loader.
      */
     public StartScreenViewController() {
     }
 
     /**
-     * Called by the FXML loader. Assigns every name field its color.
+     * Called by the FXML loader.
+     * <p>
+     * Assigns every name field its color.
      */
     @FXML
     public void initialize() {
@@ -66,8 +70,7 @@ public class StartScreenViewController {
     /**
      * Sets the action that starts the game with the entered players.
      *
-     * @param onGameStart called with the entered players when the game is started
-     * @throws NullPointerException if {@code onGameStart} is {@code null}
+     * @param onGameStart called with the entered players when the game is started; must not be {@code null}
      */
     public void setOnGameStart(Consumer<List<PlayerSetup>> onGameStart) {
         this.onGameStart = Objects.requireNonNull(onGameStart, "onGameStart must not be null");

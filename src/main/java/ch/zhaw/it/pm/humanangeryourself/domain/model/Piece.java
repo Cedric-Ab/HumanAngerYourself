@@ -3,13 +3,11 @@ package ch.zhaw.it.pm.humanangeryourself.domain.model;
 import java.util.Objects;
 
 /**
- * A piece of a player. Every piece starts on its own home tile.
+ * Represents a piece belonging to a player.
+ * <p>
+ * Each piece starts on its own home tile.
  */
 public class Piece {
-    /**
-     * The unique piece ID.
-     */
-    private final int id;
     /**
      * Tile the piece starts on and returns to when it is sent home.
      */
@@ -22,29 +20,19 @@ public class Piece {
     /**
      * Creates a new piece that is placed on its home tile.
      *
-     * @param homeTile home tile of the piece
-     * @throws NullPointerException if {@code homeTile} is {@code null}
+     * @param homeTile home tile of the piece; must not be {@code null}
      */
-    public Piece(int id, Tile homeTile) {
+    public Piece(Tile homeTile) {
         this.homeTile = Objects.requireNonNull(homeTile, "homeTile must not be null");
         this.currentTile = homeTile;
-        this.id = id;
     }
 
     /**
-     * Returns the ID of the piece.
+     * Places the piece on the given tile.
+     * <p>
+     * Whether the move is legal is checked by the movement rules.
      *
-     * @return the ID
-     */
-    public int getId() {
-        return id;
-    }
-
-    /**
-     * Places the piece on the given tile. Whether the move is legal is checked by the movement rules.
-     *
-     * @param tile target tile
-     * @throws NullPointerException if {@code tile} is {@code null}
+     * @param tile target tile; must not be {@code null}
      */
     public void moveTo(Tile tile) {
         currentTile = Objects.requireNonNull(tile, "tile must not be null");

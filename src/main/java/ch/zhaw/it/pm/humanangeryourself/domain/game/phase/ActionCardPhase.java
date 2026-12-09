@@ -1,6 +1,7 @@
 package ch.zhaw.it.pm.humanangeryourself.domain.game.phase;
 
 import ch.zhaw.it.pm.humanangeryourself.api.action.Action;
+import ch.zhaw.it.pm.humanangeryourself.api.action.InvalidActionException;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.ActionModifier;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.ApplicableCard;
 import ch.zhaw.it.pm.humanangeryourself.domain.card.Block;
@@ -9,8 +10,7 @@ import ch.zhaw.it.pm.humanangeryourself.domain.card.Targeted;
 import ch.zhaw.it.pm.humanangeryourself.domain.game.Game;
 import ch.zhaw.it.pm.humanangeryourself.domain.model.Player;
 
-import org.jetbrains.annotations.NotNull;
-
+import java.util.Objects;
 import java.util.Optional;
 
 /**
@@ -21,7 +21,7 @@ import java.util.Optional;
  * A block cannot be blocked again. A blocked card has no effect, otherwise it is applied.</p>
  */
 public class ActionCardPhase extends NonFlowGamePhase {
-    private final Player player;
+    private final Player executingPlayer;
     private final Card actionCard;
 
     private boolean blocksResolved = false;
@@ -30,20 +30,21 @@ public class ActionCardPhase extends NonFlowGamePhase {
     /**
      * Creates a new instance of a game phase associated with the specified game.
      *
-     * @param game       the game instance this phase belongs to
-     * @param nextPhase  the next game phase to transition to after this phase is completed
-     * @param player     the player who is playing the action card in this phase
-     * @param actionCard the action card that is being played in this phase;
-     *                   must be either an ApplicableCard or an ActionModifier
+     * @param game       the game instance this phase belongs to; must not be {@code null}
+     * @param nextPhase  the next game phase to transition to after this phase is completed; must not be {@code null}
+     * @param player     the player who is playing the action card in this phase; must not be {@code null}
+     * @param actionCard the action card that is being played in this phase; must not be {@code null}; must be
+     *                   either an ApplicableCard or an ActionModifier
      */
-    public ActionCardPhase(@NotNull Game game, @NotNull GamePhase nextPhase, Player player, Card actionCard) {
+    public ActionCardPhase(Game game, GamePhase nextPhase, Player player, Card actionCard) {
         super(game, nextPhase);
+        this.executingPlayer = Objects.requireNonNull(player, "player must not be null");
+        Objects.requireNonNull(actionCard, "actionCard must not be null");
 
         if (!(actionCard instanceof ApplicableCard || actionCard instanceof ActionModifier)) {
-            throw new IllegalArgumentException("Action card must be either an ApplicableCard or an ActionModifier.");
+            throw new IllegalArgumentException(
+                    "Action card must be either an ApplicableCard or an ActionModifier.");
         }
-
-        this.player = player;
         this.actionCard = actionCard;
     }
 
@@ -64,17 +65,18 @@ public class ActionCardPhase extends NonFlowGamePhase {
 
     /**
      * Processes the phase up to the point where a decision of the player is required.
-     *
-     * <p>If the card still needs a target, the possible targets are offered to the player and this
+     * <p>
+     * If the card still needs a target, the possible targets are offered to the player and this
      * phase is returned. Otherwise, the defender gets the chance to block and, unless the card was
-     * blocked, the card is applied.</p>
+     * blocked, the card is applied.
      *
-     * @return this phase if the player still has to select a target, otherwise the next phase
+     * @return {@link PhaseOutcome.Wait} if the player needs to select a target,
+     *         otherwise {@link PhaseOutcome.Transition}
      */
     @Override
-    public @NotNull PhaseOutcome process() {
-        if (actionCard instanceof Targeted<?> targeted && targeted.requiresFurtherTarget(getGame(), player)) {
-            setDecisionInfo(player, targeted.getPossibleTargets(getGame(), player));
+    public PhaseOutcome process() {
+        if (actionCard instanceof Targeted<?> targeted && targeted.requiresFurtherTarget(getGame(), executingPlayer)) {
+            setDecisionInfo(executingPlayer, targeted.getPossibleTargets(getGame(), executingPlayer));
             return new PhaseOutcome.Wait();
         } else {
             resolveBlocks();
@@ -83,37 +85,17 @@ public class ActionCardPhase extends NonFlowGamePhase {
     }
 
     /**
-     * Applies the card unless it was blocked.
-     *
-     * @return the next phase
-     */
-    private PhaseOutcome applyCard() {
-        if (blocked) {
-            return new PhaseOutcome.Transition(getNextPhase());
-        }
-
-        if (actionCard instanceof ApplicableCard applicableCard) {
-            applicableCard.apply(getGame(), player);
-        }
-
-        if (actionCard instanceof ActionModifier modifier) {
-            getGame().getTurn().setActionModifier(modifier);
-            return new PhaseOutcome.Transition(getNextPhase(), player, modifier.forcedAction());
-        } else {
-            return new PhaseOutcome.Transition(getNextPhase());
-        }
-    }
-
-    /**
      * Handles the selection of a target for the played card and continues processing.
      *
-     * @param player the player making the action, must be the player who has to decide
-     * @param action the selected target
-     * @return this phase if another target is required, otherwise the next phase
-     * @throws IllegalStateException if the played card does not take any targets
+     * @param player the player making the action; must not be {@code null}; must be the player who has to decide
+     * @param action the selected target; must not be {@code null}
+     * @return {@link PhaseOutcome.Wait} if the player needs to select another target,
+     *         otherwise {@link PhaseOutcome.Transition}
+     * @throws InvalidActionException if the player or action is not allowed in this phase
+     * @throws IllegalStateException if decision information has not been set or the card does not accept target actions
      */
     @Override
-    public @NotNull PhaseOutcome handle(Player player, Action action) {
+    public PhaseOutcome handle(Player player, Action action) {
         validatePlayer(player);
         validateAction(action);
 
@@ -127,9 +109,31 @@ public class ActionCardPhase extends NonFlowGamePhase {
     }
 
     /**
-     * Lets the defender block the card once, if they hold a block card. The block card is
-     * removed from the defender's hand and the card is marked as blocked. Does nothing if the card
-     * cannot be blocked or has no defender. Runs only once per phase.
+     * Applies the card unless it was blocked.
+     *
+     * @return the next phase
+     */
+    private PhaseOutcome applyCard() {
+        if (blocked) {
+            return new PhaseOutcome.Transition(getNextPhase());
+        }
+
+        if (actionCard instanceof ApplicableCard applicableCard) {
+            applicableCard.apply(getGame(), executingPlayer);
+        }
+
+        if (actionCard instanceof ActionModifier modifier) {
+            getTurn().setActionModifier(modifier);
+            return new PhaseOutcome.Transition(getNextPhase(), executingPlayer, modifier.forcedAction());
+        } else {
+            return new PhaseOutcome.Transition(getNextPhase());
+        }
+    }
+
+    /**
+     * Resolves any blocks for the action card if it is blockable and has a defender.
+     * <p>
+     * Only executed once per phase. If the card is blocked, the blocked flag is set to true.
      */
     private void resolveBlocks() {
         if (blocksResolved) {
@@ -137,17 +141,14 @@ public class ActionCardPhase extends NonFlowGamePhase {
         }
         blocksResolved = true;
 
-        if (!actionCard.type().isBlockable()) {
-            return;
-        }
-        if (!(actionCard instanceof ApplicableCard applicableCard)) {
-            return;
-        }
-        Optional<Player> defender = applicableCard.getDefender(getGame(), player);
-        if (defender.isEmpty()) {
+        if (!actionCard.type().isBlockable() || !(actionCard instanceof ApplicableCard applicableCard)) {
             return;
         }
 
+        Optional<Player> defender = applicableCard.getDefender(getGame(), executingPlayer);
+        if (defender.isEmpty()) {
+            return;
+        }
         blocked = takeBlock(defender.get()).isPresent();
     }
 }
