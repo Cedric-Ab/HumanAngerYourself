@@ -4,11 +4,11 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.text.Text?>
+
 <AnchorPane xmlns:fx="http://javafx.com/fxml/1" prefHeight="600.0" prefWidth="1000.0"
             xmlns="http://javafx.com/javafx/21"
             fx:controller="ch.zhaw.it.pm.humanangeryourself.ui.view.StartScreenViewController">
-  <VBox alignment="CENTER" prefWidth="900.0" AnchorPane.leftAnchor="50.0" AnchorPane.rightAnchor="50.0"
-        AnchorPane.topAnchor="50.0">
+  <VBox alignment="CENTER" prefWidth="900.0" AnchorPane.leftAnchor="50.0" AnchorPane.rightAnchor="50.0" AnchorPane.topAnchor="50.0">
     <children>
 
       <!-- Title Area -->
@@ -34,7 +34,7 @@
       </HBox>
 
       <!-- Start Button -->
-      <Button onAction="#startGame" prefHeight="50.0" prefWidth="200.0" styleClass="start-button" text="Start Game">
+      <Button defaultButton="true" onAction="#startGame" prefHeight="50.0" prefWidth="200.0" styleClass="start-button" text="Start Game">
         <VBox.margin>
           <Insets top="40.0"/>
         </VBox.margin>

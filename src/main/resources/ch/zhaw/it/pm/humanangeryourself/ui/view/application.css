@@ -116,6 +116,12 @@
     -fx-stroke-width: 1;
 }
 
+.tile-number {
+    -fx-text-fill: black;
+    -fx-font-size: 20;
+    -fx-font-weight: bold;
+}
+
 .safe {
     -fx-fill: -color-safe;
 }

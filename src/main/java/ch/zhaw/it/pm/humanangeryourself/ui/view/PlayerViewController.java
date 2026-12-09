@@ -6,6 +6,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ContentDisplay;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tooltip;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.TilePane;
 import javafx.scene.layout.VBox;
@@ -31,6 +32,8 @@ import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.GambleR
 import ch.zhaw.it.pm.humanangeryourself.api.snapshot.PrimaryActionResult.RollResult;
 import ch.zhaw.it.pm.humanangeryourself.ui.viewmodel.GameViewModel;
 
+import org.jetbrains.annotations.NotNull;
+
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.Locale;
@@ -51,6 +54,8 @@ public class PlayerViewController {
             All pieces were sent home, all properties and cards are lost
             and the money was reset to %,d$.""";
 
+    @FXML
+    private VBox root;
     @FXML
     private Label turnLabel;
     @FXML
@@ -126,6 +131,48 @@ public class PlayerViewController {
         return findPlayer(snapshot, color).map(PlayerInfo::name).orElse(String.valueOf(color));
     }
 
+    @FXML
+    public void initialize() {
+        addOnKeyPressed("G", () -> gambleButton.fire());
+        addOnKeyPressed("R", () -> rollButton.fire());
+        addOnKeyPressed("F", () -> endTurnButton.fire());
+        addOnKeyPressed("B", () -> offersBox.requestFocus());
+        addOnKeyPressed("S", fireBuyProperty("SMALL"));
+        addOnKeyPressed("M", fireBuyProperty("MEDIUM"));
+        addOnKeyPressed("L", fireBuyProperty("LARGE"));
+        root.addEventHandler(KeyEvent.KEY_PRESSED, event -> {
+            if (event.getCode().isDigitKey() && offersBox.isFocused()) {
+                int index = Integer.parseInt(event.getText()) - 1;
+                if (index >= 0 && index < offersBox.getChildren().size()) {
+                    ((Button) offersBox.getChildren().get(index)).fire();
+                }
+                event.consume();
+            }
+        });
+    }
+
+    private void addOnKeyPressed(String key, Runnable action) {
+        root.addEventHandler(KeyEvent.KEY_PRESSED, event -> {
+            if (event.getCode().getChar().matches(key)) {
+                action.run();
+                event.consume();
+            }
+        });
+    }
+
+    private @NotNull Runnable fireBuyProperty(String size) {
+        return () -> {
+            if (offersBox.isFocused()) {
+                offersBox.getChildren().stream()
+                        .filter(Button.class::isInstance)
+                        .map(Button.class::cast)
+                        .filter(button -> button.getText().contains(size))
+                        .findFirst()
+                        .ifPresent(Button::fire);
+            }
+        };
+    }
+
     /**
      * Connects the player area to the view model and updates it after every change
      * of the game state.
@@ -172,6 +219,10 @@ public class PlayerViewController {
         bindButton(rollButton, findAction(snapshot, Roll.class));
         bindButton(gambleButton, findAction(snapshot, Gamble.class));
         bindButton(endTurnButton, findAction(snapshot, EndTurn.class));
+
+        if (!rollButton.isDisabled()) {
+            rollButton.requestFocus();
+        }
 
         renderCards(snapshot);
         renderOffers(snapshot);
