@@ -1,0 +1,344 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!--
+  Every location a piece can stand on has the fx:id "tile" + domain tile id (see Board.java),
+  so the controller can map tile ids from the snapshot directly to their rectangle.
+-->
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+<StackPane xmlns:fx="http://javafx.com/fxml/1" fx:id="boardRoot" prefHeight="790" prefWidth="790"
+           xmlns="http://javafx.com/javafx/21"
+           fx:controller="ch.zhaw.it.pm.humanangeryourself.ui.view.BoardViewController">
+
+  <Pane fx:id="boardPane" prefHeight="790" prefWidth="790">
+
+
+    <!-- ================================================= -->
+    <!-- MAIN TRACK                                        -->
+    <!-- fx:id = "tile" + domain id (see Tile.java)        -->
+    <!-- Counter-clockwise: tile1 -> tile60 -> tile1       -->
+    <!-- Brown tiles (every 5th id) are safe spaces        -->
+    <!-- ================================================= -->
+
+
+    <!-- TOP-LEFT VERTICAL -->
+
+    <Rectangle fx:id="tile1" styleClass="tile" height="30" width="100" x="245" y="10"/>
+
+    <Rectangle fx:id="tile2" styleClass="tile" height="30" width="100" x="245" y="40"/>
+
+    <Rectangle fx:id="tile3" styleClass="tile" height="30" width="100" x="245" y="70"/>
+
+    <Rectangle fx:id="tile4" styleClass="tile" height="30" width="100" x="245" y="100"/>
+
+    <Rectangle fx:id="tile5" styleClass="tile,safe" height="30" width="100" x="245" y="130"/>
+
+
+    <!-- TOP-LEFT DIAGONAL -->
+
+    <Rectangle fx:id="tile6" styleClass="tile" height="100" rotate="-45" width="30" x="255.17" y="156.555"/>
+
+    <Rectangle fx:id="tile7" styleClass="tile" height="100" rotate="-45" width="30" x="233.96" y="177.765"/>
+
+    <Rectangle fx:id="tile8" styleClass="tile" height="100" rotate="-45" width="30" x="212.75" y="198.975"/>
+
+    <Rectangle fx:id="tile9" styleClass="tile" height="100" rotate="-45" width="30" x="191.54" y="220.185"/>
+
+
+    <!-- UPPER-LEFT HORIZONTAL -->
+
+    <Rectangle fx:id="tile10" styleClass="tile,safe" height="100" width="30" x="130" y="245"/>
+
+    <Rectangle fx:id="tile11" styleClass="tile" height="100" width="30" x="100" y="245"/>
+
+    <Rectangle fx:id="tile12" styleClass="tile" height="100" width="30" x="70" y="245"/>
+
+    <Rectangle fx:id="tile13" styleClass="tile" height="100" width="30" x="40" y="245"/>
+
+    <Rectangle fx:id="tile14" styleClass="tile" height="100" width="30" x="10" y="245"/>
+
+    <Rectangle fx:id="tile15" styleClass="tile,safe" height="100" width="30" x="10" y="345"/>
+
+
+    <!-- LOWER-LEFT HORIZONTAL -->
+
+    <Rectangle fx:id="tile16" styleClass="tile" height="100" width="30" x="10" y="445"/>
+
+    <Rectangle fx:id="tile17" styleClass="tile" height="100" width="30" x="40" y="445"/>
+
+    <Rectangle fx:id="tile18" styleClass="tile" height="100" width="30" x="70" y="445"/>
+
+    <Rectangle fx:id="tile19" styleClass="tile" height="100" width="30" x="100" y="445"/>
+
+    <Rectangle fx:id="tile20" styleClass="tile,safe" height="100" width="30" x="130" y="445"/>
+
+
+    <!-- LOWER-LEFT DIAGONAL -->
+
+    <Rectangle fx:id="tile21" styleClass="tile" height="100" rotate="45" width="30" x="191.54" y="469.815"/>
+
+    <Rectangle fx:id="tile22" styleClass="tile" height="100" rotate="45" width="30" x="212.75" y="491.025"/>
+
+    <Rectangle fx:id="tile23" styleClass="tile" height="100" rotate="45" width="30" x="233.96" y="512.235"/>
+
+    <Rectangle fx:id="tile24" styleClass="tile" height="100" rotate="45" width="30" x="255.17" y="533.445"/>
+
+
+    <!-- BOTTOM-LEFT VERTICAL -->
+
+    <Rectangle fx:id="tile25" styleClass="tile,safe" height="30" width="100" x="245" y="630"/>
+
+    <Rectangle fx:id="tile26" styleClass="tile" height="30" width="100" x="245" y="660"/>
+
+    <Rectangle fx:id="tile27" styleClass="tile" height="30" width="100" x="245" y="690"/>
+
+    <Rectangle fx:id="tile28" styleClass="tile" height="30" width="100" x="245" y="720"/>
+
+    <Rectangle fx:id="tile29" styleClass="tile" height="30" width="100" x="245" y="750"/>
+
+    <Rectangle fx:id="tile30" styleClass="tile,safe" height="30" width="100" x="345" y="750"/>
+
+
+    <!-- BOTTOM-RIGHT VERTICAL -->
+
+    <Rectangle fx:id="tile31" styleClass="tile" height="30" width="100" x="445" y="750"/>
+
+    <Rectangle fx:id="tile32" styleClass="tile" height="30" width="100" x="445" y="720"/>
+
+    <Rectangle fx:id="tile33" styleClass="tile" height="30" width="100" x="445" y="690"/>
+
+    <Rectangle fx:id="tile34" styleClass="tile" height="30" width="100" x="445" y="660"/>
+
+    <Rectangle fx:id="tile35" styleClass="tile,safe" height="30" width="100" x="445" y="630"/>
+
+
+    <!-- LOWER-RIGHT DIAGONAL -->
+
+    <Rectangle fx:id="tile36" styleClass="tile" height="100" rotate="-45" width="30" x="504.83" y="533.445"/>
+
+    <Rectangle fx:id="tile37" styleClass="tile" height="100" rotate="-45" width="30" x="526.04" y="512.235"/>
+
+    <Rectangle fx:id="tile38" styleClass="tile" height="100" rotate="-45" width="30" x="547.25" y="491.025"/>
+
+    <Rectangle fx:id="tile39" styleClass="tile" height="100" rotate="-45" width="30" x="568.46" y="469.815"/>
+
+
+    <!-- LOWER-RIGHT HORIZONTAL -->
+
+    <Rectangle fx:id="tile40" styleClass="tile,safe" height="100" width="30" x="630" y="445"/>
+
+    <Rectangle fx:id="tile41" styleClass="tile" height="100" width="30" x="660" y="445"/>
+
+    <Rectangle fx:id="tile42" styleClass="tile" height="100" width="30" x="690" y="445"/>
+
+    <Rectangle fx:id="tile43" styleClass="tile" height="100" width="30" x="720" y="445"/>
+
+    <Rectangle fx:id="tile44" styleClass="tile" height="100" width="30" x="750" y="445"/>
+
+    <Rectangle fx:id="tile45" styleClass="tile,safe" height="100" width="30" x="750" y="345"/>
+
+
+    <!-- UPPER-RIGHT HORIZONTAL -->
+
+    <Rectangle fx:id="tile46" styleClass="tile" height="100" width="30" x="750" y="245"/>
+
+    <Rectangle fx:id="tile47" styleClass="tile" height="100" width="30" x="720" y="245"/>
+
+    <Rectangle fx:id="tile48" styleClass="tile" height="100" width="30" x="690" y="245"/>
+
+    <Rectangle fx:id="tile49" styleClass="tile" height="100" width="30" x="660" y="245"/>
+
+    <Rectangle fx:id="tile50" styleClass="tile,safe" height="100" width="30" x="630" y="245"/>
+
+
+    <!-- TOP-RIGHT DIAGONAL -->
+
+    <Rectangle fx:id="tile51" styleClass="tile" height="100" rotate="45" width="30" x="568.46" y="220.185"/>
+
+    <Rectangle fx:id="tile52" styleClass="tile" height="100" rotate="45" width="30" x="547.25" y="198.975"/>
+
+    <Rectangle fx:id="tile53" styleClass="tile" height="100" rotate="45" width="30" x="526.04" y="177.765"/>
+
+    <Rectangle fx:id="tile54" styleClass="tile" height="100" rotate="45" width="30" x="504.83" y="156.555"/>
+
+
+    <!-- TOP-RIGHT VERTICAL -->
+
+    <Rectangle fx:id="tile55" styleClass="tile,safe" height="30" width="100" x="445" y="130"/>
+
+    <Rectangle fx:id="tile56" styleClass="tile" height="30" width="100" x="445" y="100"/>
+
+    <Rectangle fx:id="tile57" styleClass="tile" height="30" width="100" x="445" y="70"/>
+
+    <Rectangle fx:id="tile58" styleClass="tile" height="30" width="100" x="445" y="40"/>
+
+    <Rectangle fx:id="tile59" styleClass="tile" height="30" width="100" x="445" y="10"/>
+
+    <!-- Shared top safe space closes the loop -->
+    <Rectangle fx:id="tile60" styleClass="tile,safe" height="30" width="100" x="345" y="10"/>
+
+
+    <!-- ================================================= -->
+    <!-- RED STAIRCASE      ids 105 - 114                  -->
+    <!-- 10 tiles, same 100 x 30 size                      -->
+    <!-- ================================================= -->
+
+    <Rectangle fx:id="tile105" styleClass="tile,staircase,red" height="30" width="100" x="345" y="40"/>
+
+    <Rectangle fx:id="tile106" styleClass="tile,staircase,red" height="30" width="100" x="345" y="70"/>
+
+    <Rectangle fx:id="tile107" styleClass="tile,staircase,red" height="30" width="100" x="345" y="100"/>
+
+    <Rectangle fx:id="tile108" styleClass="tile,staircase,red" height="30" width="100" x="345" y="130"/>
+
+    <Rectangle fx:id="tile109" styleClass="tile,staircase,red" height="30" width="100" x="345" y="160"/>
+
+    <Rectangle fx:id="tile110" styleClass="tile,staircase,red" height="30" width="100" x="345" y="190"/>
+
+    <Rectangle fx:id="tile111" styleClass="tile,staircase,red" height="30" width="100" x="345" y="220"/>
+
+    <Rectangle fx:id="tile112" styleClass="tile,staircase,red" height="30" width="100" x="345" y="250"/>
+
+    <Rectangle fx:id="tile113" styleClass="tile,staircase,red" height="30" width="100" x="345" y="280"/>
+
+    <Rectangle fx:id="tile114" styleClass="tile,staircase,red" height="30" width="100" x="345" y="310"/>
+
+    <!-- ================================================= -->
+    <!-- YELLOW STAIRCASE   ids 205 - 214                  -->
+    <!-- 10 tiles, same size as the path tiles             -->
+    <!-- ================================================= -->
+
+    <Rectangle fx:id="tile205" styleClass="tile,staircase,yellow" height="100" width="30" x="40" y="345"/>
+
+    <Rectangle fx:id="tile206" styleClass="tile,staircase,yellow" height="100" width="30" x="70" y="345"/>
+
+    <Rectangle fx:id="tile207" styleClass="tile,staircase,yellow" height="100" width="30" x="100" y="345"/>
+
+    <Rectangle fx:id="tile208" styleClass="tile,staircase,yellow" height="100" width="30" x="130" y="345"/>
+
+    <Rectangle fx:id="tile209" styleClass="tile,staircase,yellow" height="100" width="30" x="160" y="345"/>
+
+    <Rectangle fx:id="tile210" styleClass="tile,staircase,yellow" height="100" width="30" x="190" y="345"/>
+
+    <Rectangle fx:id="tile211" styleClass="tile,staircase,yellow" height="100" width="30" x="220" y="345"/>
+
+    <Rectangle fx:id="tile212" styleClass="tile,staircase,yellow" height="100" width="30" x="250" y="345"/>
+
+    <Rectangle fx:id="tile213" styleClass="tile,staircase,yellow" height="100" width="30" x="280" y="345"/>
+
+    <Rectangle fx:id="tile214" styleClass="tile,staircase,yellow" height="100" width="30" x="310" y="345"/>
+
+    <!-- ================================================= -->
+    <!-- GREEN STAIRCASE    ids 405 - 414                  -->
+    <!-- 10 tiles                                          -->
+    <!-- ================================================= -->
+
+    <Rectangle fx:id="tile405" styleClass="tile,staircase,green" height="100" width="30" x="720" y="345"/>
+
+    <Rectangle fx:id="tile406" styleClass="tile,staircase,green" height="100" width="30" x="690" y="345"/>
+
+    <Rectangle fx:id="tile407" styleClass="tile,staircase,green" height="100" width="30" x="660" y="345"/>
+
+    <Rectangle fx:id="tile408" styleClass="tile,staircase,green" height="100" width="30" x="630" y="345"/>
+
+    <Rectangle fx:id="tile409" styleClass="tile,staircase,green" height="100" width="30" x="600" y="345"/>
+
+    <Rectangle fx:id="tile410" styleClass="tile,staircase,green" height="100" width="30" x="570" y="345"/>
+
+    <Rectangle fx:id="tile411" styleClass="tile,staircase,green" height="100" width="30" x="540" y="345"/>
+
+    <Rectangle fx:id="tile412" styleClass="tile,staircase,green" height="100" width="30" x="510" y="345"/>
+
+    <Rectangle fx:id="tile413" styleClass="tile,staircase,green" height="100" width="30" x="480" y="345"/>
+
+    <Rectangle fx:id="tile414" styleClass="tile,staircase,green" height="100" width="30" x="450" y="345"/>
+
+    <!-- ================================================= -->
+    <!-- BLUE STAIRCASE     ids 305 - 314                  -->
+    <!-- 10 tiles                                          -->
+    <!-- ================================================= -->
+
+    <Rectangle fx:id="tile305" styleClass="tile,staircase,blue" height="30" width="100" x="345" y="720"/>
+
+    <Rectangle fx:id="tile306" styleClass="tile,staircase,blue" height="30" width="100" x="345" y="690"/>
+
+    <Rectangle fx:id="tile307" styleClass="tile,staircase,blue" height="30" width="100" x="345" y="660"/>
+
+    <Rectangle fx:id="tile308" styleClass="tile,staircase,blue" height="30" width="100" x="345" y="630"/>
+
+    <Rectangle fx:id="tile309" styleClass="tile,staircase,blue" height="30" width="100" x="345" y="600"/>
+
+    <Rectangle fx:id="tile310" styleClass="tile,staircase,blue" height="30" width="100" x="345" y="570"/>
+
+    <Rectangle fx:id="tile311" styleClass="tile,staircase,blue" height="30" width="100" x="345" y="540"/>
+
+    <Rectangle fx:id="tile312" styleClass="tile,staircase,blue" height="30" width="100" x="345" y="510"/>
+
+    <Rectangle fx:id="tile313" styleClass="tile,staircase,blue" height="30" width="100" x="345" y="480"/>
+
+    <Rectangle fx:id="tile314" styleClass="tile,staircase,blue" height="30" width="100" x="345" y="450"/>
+
+
+    <!-- ================================================= -->
+    <!-- HOME AREAS                                        -->
+    <!-- ================================================= -->
+
+    <!-- Red: top-left, home slots ids 101 - 104 -->
+    <Rectangle fx:id="redHome" styleClass="home,red" arcHeight="30" arcWidth="30" height="150" width="150" x="40"
+               y="40"/>
+    <Rectangle fx:id="tile101" styleClass="home-slot,red" arcHeight="10" arcWidth="10" height="30" width="30" x="70"
+               y="70"/>
+    <Rectangle fx:id="tile102" styleClass="home-slot,red" arcHeight="10" arcWidth="10" height="30" width="30" x="130"
+               y="70"/>
+    <Rectangle fx:id="tile103" styleClass="home-slot,red" arcHeight="10" arcWidth="10" height="30" width="30" x="70"
+               y="130"/>
+    <Rectangle fx:id="tile104" styleClass="home-slot,red" arcHeight="10" arcWidth="10" height="30" width="30" x="130"
+               y="130"/>
+
+    <!-- Yellow: bottom-left, home slots ids 201 - 204 -->
+    <Rectangle fx:id="yellowHome" styleClass="home,yellow" arcHeight="30" arcWidth="30" height="150" width="150" x="40"
+               y="600"/>
+    <Rectangle fx:id="tile201" styleClass="home-slot,yellow" arcHeight="10" arcWidth="10" height="30" width="30" x="70"
+               y="630"/>
+    <Rectangle fx:id="tile202" styleClass="home-slot,yellow" arcHeight="10" arcWidth="10" height="30" width="30" x="130"
+               y="630"/>
+    <Rectangle fx:id="tile203" styleClass="home-slot,yellow" arcHeight="10" arcWidth="10" height="30" width="30" x="70"
+               y="690"/>
+    <Rectangle fx:id="tile204" styleClass="home-slot,yellow" arcHeight="10" arcWidth="10" height="30" width="30" x="130"
+               y="690"/>
+
+    <!-- Green: top-right, home slots ids 401 - 404 -->
+    <Rectangle fx:id="greenHome" styleClass="home,green" arcHeight="30" arcWidth="30" height="150" width="150" x="600"
+               y="40"/>
+    <Rectangle fx:id="tile401" styleClass="home-slot,green" arcHeight="10" arcWidth="10" height="30" width="30" x="630"
+               y="70"/>
+    <Rectangle fx:id="tile402" styleClass="home-slot,green" arcHeight="10" arcWidth="10" height="30" width="30" x="690"
+               y="70"/>
+    <Rectangle fx:id="tile403" styleClass="home-slot,green" arcHeight="10" arcWidth="10" height="30" width="30" x="630"
+               y="130"/>
+    <Rectangle fx:id="tile404" styleClass="home-slot,green" arcHeight="10" arcWidth="10" height="30" width="30" x="690"
+               y="130"/>
+
+    <!-- Blue: bottom-right, home slots ids 301 - 304 -->
+    <Rectangle fx:id="blueHome" styleClass="home,blue" arcHeight="30" arcWidth="30" height="150" width="150" x="600"
+               y="600"/>
+    <Rectangle fx:id="tile301" styleClass="home-slot,blue" arcHeight="10" arcWidth="10" height="30" width="30" x="630"
+               y="630"/>
+    <Rectangle fx:id="tile302" styleClass="home-slot,blue" arcHeight="10" arcWidth="10" height="30" width="30" x="690"
+               y="630"/>
+    <Rectangle fx:id="tile303" styleClass="home-slot,blue" arcHeight="10" arcWidth="10" height="30" width="30" x="630"
+               y="690"/>
+    <Rectangle fx:id="tile304" styleClass="home-slot,blue" arcHeight="10" arcWidth="10" height="30" width="30" x="690"
+               y="690"/>
+
+    <!-- Shared finish in the centre, tile id 100 -->
+    <Rectangle fx:id="tile100" styleClass="finish-area" arcHeight="10.0" arcWidth="10.0" height="110.0" width="110.0"
+               x="340.0" y="340.0"/>
+    <!-- Properties are drawn below the pieces, so pieces stay visible -->
+    <Pane fx:id="propertyPane" mouseTransparent="true" prefHeight="790" prefWidth="790"/>
+    <!-- NPC shop markers, also below the pieces -->
+    <Pane fx:id="npcPane" mouseTransparent="true" prefHeight="790" prefWidth="790"/>
+    <Pane fx:id="piecePane" mouseTransparent="true" prefHeight="790" prefWidth="790"/>
+  </Pane>
+
+</StackPane>

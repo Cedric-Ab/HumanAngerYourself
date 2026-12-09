@@ -1,6 +1,5 @@
 plugins {
     application
-    checkstyle
     pmd
     id("org.openjfx.javafxplugin") version "0.1.0"
 }
@@ -12,7 +11,7 @@ repositories {
 
 val junitVersion = "5.14.+"
 val mockitoVersion = "5.23.+"
-// Official fix required for loading of mockito agent; see (1) below
+// Official fix required for loading of Mockito agent; see (1) below
 // https://javadoc.io/static/org.mockito/mockito-core/latest/org.mockito/org/mockito/Mockito.html#0.3
 val mockitoAgent = configurations.create("mockitoAgent")
 
@@ -28,6 +27,12 @@ dependencies {
     testImplementation("org.mockito:mockito-core")
     // (1) Add mockito-core to mockitoAgent configuration
     mockitoAgent("org.mockito:mockito-core:${mockitoVersion}") { isTransitive = false }
+    // Jackson dependencies
+    testImplementation("com.fasterxml.jackson.core:jackson-databind:2.18.12")
+    testImplementation("com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.18.2")
+
+    testImplementation("com.fasterxml.jackson.datatype:jackson-datatype-jdk8:2.18.2")
+    testImplementation("com.fasterxml.jackson.module:jackson-module-parameter-names:2.18.2")
 }
 
 // Apply a specific Java toolchain to ease working on different environments.
@@ -38,17 +43,13 @@ java {
 }
 
 application {
-    // Define the main class for the application.
-    mainClass = "ch.zhaw.it.pm.teamname.projectname.App"
+    // Define the entry class for the application.
+    mainClass = "ch.zhaw.it.pm.humanangeryourself.app.Launcher"
 }
 
 javafx {
     version = "21.0.10"
     modules("javafx.controls", "javafx.fxml")
-}
-
-checkstyle {
-    toolVersion = "10.12.4"
 }
 
 pmd {
@@ -66,16 +67,6 @@ tasks.named<Javadoc>("javadoc") {
     isFailOnError = true
 }
 
-tasks.withType<Checkstyle> {
-    reports {
-        xml.required = true
-        html.required = true
-    }
-    configProperties?.set(
-        "checkstyle.suppressions.file",
-        file("config/checkstyle/suppressions.xml").absolutePath
-    )
-}
 
 tasks.withType<Pmd> {
     reports {
